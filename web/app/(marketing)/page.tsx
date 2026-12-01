@@ -42,7 +42,7 @@ export default function LandingPage() {
           "@type": "Organization",
           name: "Lumeo",
           url: siteUrl.href,
-          sameAs: ["https://github.com/Sagexd08/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
+          sameAs: ["https://github.com/openlumeo/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks", "https://pypi.org/project/openbooks/"],
         }}
       />
       <StructuredData
@@ -64,6 +64,21 @@ export default function LandingPage() {
           description,
           applicationCategory: "FinanceApplication",
           operatingSystem: "Web",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          sameAs: ["https://www.npmjs.com/package/@lumeo_hq/openbooks", "https://pypi.org/project/openbooks/", "https://github.com/openlumeo/OpenBooks"],
+        }}
+      />
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          name: "Open Books",
+          url: siteUrl.href,
+          codeRepository: "https://github.com/openlumeo/OpenBooks",
+          programmingLanguage: ["TypeScript", "Python"],
+          runtimePlatform: ["Node.js", "Python 3"],
+          license: "https://www.apache.org/licenses/LICENSE-2.0",
+          description,
         }}
       />
     </div>

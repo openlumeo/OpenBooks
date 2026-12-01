@@ -17,6 +17,14 @@ export const CSP = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    // Old paths Google still requests (Search Console 404s, Dec 2026).
+    return [
+      { source: "/tax", destination: "/docs/tax-and-workpapers", permanent: true },
+      { source: "/core", destination: "/docs/architecture", permanent: true },
+      { source: "/mcp", destination: "/docs/mcp", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

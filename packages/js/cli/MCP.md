@@ -168,6 +168,6 @@ Use `records` to page through long results rather than `document`.
 - [MCP guide](https://books.openlumeo.com/docs/mcp)
 - [Quickstart for agents](https://books.openlumeo.com/docs/mcp-quickstart-agents)
 - npm package: `@lumeo_hq/openbooks` (CLI, library subpaths and this MCP server)
-- Source: https://github.com/Sagexd08/OpenBooks
+- Source: https://github.com/openlumeo/OpenBooks
 
 License: Apache-2.0.

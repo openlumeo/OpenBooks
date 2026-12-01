@@ -13,18 +13,24 @@
     "ai-agents",
     "accounting",
     "openbooks",
-    "lumeo"
+    "lumeo",
+    "bank-statement-parser",
+    "mt940",
+    "camt053",
+    "ofx",
+    "form-26as",
+    "mcp-server"
   ],
   "homepage": "https://books.openlumeo.com",
   "bugs": {
-    "url": "https://github.com/Sagexd08/openbooks-js/issues"
+    "url": "https://github.com/openlumeo/OpenBooks/issues"
   },
   "author": "Lumeo",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sagexd08/openbooks-js.git",
-    "directory": "cli"
+    "url": "git+https://github.com/openlumeo/OpenBooks.git",
+    "directory": "packages/js/cli"
   },
   "mcpName": "io.github.Sagexd08/openbooks-mcp",
   "type": "module",

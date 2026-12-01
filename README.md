@@ -37,7 +37,7 @@ The npm install hook installs `openbooks[scan]` (Python 3.11+) so PDF and image 
 **From a source checkout, one command, everything** (all Python packages, the engine service, the JS workspace and the web app):
 
 ```bash
-git clone https://github.com/Sagexd08/OpenBooks.git
+git clone https://github.com/openlumeo/OpenBooks.git
 cd OpenBooks
 python scripts/setup.py            # add --scan for OCR + typed heads, --no-js for Python only, --dry-run to preview
 ```
@@ -248,4 +248,4 @@ The Python engine, JavaScript package, and designated model artifacts are licens
 - Developer docs: https://books.openlumeo.com/docs
 - MCP server for AI agents: https://books.openlumeo.com/docs/mcp (npm package `@lumeo_hq/openbooks`)
 - Python package: `openbooks` on PyPI; CLI: `@lumeo_hq/openbooks` on npm
-- Source: https://github.com/Sagexd08/OpenBooks
+- Source: https://github.com/openlumeo/OpenBooks

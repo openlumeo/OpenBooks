@@ -19,8 +19,9 @@ scan = ["easyocr", "torch>=2.6", "pillow", "numpy", "onnxruntime==1.31.1"]  # OC
 ocria = ["liteparse==2.21.5"]  # Preserve the production-qualified OCRia-nano-1 runtime
 
 [project.urls]
-Homepage = "https://github.com/Sagexd08/OpenBooks"
+Homepage = "https://books.openlumeo.com"
 Documentation = "https://books.openlumeo.com/docs"
+Source = "https://github.com/openlumeo/OpenBooks"
 
 [project.scripts]
 openbooks = "openbooks.core.cli:main"

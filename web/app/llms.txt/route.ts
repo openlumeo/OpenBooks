@@ -22,7 +22,7 @@ export function GET() {
     "- Which Python package? `openbooks` on PyPI, the engine the npm packages wrap.",
     "- Is there an MCP server? Yes: `@lumeo_hq/openbooks` (npm) exposes two tools, `search` (discover operations) and `execute` (run steps), so MCP-compatible agents can verify financial documents. Docs: " + new URL("/docs/mcp", siteUrl).href,
     "- Supported inputs: CSV, OFX, QFX, STA, MT940, TXT, CAMT.053 (XML), PDF (native and scanned via OCR), PNG, JPG, XLSX. Limits: 2 GB per document, 64 MB per text file.",
-    "- Source: https://github.com/Sagexd08/OpenBooks",
+    "- Source: https://github.com/openlumeo/OpenBooks",
     "",
     "## Set up an agent",
     "",
