@@ -725,6 +725,11 @@ describe("verify_many", () => {
     expect(result.files).toMatchObject([{ status: "error", code: "ENGINE_ERROR" }, { status: "ok" }]);
   });
 
+  it("accepts a root that is itself a link to a folder", async () => {
+    const result = resultOf(await call(new Operations({ root: join(root, "inner") }), "verify_many", { files: ["b.csv"] }));
+    expect(result).toMatchObject({ ok: 1, error: 0 });
+  });
+
   it("accepts the maximum of eight items", async () => {
     const files = Array.from({ length: MAX_STEPS }, () => "a.csv");
     expect(resultOf(await call(new Operations({ root }), "verify_many", { files })).total).toBe(MAX_STEPS);
