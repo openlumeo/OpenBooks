@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AgentOnboarding } from "@/components/onboard/agent-onboarding";
 import styles from "@/components/onboard/onboard.module.css";
 import { StructuredData } from "@/components/structured-data";
@@ -14,6 +15,9 @@ export default function GetStartedPage() {
   return (
     <main id="content" className={styles.page}>
       <h1 className={styles.heading}>Welcome! Getting started</h1>
+      <p className={styles.note}>
+        Want the whole kit with its skills and samples? <Link className={styles.linkButton} href="/download">Download the agent kit</Link>
+      </p>
       <AgentOnboarding />
       <StructuredData
         data={{
