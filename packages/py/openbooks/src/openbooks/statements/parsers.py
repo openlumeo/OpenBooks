@@ -24,7 +24,7 @@ from openbooks.core.provenance import Provenance
 
 def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
     data, ev = doc_and_ev
-    evidence(ev, "batch-1", "date_order", None, order, provenance="CALLER_SUPPLIED" if p.date_order else "FILE_EVIDENCE")
+    evidence(ev, "batch-1", "date_order", None, order, provenance="CALLER_SUPPLIED" if p.date_order else "SOURCE_OBSERVED")
     return data, ev
 
 

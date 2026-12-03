@@ -37,13 +37,14 @@ export function RunCard({
   onRerun: (index: number, p: RunParams) => void;
   onAttach: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("checks");
+  const doc = file.doc;
+  const [tabOverride, setTabOverride] = useState<Tab | null>(null);
+  const tab = tabOverride ?? (doc?.status === "ok" && doc.data.transactions.length <= 5000 ? "data" : "checks");
   const [record, setRecord] = useState("batch-1");
   const [pages, setPages] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
   const base = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const doc = file.doc;
   const sourceFile = recallFile(run.sourceTurnId, file.index);
   const available = !!sourceFile;
 
@@ -52,7 +53,7 @@ export function RunCard({
     if (!d) return;
     e.preventDefault();
     const n = (i + d + TABS.length) % TABS.length;
-    setTab(TABS[n]!.id);
+    setTabOverride(TABS[n]!.id);
     tabRefs.current[n]?.focus();
   };
 
@@ -189,7 +190,7 @@ export function RunCard({
                   aria-selected={tab === t.id}
                   tabIndex={tab === t.id ? 0 : -1}
                   className="tab"
-                  onClick={() => setTab(t.id)}
+                  onClick={() => setTabOverride(t.id)}
                   onKeyDown={(e) => onTabKey(e, i)}
                 >
                   {t.label}
@@ -205,7 +206,7 @@ export function RunCard({
                   onPage={(batchId, page) => setPages((prev) => ({ ...prev, [batchId]: page }))}
                   onPick={(id) => {
                     setRecord(id);
-                    setTab("evidence");
+                    setTabOverride("evidence");
                     tabRefs.current[TABS.findIndex((t) => t.id === "evidence")]?.focus();
                   }}
                 />
