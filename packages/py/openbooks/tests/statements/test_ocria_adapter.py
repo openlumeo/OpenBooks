@@ -75,7 +75,7 @@ def test_ocria_refuses_pages_without_positioned_words(monkeypatch):
 def test_ocria_word_extraction_produces_a_schema_valid_receipt(tmp_path, monkeypatch):
     path = tmp_path / "statement.pdf"
     path.write_bytes(statement_pdf())
-    params = Params(currency="INR", date_order="dmy")
+    params = Params(date_order="dmy")
     pages, _ = pdf_front.read_words(path, params)
     monkeypatch.setattr(pdf_front, "read_words", lambda *_: (pages, "ocria"))
 
@@ -84,6 +84,7 @@ def test_ocria_word_extraction_produces_a_schema_valid_receipt(tmp_path, monkeyp
     assert receipt["status"] == "ok", receipt.get("error")
     assert receipt["file"]["method"] == "ocr"
     assert receipt["data"]["batches"][0]["source_method"] == "ocr"
+    assert receipt["data"]["accounts"][0]["currency"] == "INR"
     assert any(field["method"] == "ocr" and field.get("bbox") for field in receipt["evidence"].values())
 
 

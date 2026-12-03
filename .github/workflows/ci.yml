@@ -125,10 +125,10 @@ jobs:
       - name: Build and exercise the Rust role features
         if: runner.os == 'Linux'
         run: |
-          cargo build --release --locked --manifest-path packages/rust/openbooks-ml/Cargo.toml
+          cargo build --release --locked --features onnx --manifest-path packages/rust/openbooks-ml/Cargo.toml
           cp packages/rust/openbooks-ml/target/release/lib_openbooks_ml.so packages/py/openbooks/src/openbooks/statements/_openbooks_ml.so
-          python -c "from openbooks.statements import _openbooks_ml"
-          python -m pytest -q packages/py/openbooks/tests/statements/test_rust_encoder.py
+          python -c "from openbooks.statements._openbooks_ml import RoleOnnx"
+          python -m pytest -q packages/py/openbooks/tests/statements/test_rust_encoder.py packages/py/openbooks/tests/statements/test_rust_inference.py
       - name: Behaviour is frozen (868 results; the pdf section runs where PyMuPDF imports)
         run: |
           python tests/characterise/run.py verify --section main
