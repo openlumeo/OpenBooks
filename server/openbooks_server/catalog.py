@@ -44,6 +44,9 @@ def load_model(weights: Path = WEIGHTS, calibration: Path = CALIBRATION):
 def model_status() -> dict:
     try:
         model = load_model()
+        from .inference import onnx_model
+
+        onnx_model(model)
     except ModelUnavailable as e:
         return {"model_ready": False, "model_issue": e.message, "model_identity": None}
     return {"model_ready": True, "model_issue": None, "model_identity": model.identity}

@@ -16,6 +16,7 @@ dependencies = ["jsonschema>=4.18", "openpyxl", "pypdfium2>=4.30"]
 
 [project.optional-dependencies]
 scan = ["easyocr", "torch>=2.6", "pillow", "numpy"]  # OCR for scans and photos, and the typed heads (--model)
+ocria = ["liteparse>=2.21.4,<3"]  # Local OCRia-nano-1 OCR and learned layout parsing
 
 [project.urls]
 Homepage = "https://github.com/Sagexd08/OpenBooks"
