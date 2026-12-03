@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from collections.abc import Callable
 from pathlib import Path
 
@@ -39,6 +40,21 @@ def _extract(path: Path, p: Params, reg: Registry, stage: Callable[[str], None])
     return data, ev, fmt_name, layout, method
 
 
+def _notify_stage(callback: Callable[[str], None] | None, name: str) -> None:
+    if callback is None:
+        return
+    try:
+        callback(name)
+    except Exception as e:  # noqa: BLE001 - progress hooks must not change a financial decision
+        try:
+            warnings.warn(
+                f"OpenBooks on_stage hook failed at {name} ({type(e).__name__}); parsing continues",
+                RuntimeWarning, stacklevel=2,
+            )
+        except Warning:
+            pass
+
+
 def process(path: str | Path, params: Params | None = None, on_stage: Callable[[str], None] | None = None,
             *, registry: Registry | None = None, strict: bool = False, max_bytes: int = MAX_BYTES) -> dict:
     """on_stage, if given, is called with each name in STAGES once that stage has succeeded.
@@ -47,7 +63,9 @@ def process(path: str | Path, params: Params | None = None, on_stage: Callable[[
     strict=True (the CLI) raises EngineFault for environment problems (missing library, unreadable file, out of memory)
     instead of reporting them as a document refusal. Default False keeps the 0.1 behaviour for API callers."""
     path, p = Path(path), params or Params()
-    stage = on_stage or (lambda _name: None)
+
+    def stage(name: str) -> None:
+        _notify_stage(on_stage, name)
     sha = sha256_file(path)
     try:
         reg = registry or default_registry()

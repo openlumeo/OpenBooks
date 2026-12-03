@@ -16,7 +16,15 @@
       "const": "openbooks.v1"
     },
     "status": {
-      "const": "ok"
+      "const": "ok",
+      "description": "The document passed every required check and is eligible for release. A refusal uses the separate refusal schema."
+    },
+    "verification": {
+      "description": "independent means every statement transaction is independently covered and all required checks pass. conditional means the released checks depend on a caller-supplied premise.",
+      "enum": [
+        "independent",
+        "conditional"
+      ]
     },
     "file": {
       "type": "object",
@@ -108,6 +116,7 @@
       }
     },
     "evidence": {
+      "description": "Source evidence keyed by '<record_id>.<field_name>'. Use a record's ID and field name to locate its source reading.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -147,8 +156,19 @@
             "type": "string"
           },
           "method": {
+            "description": "Extraction method used for this field's source reading.",
             "type": "string",
             "pattern": "^(parser|pdf_text|ocr)(\\+model)?$"
+          },
+          "provenance": {
+            "description": "Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, or externally verified.",
+            "enum": [
+              "SOURCE_OBSERVED",
+              "CALLER_SUPPLIED",
+              "DETERMINISTICALLY_DERIVED",
+              "MODEL_PREDICTED",
+              "EXTERNALLY_VERIFIED"
+            ]
           },
           "confidence": {
             "type": "number",
@@ -196,19 +216,33 @@
             "type": "string"
           },
           "rule": {
+            "description": "Human-readable name of the check. Use passed and independent for programmatic decisions.",
             "type": "string"
           },
           "expected": {
+            "description": "Expected value formatted for display; this is not a typed numeric field.",
             "type": "string"
           },
           "computed": {
+            "description": "Computed value formatted for display; this is not a typed numeric field.",
             "type": "string"
           },
           "passed": {
             "type": "boolean"
           },
           "independent": {
+            "description": "True only when the expected value is supported independently of the computation being checked.",
             "type": "boolean"
+          },
+          "provenance": {
+            "description": "Evidence provenance of the inputs that support this check.",
+            "enum": [
+              "SOURCE_OBSERVED",
+              "CALLER_SUPPLIED",
+              "DETERMINISTICALLY_DERIVED",
+              "MODEL_PREDICTED",
+              "EXTERNALLY_VERIFIED"
+            ]
           }
         },
         "title": "Assertion"
@@ -246,6 +280,7 @@
   },
   "$defs": {
     "money": {
+      "description": "Exact decimal amount paired with its ISO 4217 currency code. Keep amount as a decimal string; do not parse it as binary floating point.",
       "type": "object",
       "required": [
         "amount",
@@ -366,6 +401,7 @@
       "title": "Batch"
     },
     "transaction": {
+      "description": "A normalized financial movement belonging to a batch. Amount is a non-negative magnitude; direction determines whether it increases or decreases the account balance.",
       "type": "object",
       "required": [
         "id",
@@ -376,22 +412,26 @@
           "type": "string"
         },
         "batch_id": {
+          "description": "ID of the batch that contains this transaction.",
           "type": "string"
         },
         "account_id": {
           "type": "string"
         },
         "date": {
+          "description": "ISO 8601 calendar date when supplied by the source.",
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         },
         "direction": {
+          "description": "credit increases the account balance; debit decreases it. The amount is the magnitude, not a signed value.",
           "enum": [
             "credit",
             "debit"
           ]
         },
         "amount": {
+          "description": "Exact transaction magnitude and currency. Interpret its sign from direction, not from the amount string.",
           "$ref": "#/$defs/money"
         },
         "balance_after": {

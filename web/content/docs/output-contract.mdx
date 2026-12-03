@@ -8,7 +8,7 @@ Every completed document decision uses the `openbooks.v1` JSON schema. The CLI, 
 ## Read the envelope first
 
 1. Check `schema_version` against the version your integration supports.
-2. For `status: "ok"`, read the released records under `data` and retain their assertions and source evidence.
+2. For `status: "ok"`, read the released records under `data`; keep `verification`, `coverage`, `assertions` and `evidence` with them.
 3. For `status: "refused"`, read `error.code` and `error.message`. The document has `data: null`.
 4. Handle missing decisions, such as a timeout or interrupted stream, at the job level. See [refusal and execution handling](/docs/refusals).
 
@@ -20,7 +20,9 @@ Every completed document decision uses the `openbooks.v1` JSON schema. The CLI, 
 | `file` | Input name and SHA-256, detected format, layout version and extraction method. A model-checked release also identifies the weights and calibration by SHA-256. |
 | `data` | `accounts`, `parties`, `batches`, `transactions` and `claims`. Collections can be empty and fields vary with the layout. |
 | `evidence` | Source locations and raw text indexed by record and field. |
-| `assertions` | Statement, settlement or layout-specific checks. All must pass with at least one independent check. |
+| `assertions` | Statement, settlement or layout-specific checks. Every assertion must pass; `independent` and `provenance` describe the expected value's support. |
+| `verification` | Verification level for the released result. Read it with the assertion provenance and coverage counts. |
+| `coverage` | Optional statement transaction counts, including the number covered by independent evidence. It counts statement batches only. |
 
 This transaction is from the [sample terminal](/docs/quickstart).
 
@@ -38,7 +40,7 @@ This transaction is from the [sample terminal](/docs/quickstart).
 }
 ~~~
 
-Retain money as decimal strings, and use a decimal library for arithmetic. Carry the currency alongside the amount. Date fields are ISO calendar dates where the layout supplies a date. Scope record IDs to their source document when combining files.
+Retain money as decimal strings, and use a decimal library for arithmetic. Carry the currency alongside the amount. A transaction's `amount` is a non-negative magnitude; `direction: "debit"` decreases the account balance and `direction: "credit"` increases it. Do not add amounts across currencies. Date fields are ISO calendar dates where the layout supplies a date. Scope record IDs to their source document when combining files.
 
 ## Evidence and independent checks
 
@@ -56,7 +58,9 @@ Use the record ID and field name to find the source. In the quickstart, `evidenc
 
 `page`, `bbox`, and `row` describe where to look and can be null when a location is unavailable or inapplicable. `raw_text` preserves the source reading or records that a value was supplied by the caller. `method` records how the field was extracted.
 
-Each assertion reports `id`, `rule`, `expected`, `computed`, `passed`, and `independent`. The quickstart's closing-balance assertion compares an expected `"950.00 INR"` from the source against the same amount computed from the opening balance and transactions. It passes and is independent because the expected closing amount comes from the CSV.
+Each assertion reports `id`, `rule`, `expected`, `computed`, `passed`, `independent`, and `provenance`. The quickstart's closing-balance assertion compares an expected `"950.00 INR"` from the source against the same amount computed from the opening balance and transactions. It passes and is independent because the expected closing amount comes from the CSV. `rule`, `expected`, and `computed` are explanatory strings; use `passed` and `independent` for programmatic decisions.
+
+For an automated consumer, treat `status` and `schema_version` as control fields. Never use `data` from a refusal, and never treat model identity or extraction confidence as proof that a document is correct. A released document has passed its required assertions; use `coverage` and assertion provenance to explain what evidence supported it.
 
 ## Refused documents
 

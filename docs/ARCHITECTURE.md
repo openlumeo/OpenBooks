@@ -2,8 +2,6 @@
 
 Open Books turns financial files into **one proven JSON document per file**, or into a **typed refusal**. It never emits partial output and never guesses a layout.
 
-![Open Books pipeline](pipeline.jpeg)
-
 ## 1. Product contract
 
 | Rule | Meaning |
@@ -11,8 +9,8 @@ Open Books turns financial files into **one proven JSON document per file**, or 
 | One file in, one JSON out | Output schema is `openbooks.v1` (`openbooks/core/schema/*.json` and `validate_output` in `openbooks.core.schema`; `openbooks` and `openbooks.pipeline` re-export them). |
 | Proven or refused | A file is released only if every assertion passes and at least one assertion is independent evidence. Otherwise it is refused with a typed code. |
 | Money is `Decimal` end to end | Nothing is rounded silently; amounts are formatted with the currency exponent. |
-| Evidence for every field | Each field carries page, bbox, raw text and method (`parser`, `pdf_text`, `ocr`, optionally `+model`). |
-| Models propose roles | The optional typed heads cross-check known tables and propose roles for a PDF or scan without a header. Release requires independent arithmetic evidence and a schema-valid result. |
+| Evidence for decision fields | Amounts and dates are linked to source evidence; evidence records carry the available page, bbox, row, raw text and extraction method. |
+| Models propose roles | The optional typed heads can only affect the model-enabled PDF/image front end: they cross-check known tables or propose roles for a headerless document. Release still requires independent arithmetic evidence and a schema-valid result. |
 
 ### Output document
 
@@ -20,41 +18,51 @@ Open Books turns financial files into **one proven JSON document per file**, or 
 { schema_version, status: "ok",
   file:       { sha256, name, detected_format, layout_version, method },
   data:       { accounts, batches, transactions, ... }   # Transaction, Batch, Claim, Account, Party
-  evidence:   { <record>.<field>: { page, bbox, row, raw_text, method } },
-  assertions: [ { id, rule, expected, computed, passed, independent } ] }
+  evidence:   { "<record_id>.<field>": { page, bbox, row, raw_text, method, provenance? } },
+  assertions: [ { id, rule, expected, computed, passed, independent, provenance } ],
+  verification: "independent", coverage?: { transactions, independent_covered, ... } }
 ```
 
-A refusal is `{ schema_version, status: "refused", data: null, error: { code, message, file_sha256 } }` (no `file` block; see `refusal_doc` in `pipeline.py`).
+A refusal is `{ schema_version, status: "refused", data: null, error: { code, message, file_sha256 } }` (no `file` block; see `refusal_doc` in `core.schema`).
 
 ### Refusal codes
 
 | Code | When |
 |---|---|
 | `UNKNOWN_LAYOUT` | No known layout matches the file. Never guessed. |
-| `UNSUPPORTED_INPUT` | Wrong type, too large (> 20 MB), scan with `--no-ocr`, `--model` without weights, and similar. |
+| `UNSUPPORTED_INPUT` | Wrong type, over the 2 GiB general limit or 64 MiB text limit, scan with `--no-ocr`, `--model` without weights, and similar. |
 | `PARSE_ERROR` | The file matched a layout but a field could not be read unambiguously. |
 | `BALANCE_MISMATCH` | An assertion failed, or the file offers no independent balance evidence. |
 | `LOW_CONFIDENCE` | The typed heads disagree with, or cannot support, the rule-based reading. |
 | `OUTPUT_INVALID` | The result failed its own schema check. |
 
-## 2. The four stages
+## 2. The end-to-end pipeline
 
 ```mermaid
 flowchart LR
-    A[Input file] --> B[1 Detect format and layout version]
-    B -- unknown layout --> R[Refuse: typed error, no partial output]
-    B --> C[2 Parse rows, pages, fields]
-    C --> D[3 Normalise Decimal, ISO dates, currency, typed refs]
-    D --> E[4 Balance checks]
+    A[Input file] --> G[Guard: type, size, readable]
+    G --> B[1 Detect format and layout version]
+    B -- unknown layout --> R[Typed refusal; no partial output]
+    B --> C[2 Parse and attach source evidence]
+    C -. PDF or image with --model .-> M[Optional role model in document front end]
+    M -- disagreement or ambiguous headerless reading --> R
+    M -- accepted or unique supported headerless reading --> D
+    C --> D[3 Normalise Decimal, ISO dates, currency and references]
+    D --> E[4 Deterministic proof gates]
     E -- does not tie out --> R
-    E -- ties out --> O[One JSON per file: data, evidence, assertions]
+    E -- ties out --> V[5 Validate openbooks.v1 schema and references]
+    V -- invalid --> R
+    V -- valid --> O[One JSON per file: data, evidence, assertions]
+    M -. advisory only; cannot release .-> E
 ```
 
-1. **Detect** (`pipeline.detect`, `process`): by extension and content: OFX, MT940, CSV layouts (header search), PDF and images, XLSX. Unknown layouts are refused.
-2. **Parse**: one parser per layout (table below). PDFs and scans go through `pdf_front.py`.
-3. **Normalise**: `to_dec`, `to_date`, `fmt`, `money`. Indian number grouping, Dr/Cr suffixes, full month names and many date formats are handled here, in one place.
-4. **Balance checks** (`run_gate`): the assertions that decide release.
+The guard rejects unsupported, unreadable or oversized inputs before parsing. The public stage hook reports `detect`, `parse`, `normalise`, `balance` and `validate`; guards are preflight checks. The optional model branch is limited to PDFs and images when model checking is requested. It can add a refusal or resolve a uniquely supported headerless reading; it cannot bypass independent arithmetic proof or schema validation.
 
+1. **Detect** (`core.registry`): resolve the supported format and layout version. Unknown layouts are refused, never guessed.
+2. **Parse and extract**: layout parsers and document frontends produce canonical records plus evidence linked to source rows or page geometry.
+3. **Normalise** (`core.normalise` and parser builders): convert amounts to `Decimal`, dates to ISO form, and references/currencies to typed values.
+4. **Prove** (`run_gate`): require document-specific balance and total assertions, including independent source evidence.
+5. **Validate** (`core.schema`): check the versioned JSON Schema plus evidence coverage, record references, and assertion invariants before returning a released document.
 ### Supported inputs today
 
 | Input | Layout id / path | Module |

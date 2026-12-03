@@ -2,7 +2,14 @@
 
 export interface OpenBooksDocument {
   schema_version: "openbooks.v1";
+  /**
+   * The document passed every required check and is eligible for release. A refusal uses the separate refusal schema.
+   */
   status: "ok";
+  /**
+   * independent means every statement transaction is independently covered and all required checks pass. conditional means the released checks depend on a caller-supplied premise.
+   */
+  verification?: "independent" | "conditional";
   file: {
     sha256: string;
     model?: {
@@ -30,6 +37,9 @@ export interface OpenBooksDocument {
     }[];
     [k: string]: unknown;
   };
+  /**
+   * Source evidence keyed by '<record_id>.<field_name>'. Use a record's ID and field name to locate its source reading.
+   */
   evidence: {
     [k: string]: Evidence;
   };
@@ -75,17 +85,32 @@ export interface Batch {
   }[];
   [k: string]: unknown;
 }
+/**
+ * Exact decimal amount paired with its ISO 4217 currency code. Keep amount as a decimal string; do not parse it as binary floating point.
+ */
 export interface Money {
   amount: string;
   currency: string;
 }
+/**
+ * A normalized financial movement belonging to a batch. Amount is a non-negative magnitude; direction determines whether it increases or decreases the account balance.
+ */
 export interface Transaction {
   id: string;
+  /**
+   * ID of the batch that contains this transaction.
+   */
   batch_id: string;
   account_id?: string;
+  /**
+   * ISO 8601 calendar date when supplied by the source.
+   */
   date?: string;
+  /**
+   * credit increases the account balance; debit decreases it. The amount is the magnitude, not a signed value.
+   */
   direction?: "credit" | "debit";
-  amount?: Money;
+  amount?: Money1;
   balance_after?: Money;
   gross?: Money;
   fee?: Money;
@@ -96,6 +121,13 @@ export interface Transaction {
   reference?: string | null;
   [k: string]: unknown;
 }
+/**
+ * Exact decimal amount paired with its ISO 4217 currency code. Keep amount as a decimal string; do not parse it as binary floating point.
+ */
+export interface Money1 {
+  amount: string;
+  currency: string;
+}
 export interface Evidence {
   page: number | null;
   /**
@@ -105,17 +137,42 @@ export interface Evidence {
   bbox: [number, number, number, number] | null;
   row: number | null;
   raw_text: string;
+  /**
+   * Extraction method used for this field's source reading.
+   */
   method: string;
+  /**
+   * Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, or externally verified.
+   */
+  provenance?:
+    "SOURCE_OBSERVED" | "CALLER_SUPPLIED" | "DETERMINISTICALLY_DERIVED" | "MODEL_PREDICTED" | "EXTERNALLY_VERIFIED";
   confidence?: number;
   [k: string]: unknown;
 }
 export interface Assertion {
   id: string;
+  /**
+   * Human-readable name of the check. Use passed and independent for programmatic decisions.
+   */
   rule: string;
+  /**
+   * Expected value formatted for display; this is not a typed numeric field.
+   */
   expected: string;
+  /**
+   * Computed value formatted for display; this is not a typed numeric field.
+   */
   computed: string;
   passed: boolean;
+  /**
+   * True only when the expected value is supported independently of the computation being checked.
+   */
   independent: boolean;
+  /**
+   * Evidence provenance of the inputs that support this check.
+   */
+  provenance?:
+    "SOURCE_OBSERVED" | "CALLER_SUPPLIED" | "DETERMINISTICALLY_DERIVED" | "MODEL_PREDICTED" | "EXTERNALLY_VERIFIED";
   [k: string]: unknown;
 }
 
