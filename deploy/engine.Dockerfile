@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 EASYOCR_MODULE_PATH=/opt/easyocr \
-    OPENBOOKS_OCR_PROVIDER=tesseract
+    OPENBOOKS_OCR_PROVIDER=tesseract LITEPARSE_MODEL_DIR=/opt/liteparse/models
 ARG PREFETCH_EASYOCR=0
 WORKDIR /app
 
@@ -11,11 +11,13 @@ RUN pip install --no-cache-dir torch torchvision --index-url https://download.py
 COPY models/roles_head.pt models/roles_calibration.json models/roles_model_card.json ./models/
 COPY packages/py/openbooks/ ./packages/py/openbooks/
 COPY server/ ./server/
-RUN pip install --no-cache-dir ./packages/py/openbooks './server[scan]' \
+RUN pip install --no-cache-dir './packages/py/openbooks[ocria]' './server[scan]' \
     && pip check \
     && tesseract --list-langs | grep -x eng \
     && useradd --system --uid 10001 openbooks \
-    && install -d -o openbooks /opt/easyocr
+    && install -d -o openbooks /opt/easyocr /opt/liteparse/models \
+    && lit models pull ocria-nano@1.0.0 \
+    && chown -R openbooks:openbooks /opt/liteparse
 
 COPY deploy/ready.py ./
 USER openbooks

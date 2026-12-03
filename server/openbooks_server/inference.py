@@ -21,6 +21,7 @@ import torch
 from openbooks.core.errors import Refusal
 from openbooks.core.gates import require_balance, run_gate
 from openbooks.core.params import Params
+from openbooks.statements.assets import ModelUnavailable
 from openbooks.statements.encoder import NOT_MONEY, tensors, windows
 from openbooks.statements.labels import ROLES, VTYPES
 from openbooks.statements.pdf_front import extract_statement, read_words
@@ -44,12 +45,18 @@ class OnnxNet:
 
         self.maxlen = MAXLEN
         self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        self.dynamic = isinstance(self.session.get_inputs()[0].shape[1], str)
+        self.identity = self.session.get_modelmeta().custom_metadata_map if self.dynamic else None
 
     def _padded(self, window: tuple, tokens: int) -> dict:
         feed = {}
+        length = max(tokens, 2) if self.dynamic else self.maxlen
         for name, tensor, fill in zip(("W", "S", "X", "pad", "R", "H"), window, ONNX_FILL):
             tensor = tensor.cpu()
-            shape = (1, self.maxlen - tokens, *tensor.shape[2:])
+            if length == tokens:
+                feed[name] = tensor.numpy()
+                continue
+            shape = (1, length - tokens, *tensor.shape[2:])
             if fill is None:
                 extra = torch.zeros(shape, dtype=tensor.dtype)
                 extra[..., 0] = NOT_MONEY
@@ -76,7 +83,12 @@ def onnx_model(model: RoleModel) -> RoleModel:
     with _ONNX_LOCK:
         net = _ONNX_CACHE.get(path)
         if net is None:
-            net = _ONNX_CACHE[path] = OnnxNet(Path(path))
+            try:
+                net = _ONNX_CACHE[path] = OnnxNet(Path(path))
+            except Exception as error:
+                raise ModelUnavailable(f"Cannot load the configured ONNX model ({type(error).__name__}).") from error
+    if net.dynamic and net.identity != model.identity:
+        raise ModelUnavailable("Dynamic ONNX model identity does not match the loaded weights and calibration.")
     served = copy.copy(model)
     served.net, served.dev = net, torch.device("cpu")
     return served

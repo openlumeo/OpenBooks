@@ -1,0 +1,12 @@
+[package]
+name = "openbooks-ml"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "_openbooks_ml"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "=0.23.5", features = ["abi3-py311", "extension-module"] }
