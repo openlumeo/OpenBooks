@@ -101,17 +101,17 @@ def test_over_limit_files_refuse_and_engine_faults_are_separate(tmp_path, monkey
 
 
 def test_model_summary_uses_served_identity(tmp_path, monkeypatch):
-    (tmp_path / "bank.pdf").write_bytes(b"statement")
+    (tmp_path / "bank.png").write_bytes(b"statement")
     out = tmp_path / "out"
     driver = load_driver()
     identity = {"weights_sha256": "a" * 64, "calibration_sha256": "b" * 64}
 
     def release(path, params, **kwargs):
-        assert params.model
+        assert params.model and params.currency == "INR"
         return {"status": "ok", "file": {"sha256": sha256(path.read_bytes()).hexdigest(), "model": identity}}
 
     monkeypatch.setattr(driver, "process", release)
-    assert driver.main([str(tmp_path), "--out", str(out), "--model"]) == 0
+    assert driver.main([str(tmp_path), "--out", str(out), "--model", "--currency", "inr"]) == 0
     summary = json.loads((out / "run_summary.json").read_bytes())
     assert summary["files"][0]["model"] == identity
     assert summary["model_hashes"] == {"models/roles_head.pt": "a" * 64, "models/roles_calibration.json": "b" * 64}

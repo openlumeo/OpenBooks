@@ -3,18 +3,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 from openbooks.core.errors import EngineFault
 from openbooks.core.evidence import sha256_file
-from openbooks.core.guard import MAX_BYTES
+from openbooks.core.guard import DOC_EXT, MAX_BYTES
 from openbooks.core.output import write_atomic
 from openbooks.core.params import Params
 from openbooks.core.process import dumps, process
 
-SUPPORTED_SUFFIXES = frozenset({".pdf", ".csv", ".xlsx"})
+SUPPORTED_SUFFIXES = frozenset(DOC_EXT | {".csv", ".xlsx"})
 DATE_ORDERS = {"day-first": "dmy", "month-first": "mdy"}
 ENGINE_RELEASED = "ok"
 RELEASED = "released"
@@ -33,8 +34,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--out", type=Path, default=Path("out"),
                         help="folder for receipts and run_summary.json (these names are reserved if also used as input)")
     parser.add_argument("--model", action="store_true", help="typed-head cross-check on PDFs/scans (needs the model assets)")
+    parser.add_argument("--currency", help="three-letter currency code for statements that omit one")
     parser.add_argument("--date-order", choices=tuple(DATE_ORDERS), help="day/month order of numeric dates; inferred from the file when omitted")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.currency is not None:
+        if not re.fullmatch(r"[A-Za-z]{3}", args.currency.strip()):
+            parser.error("--currency must be a three-letter code like INR")
+        args.currency = args.currency.strip().upper()
+    return args
 
 
 def receipt_name(path: Path, name_counts: Counter[str]) -> str:
@@ -59,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as error:
         print(f"ml_pipeline: {type(error).__name__}: {error}", file=sys.stderr)
         return ENGINE_ERROR
-    params = Params(model=args.model, date_order=DATE_ORDERS.get(args.date_order))
+    params = Params(currency=args.currency, model=args.model, date_order=DATE_ORDERS.get(args.date_order))
 
     entries: list[dict] = []
     refusal_codes: Counter[str] = Counter()
