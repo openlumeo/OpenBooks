@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import re
 import threading
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ from .calibration import Calibrator, prediction_set
 from .encoder import RoleNet, dequantize_state, tensors, windows
 from .assets import CALIBRATION_NAME, MODELS_DIR, WEIGHTS_NAME, ModelUnavailable
 from .labels import ROLES, VTYPES
+from .rust_inference import MODEL_ENV, RustOnnxNet
 
 WEIGHTS, CALIBRATION = MODELS_DIR / WEIGHTS_NAME, MODELS_DIR / CALIBRATION_NAME
 AMOUNT = ("debit", "credit", "balance")
@@ -118,8 +120,9 @@ class Predictions:
 
 
 class RoleModel:
-    def __init__(self, net: RoleNet, role_cal: Calibrator, type_cal: Calibrator, dev):
-        self.net, self.role_cal, self.type_cal, self.dev = net.eval(), role_cal, type_cal, dev
+    def __init__(self, net: RoleNet | RustOnnxNet, role_cal: Calibrator, type_cal: Calibrator, dev):
+        self.net = net if isinstance(net, RustOnnxNet) else net.eval()
+        self.role_cal, self.type_cal, self.dev = role_cal, type_cal, dev
 
     _load_lock = threading.Lock()
     _cache_key: tuple | None = None
@@ -137,7 +140,9 @@ class RoleModel:
                 return None
             except OSError as e:
                 raise ModelUnavailable(f"Cannot read model assets ({type(e).__name__}). Check OPENBOOKS_MODELS_DIR.") from e
-            key = (weights, calibration, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, cal_bytes)
+            runtime_config = tuple(os.environ.get(name) for name in
+                                   (MODEL_ENV, "OPENBOOKS_RUST_ORT_LIBRARY", "OPENBOOKS_RUST_ONNX_SHA256"))
+            key = (weights, calibration, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, cal_bytes, runtime_config)
             if key != cls._cache_key:
                 try:
                     model = cls._build(weights, cal_bytes)
@@ -175,16 +180,20 @@ class RoleModel:
             type_cal = _calibrator(cal["vtype"])
         except (KeyError, TypeError, ValueError, OverflowError) as e:
             raise ModelUnavailable("Invalid model calibration. Restore roles_calibration.json for these weights.") from e
-        try:
-            state = torch.load(io.BytesIO(weights_bytes), map_location="cpu", weights_only=True)["int8_state"]
-            net = RoleNet(len(ROLES), len(VTYPES))
-            net.load_state_dict(dequantize_state(state))
-            dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            model = cls(net.to(dev), role_cal, type_cal, dev)
-        except Exception as e:
-            raise ModelUnavailable(f"Cannot load the model checkpoint ({type(e).__name__}). "
-                                   "Check roles_head.pt and the PyTorch installation.") from e
-        model.identity = {"weights_sha256": w_sha, "calibration_sha256": hashlib.sha256(cal_bytes).hexdigest()}
+        identity = {"weights_sha256": w_sha, "calibration_sha256": hashlib.sha256(cal_bytes).hexdigest()}
+        if rust_net := RustOnnxNet.configured(identity):
+            model = cls(rust_net, role_cal, type_cal, torch.device("cpu"))
+        else:
+            try:
+                state = torch.load(io.BytesIO(weights_bytes), map_location="cpu", weights_only=True)["int8_state"]
+                net = RoleNet(len(ROLES), len(VTYPES))
+                net.load_state_dict(dequantize_state(state))
+                dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+                model = cls(net.to(dev), role_cal, type_cal, dev)
+            except Exception as e:
+                raise ModelUnavailable(f"Cannot load the model checkpoint ({type(e).__name__}). "
+                                       "Check roles_head.pt and the PyTorch installation.") from e
+        model.identity = identity
         return model
 
     @torch.no_grad()

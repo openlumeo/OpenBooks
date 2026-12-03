@@ -379,7 +379,7 @@ def _balance_cards(lines: list[list[Word]], label: str):
 
 
 def _currency(pages: list[list[Word]], p: Params) -> str:
-    seen = {w.text.upper().strip(":.") for pg in pages for w in pg} & KNOWN_CCY
+    seen = {w.text.upper().strip(":.()") for pg in pages for w in pg} & KNOWN_CCY
     if any(w.text in ("Rs", "Rs.", "₹") for pg in pages for w in pg):
         seen.add("INR")
     if p.currency:

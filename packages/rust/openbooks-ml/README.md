@@ -25,3 +25,23 @@ Run `python -m pytest -q packages/py/openbooks/tests/statements/test_rust_encode
 after copying the extension. Enable it in the process running OpenBooks with
 `OPENBOOKS_RUST_ML=1`. The default continues to use the Python implementation.
 An explicit opt-in requires the compiled module.
+
+## Native RoleNet inference
+
+Build with Rust 1.92 or newer and add `--features onnx` to expose
+`RoleOnnx`. This API uses ONNX Runtime 1.22 or newer. Supply a trusted
+absolute runtime library path, the dynamic ONNX file, its SHA-256, the
+shipped weights and calibration SHA-256 values, and an intra-op thread count.
+The session validates the artifact and keeps that configuration for its lifetime.
+For the opt-in receipt and role endpoints, set `OPENBOOKS_RUST_ONNX_MODEL`
+to the exported graph, `OPENBOOKS_RUST_ONNX_SHA256` to the SHA-256 of its
+exact bytes, and `OPENBOOKS_RUST_ORT_LIBRARY` to the absolute shared-library
+path. The graph must name the weights and calibration loaded by OpenBooks.
+Run `scripts/export_onnx_roles.py --dynamic --fixtures FILE --out out/onnx`
+with the default PyTorch backend to produce this graph. Calibration and
+financial verification run through the normal receipt pipeline.
+
+Run `test_rust_role_onnx.py` with `OPENBOOKS_TEST_ORT_LIBRARY`,
+`OPENBOOKS_TEST_ROLE_ONNX`, and `OPENBOOKS_TEST_ROLE_PDF` pointing to the
+runtime library, a dynamic export from `scripts/export_onnx_roles.py`, and a
+statement fixture.

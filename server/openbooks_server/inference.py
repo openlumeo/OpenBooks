@@ -26,6 +26,7 @@ from openbooks.statements.encoder import NOT_MONEY, tensors, windows
 from openbooks.statements.labels import ROLES, VTYPES
 from openbooks.statements.pdf_front import extract_statement, read_words
 from openbooks.statements.roles import Predictions, RoleModel
+from openbooks.statements.rust_inference import RustOnnxNet
 
 MAX_BATCH_TOKENS = 4096
 PAD_MULTIPLE = 0
@@ -111,7 +112,7 @@ def _groups(lengths: list[int], max_tokens: int) -> list[list[int]]:
 
 
 def _autocast_dtype(model: RoleModel) -> torch.dtype | None:
-    if isinstance(model.net, OnnxNet):
+    if isinstance(model.net, (OnnxNet, RustOnnxNet)):
         return None
     name = os.environ.get(DTYPE_ENV, "fp32").strip().lower()
     if name == "bf16":

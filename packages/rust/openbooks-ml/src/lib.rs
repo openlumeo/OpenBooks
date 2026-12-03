@@ -1,6 +1,9 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+#[cfg(feature = "onnx")]
+mod role_onnx;
+
 #[pyfunction]
 fn row_features(boxes: Vec<[i32; 4]>, money: Vec<bool>) -> PyResult<Vec<[i32; 2]>> {
     if boxes.len() != money.len() || boxes.iter().flatten().any(|x| !(0..=1000).contains(x)) {
@@ -40,5 +43,8 @@ fn row_features(boxes: Vec<[i32; 4]>, money: Vec<bool>) -> PyResult<Vec<[i32; 2]
 
 #[pymodule]
 fn _openbooks_ml(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_function(wrap_pyfunction!(row_features, module)?)
+    module.add_function(wrap_pyfunction!(row_features, module)?)?;
+    #[cfg(feature = "onnx")]
+    module.add_class::<role_onnx::RoleOnnx>()?;
+    Ok(())
 }
