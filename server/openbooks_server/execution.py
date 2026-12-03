@@ -12,7 +12,8 @@ import time
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from starlette.background import BackgroundTask
 from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.params import Params
 from openbooks.core.schema import SCHEMA_VERSION, validate_output
@@ -32,6 +33,8 @@ jobs = Jobs()
 log = logging.getLogger("openbooks_server")
 CLIENT_CLOSED_REQUEST = 499
 SSE_MEDIA_TYPE = "text/event-stream"
+RETENTION_OWNER = re.compile(r"[a-f0-9]{64}")
+RETAINED_ID = re.compile(r"[a-f0-9]{32}")
 
 
 def _json_field(raw: str | None, name: str) -> Any:
@@ -126,6 +129,34 @@ async def post_runs(request: Request):
     if early is not None:
         return early
     return _stream_run(run, ticket, base, per_file, request.state.request_id)
+
+
+def _retention_owner(request: Request) -> str:
+    owner = request.headers.get("x-openbooks-retain-owner", "")
+    if os.getenv("OPENBOOKS_RETENTION_ENABLED") != "1" or not RETENTION_OWNER.fullmatch(owner):
+        raise HTTPException(404, "retained original not found")
+    return owner
+
+
+@router.get("/v1/retained-originals")
+async def get_retained_originals(request: Request) -> Response:
+    from .retention import list_originals
+
+    return JSONResponse({"items": list_originals(_retention_owner(request))}, headers={"Cache-Control": "private, no-store"})
+
+
+@router.get("/v1/retained-originals/{identifier}")
+async def get_retained_original(request: Request, identifier: str) -> Response:
+    from .retention import retrieve_original
+
+    if not RETAINED_ID.fullmatch(identifier):
+        raise HTTPException(404, "retained original not found")
+    try:
+        path, name = retrieve_original(_retention_owner(request), identifier)
+    except FileNotFoundError:
+        raise HTTPException(404, "retained original not found") from None
+    return FileResponse(path, filename=name, media_type="application/octet-stream",
+                        headers={"Cache-Control": "private, no-store"}, background=BackgroundTask(path.unlink, missing_ok=True))
 
 
 def _start_job(request: Request, kind: str, key: str, run: Run, work) -> Response:

@@ -10,6 +10,7 @@ export const LIMITS = {
   runs: { capacity: 10, refillPerSec: 1 / 20 },
   roles: { capacity: 20, refillPerSec: 1 / 10 },
   jobStatus: { capacity: 24, refillPerSec: 2 },
+  retainedOriginals: { capacity: 6, refillPerSec: 1 / 30 },
   link: { capacity: 30, refillPerSec: 1 / 5 },
   ask: { capacity: 10, refillPerSec: 1 / 30 },
   subscribe: { capacity: 5, refillPerSec: 1 / 60 },

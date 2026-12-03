@@ -121,7 +121,7 @@ jobs:
       - name: CPU PyTorch on Linux (the default wheel is CUDA and several GB)
         if: runner.os == 'Linux'
         run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e server pytest hypothesis httpx build
+      - run: python -m pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e "server[test]" hypothesis build
       - name: Behaviour is frozen (868 results; the pdf section runs where PyMuPDF imports)
         run: |
           python tests/characterise/run.py verify --section main

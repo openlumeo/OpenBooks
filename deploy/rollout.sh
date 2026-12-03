@@ -44,7 +44,7 @@ deploy)
   tag=${2:-}
   [ -n "$tag" ] || usage
   trap cleanup EXIT
-  [ "${OPENBOOKS_SKIP_BUILD:-}" = 1 ] || docker build -f deploy/engine.Dockerfile -t "openbooks-engine:$tag" .
+  [ "${OPENBOOKS_SKIP_BUILD:-}" = 1 ] || docker build --build-arg "OPENBOOKS_RETENTION_ENABLED=${OPENBOOKS_RETENTION_ENABLED:-0}" -f deploy/engine.Dockerfile -t "openbooks-engine:$tag" .
   new_digest=$(digest "$tag")
   # Candidate runs beside the live engine, which keeps serving until the candidate has passed.
   cleanup

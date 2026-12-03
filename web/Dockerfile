@@ -5,6 +5,7 @@ RUN npm install --global pnpm@10.22.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+ARG NEXT_PUBLIC_OPENBOOKS_RETENTION_ENABLED=0
 RUN pnpm build && pnpm prune --prod
 
 FROM node:22-bookworm-slim
