@@ -22,6 +22,7 @@ CORE_FILES = {
     "__main__.py",
     "builders.py",
     "cli.py",
+    "data/iso4217_registry.json",
     "errors.py",
     "evidence.py",
     "frontends/__init__.py",
@@ -29,10 +30,13 @@ CORE_FILES = {
     "gates.py",
     "grade.py",
     "guard.py",
+    "iso4217.py",
     "normalise.py",
     "output.py",
     "params.py",
     "process.py",
+    "provenance.py",
+    "refusal_codes.py",
     "py.typed",
     "registry.py",
     "report.py",
@@ -181,7 +185,7 @@ def test_a_clean_environment_releases_every_family_and_runs_doctor(wheels, tmp_p
     ), d.stdout
 
 
-BANK = "Date,Narration,Withdrawal Amt,Deposit Amt,Closing Balance\n01/01/2026,x,,5.00,1005.00\n"
+BANK = "Date,Narration,Withdrawal Amt,Deposit Amt,Closing Balance\n13/01/2026,Opening balance,,,1000.00\n13/01/2026,x,,5.00,1005.00\n"
 STRIPE = "balance_transaction_id,created,currency,gross,fee,net\nt1,2026-01-15 10:00:00,usd,100.00,3.20,96.80\n"
 
 

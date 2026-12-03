@@ -161,13 +161,16 @@
             "pattern": "^(parser|pdf_text|ocr)(\\+model)?$"
           },
           "provenance": {
-            "description": "Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, or externally verified.",
+            "description": "Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, externally verified, proven by the file's own contents, read from its header, or defaulted because the file has no numeric dates.",
             "enum": [
               "SOURCE_OBSERVED",
               "CALLER_SUPPLIED",
               "DETERMINISTICALLY_DERIVED",
               "MODEL_PREDICTED",
-              "EXTERNALLY_VERIFIED"
+              "EXTERNALLY_VERIFIED",
+              "FILE_EVIDENCE",
+              "FILE_HEADER",
+              "NO_NUMERIC_DATES"
             ]
           },
           "confidence": {
