@@ -1,4 +1,6 @@
 import random
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -55,3 +57,22 @@ def test_role_tensor_can_use_rust_row_features(monkeypatch):
 
     assert calls == [[True, False, True]]
     assert all(a.equal(b) for a, b in zip(actual, reference))
+
+
+def test_row_features_use_native_by_default_when_extension_is_present(monkeypatch):
+    calls = []
+    monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
+    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml",
+                        SimpleNamespace(row_features=lambda boxes, money: calls.append(money) or [[1, 1]]))
+
+    assert encoder._row_features_for_model([[0, 0, 10, 10]], [True]) == [[1, 1]]
+    assert calls == [[True]]
+
+
+def test_required_native_row_features_fail_closed_when_extension_is_missing(monkeypatch):
+    monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
+    monkeypatch.setenv("OPENBOOKS_RUST_REQUIRED", "1")
+    monkeypatch.delitem(sys.modules, "openbooks.statements._openbooks_ml", raising=False)
+
+    with pytest.raises(RuntimeError, match="Rust ML is required"):
+        encoder._row_features_for_model([[0, 0, 10, 10]], [True])

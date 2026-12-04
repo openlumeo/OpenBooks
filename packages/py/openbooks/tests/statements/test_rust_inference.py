@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+from types import ModuleType, SimpleNamespace
 from decimal import Decimal
 
 import pytest
@@ -15,7 +16,42 @@ def test_rust_model_requires_runtime_and_digest_when_selected(monkeypatch):
     assert rust.RustOnnxNet.configured({}) is None
     monkeypatch.setenv(rust.MODEL_ENV, "candidate.onnx")
     monkeypatch.delenv("OPENBOOKS_RUST_ORT_LIBRARY", raising=False)
+    monkeypatch.setenv(rust.DIGEST_ENV, "a" * 64)
+    monkeypatch.setattr(rust, "_default_runtime", lambda: None)
     with pytest.raises(ModelUnavailable, match="OPENBOOKS_RUST_ORT_LIBRARY"):
+        rust.RustOnnxNet.configured({})
+
+
+def test_bundled_graph_selects_rust_by_default_and_fails_closed(monkeypatch, tmp_path):
+    import hashlib
+
+    graph = tmp_path / rust.DEFAULT_MODEL
+    graph.write_bytes(b"synthetic onnx graph")
+    digest = hashlib.sha256(graph.read_bytes()).hexdigest()
+    graph.with_suffix(graph.suffix + ".sha256").write_text(digest, encoding="ascii")
+    capi = tmp_path / "onnxruntime" / "capi"
+    capi.mkdir(parents=True)
+    runtime = capi / ("onnxruntime.dll" if os.name == "nt" else "libonnxruntime.so")
+    runtime.write_bytes(b"synthetic runtime marker")
+    ort = ModuleType("onnxruntime")
+    ort.__file__ = str(capi.parent / "__init__.py")
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    monkeypatch.setattr(rust, "MODELS_DIR", tmp_path)
+
+    calls = []
+    extension = ModuleType("openbooks.statements._openbooks_ml")
+    extension.RoleOnnx = lambda *args: calls.append(args) or SimpleNamespace()
+    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml", extension)
+    for name in (rust.MODEL_ENV, rust.RUNTIME_ENV, rust.DIGEST_ENV):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("OPENBOOKS_RUST_REQUIRED", "1")
+
+    selected = rust.RustOnnxNet.configured({"weights_sha256": "a" * 64, "calibration_sha256": "b" * 64})
+
+    assert isinstance(selected, rust.RustOnnxNet)
+    assert calls == [(str(runtime.resolve()), graph, digest, "a" * 64, "b" * 64, 4)]
+    graph.unlink()
+    with pytest.raises(ModelUnavailable, match="bundled graph is missing"):
         rust.RustOnnxNet.configured({})
 
 

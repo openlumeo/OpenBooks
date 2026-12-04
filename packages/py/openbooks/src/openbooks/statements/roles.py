@@ -4,19 +4,22 @@ import hashlib
 import io
 import json
 import math
-import os
 import re
 import threading
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
 
 from openbooks.core.errors import Refusal
 
 from .calibration import Calibrator, prediction_set
 from .assets import CALIBRATION_NAME, MODELS_DIR, WEIGHTS_NAME, ModelUnavailable
 from .labels import ROLES, VTYPES
-from .rust_inference import MODEL_ENV, RustOnnxNet
+from .rust_inference import RustOnnxNet
 
 WEIGHTS, CALIBRATION = MODELS_DIR / WEIGHTS_NAME, MODELS_DIR / CALIBRATION_NAME
 AMOUNT = ("debit", "credit", "balance")
@@ -157,9 +160,7 @@ class RoleModel:
                 return None
             except OSError as e:
                 raise ModelUnavailable(f"Cannot read model assets ({type(e).__name__}). Check OPENBOOKS_MODELS_DIR.") from e
-            runtime_config = tuple(os.environ.get(name) for name in
-                                   (MODEL_ENV, "OPENBOOKS_RUST_ORT_LIBRARY", "OPENBOOKS_RUST_ONNX_SHA256",
-                                    "OPENBOOKS_RUST_ONNX_THREADS"))
+            runtime_config = RustOnnxNet.configuration_key()
             key = (weights, calibration, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, cal_bytes, runtime_config)
             if key != cls._cache_key:
                 try:

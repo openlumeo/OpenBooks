@@ -18,9 +18,12 @@ NOT_MONEY, MAX_RANK, MAX_N = 5, 4, 6
 
 
 def _row_features_for_model(boxes: list[list[int]], money: list[bool]) -> list[list[int]]:
-    if os.environ.get("OPENBOOKS_RUST_ML") == "1":
+    try:
         from ._openbooks_ml import row_features as rust_row_features
-
+    except ImportError:
+        if os.environ.get("OPENBOOKS_RUST_REQUIRED") == "1":
+            raise RuntimeError("Rust ML is required but its native extension is missing.")
+    else:
         return rust_row_features(boxes, money)
     return row_features(boxes, money)
 

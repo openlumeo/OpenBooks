@@ -39,6 +39,27 @@ def test_onnx_model_is_identity_without_env(monkeypatch):
     assert inference.onnx_model(sentinel) is sentinel
 
 
+def test_batched_role_endpoint_delegates_to_native_predictions(monkeypatch):
+    from openbooks.statements.roles import Predictions
+    from openbooks.statements.rust_inference import RustOnnxNet
+    from openbooks_server import inference
+
+    pages = [[object()]]
+    expected = Predictions({})
+    calls = []
+    model = SimpleNamespace(net=RustOnnxNet(None), predict=lambda value: calls.append(value) or expected)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Rust inference must not be called as a Torch module")
+
+    monkeypatch.setattr(inference, "logits_batched", unexpected)
+    timings = {}
+
+    assert inference.predict_batched(model, pages, timings) is expected
+    assert calls == [pages]
+    assert timings["model"] >= 0
+
+
 def test_dynamic_onnx_uses_the_live_length_and_requires_matching_identity(monkeypatch):
     from openbooks.statements.assets import ModelUnavailable
     from openbooks_server import inference
