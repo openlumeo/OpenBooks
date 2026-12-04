@@ -2,7 +2,7 @@ use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use ort::environment::Environment;
+use ort::environment::{Environment, GlobalThreadPoolOptions};
 use ort::session::{Session, SessionOutputs};
 use ort::value::{Outlet, Tensor, TensorElementType, ValueType};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -13,7 +13,7 @@ use crate::balance::{AmountRole, BalanceError, BalanceRow, resolve_unique_chain}
 
 use crate::role_features::{Word, calibrate, windows};
 
-static RUNTIME: Mutex<Option<(PathBuf, Environment)>> = Mutex::new(None);
+static RUNTIME: Mutex<Option<(PathBuf, usize, Environment)>> = Mutex::new(None);
 
 #[derive(FromPyObject)]
 #[pyo3(from_item_all)]
@@ -102,7 +102,7 @@ impl RoleOnnx {
                     "RoleNet ONNX artifact digest mismatch",
                 ));
             }
-            let environment = load_runtime(&runtime_path)?;
+            let environment = load_runtime(&runtime_path, threads)?;
             let session = Session::builder(&environment)
                 .and_then(|builder| builder.with_intra_threads(threads).map_err(Into::into))
                 .and_then(|mut builder| builder.commit_from_memory(&bytes))
@@ -223,7 +223,7 @@ impl RoleOnnx {
     }
 }
 
-fn load_runtime(path: &Path) -> PyResult<Environment> {
+fn load_runtime(path: &Path, threads: usize) -> PyResult<Environment> {
     if !path.is_absolute() || !path.is_file() {
         return Err(PyValueError::new_err(
             "ONNX Runtime library must be an explicit absolute file path",
@@ -231,19 +231,23 @@ fn load_runtime(path: &Path) -> PyResult<Environment> {
     }
     let path = path.canonicalize().map_err(runtime_error)?;
     let mut runtime = RUNTIME.lock().map_err(runtime_error)?;
-    if let Some((current_path, environment)) = runtime.as_ref() {
-        if current_path != &path {
+    if let Some((current_path, current_threads, environment)) = runtime.as_ref() {
+        if current_path != &path || current_threads != &threads {
             return Err(PyValueError::new_err(
-                "ONNX Runtime library cannot change within a process",
+                "ONNX Runtime library and thread count cannot change within a process",
             ));
         }
         return Ok(environment.clone());
     }
-    let environment = ort::init_from(&path)
-        .map_err(runtime_error)?
+    let builder = ort::init_from(&path).map_err(runtime_error)?;
+    let thread_pool = GlobalThreadPoolOptions::default()
+        .with_intra_threads(threads)
+        .map_err(runtime_error)?;
+    let environment = builder
+        .with_global_thread_pool(thread_pool)
         .build()
         .map_err(runtime_error)?;
-    *runtime = Some((path, environment.clone()));
+    *runtime = Some((path, threads, environment.clone()));
     Ok(environment)
 }
 
