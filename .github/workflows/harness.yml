@@ -43,6 +43,9 @@ jobs:
       - name: Install the Python MCP client
         run: python -m pip install --upgrade mcp
 
+      - name: Install the Open Books Python engine
+        run: python -m pip install -e packages/py/openbooks -e server
+
       - name: Run the install self-check
         run: python harness/eval/selfcheck.py --command "node packages/js/cli/dist/mcp/cli.js" --repeat 3
 
