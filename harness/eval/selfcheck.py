@@ -179,7 +179,7 @@ async def task_path_traversal(session: ClientSession, root: Path | None) -> Verd
 
 
 async def task_response_budget(session: ClientSession, _root: Path | None) -> Verdict:
-    header = b"".join(fixture("statement_balanced.csv").splitlines(keepends=True)[:2])
+    header = fixture("statement_balanced.csv").splitlines(keepends=True)[0]
     rows = b"".join(f"02/01/2026,Sample {number},,1.00,{1000 + number}.00\n".encode() for number in range(1, 201))
     opening = b"01/01/2026,Opening Balance,,,1000.00\n"
     steps = [
