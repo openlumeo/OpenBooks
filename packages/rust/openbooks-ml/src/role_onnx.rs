@@ -9,6 +9,10 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use sha2::{Digest, Sha256};
 
+use crate::balance::{AmountRole, BalanceError, BalanceRow, resolve_unique_chain};
+
+use crate::role_features::{Word, calibrate, windows};
+
 static RUNTIME: Mutex<Option<(PathBuf, Environment)>> = Mutex::new(None);
 
 #[derive(FromPyObject)]
@@ -123,6 +127,99 @@ impl RoleOnnx {
             let outputs = session.run(ort::inputs! {"W" => word, "S" => shape, "X" => boxes, "pad" => padding, "R" => rows, "H" => headers}).map_err(runtime_error)?;
             Ok((logits(&outputs, "role_logits", tokens)?, logits(&outputs, "type_logits", tokens)?))
         })
+    }
+
+    fn predict_words(
+        &self,
+        py: Python<'_>,
+        words: Vec<Word>,
+        role_temperature: f64,
+        role_qhat: f64,
+        type_temperature: f64,
+        type_qhat: f64,
+    ) -> PyResult<Vec<(usize, usize, Vec<usize>, usize, Vec<usize>)>> {
+        if words.is_empty() {
+            return Ok(Vec::new());
+        }
+        py.allow_threads(move || {
+            let prepared = windows(&words)?;
+            let mut predictions = Vec::with_capacity(words.len());
+            let mut session = self.session.lock().map_err(runtime_error)?;
+            for mut window in prepared {
+                let tokens = window.words.len();
+                let padded = tokens == 1;
+                if padded {
+                    window.word_ids.push(0);
+                    window.shape_ids.push(0);
+                    window.boxes.push([0; 4]);
+                    window.row_features.push([5, 0]);
+                    window.header_ids.push([0; 3]);
+                }
+                let size = if padded { 2 } else { tokens };
+                let word = Tensor::from_array(([1, size], window.word_ids)).map_err(runtime_error)?;
+                let shape = Tensor::from_array(([1, size], window.shape_ids)).map_err(runtime_error)?;
+                let boxes = Tensor::from_array(([1, size, 4], window.boxes.into_iter().flatten().collect::<Vec<_>>())).map_err(runtime_error)?;
+                let padding = Tensor::from_array(([1, size], (0..size).map(|i| padded && i == 1).collect::<Vec<_>>())).map_err(runtime_error)?;
+                let rows = Tensor::from_array(([1, size, 2], window.row_features.into_iter().flatten().collect::<Vec<_>>())).map_err(runtime_error)?;
+                let headers = Tensor::from_array(([1, size, 3], window.header_ids.into_iter().flatten().collect::<Vec<_>>())).map_err(runtime_error)?;
+                let output = session.run(ort::inputs! {"W" => word, "S" => shape, "X" => boxes, "pad" => padding, "R" => rows, "H" => headers}).map_err(runtime_error)?;
+                let role_logits = logits::<6>(&output, "role_logits", size)?;
+                let type_logits = logits::<4>(&output, "type_logits", size)?;
+                let role = calibrate(&role_logits[..tokens], role_temperature, role_qhat)?;
+                let value_type = calibrate(&type_logits[..tokens], type_temperature, type_qhat)?;
+                predictions.extend(window.words.into_iter().zip(role).zip(value_type).map(|((index, (best_role, role_set)), (best_type, type_set))| {
+                    (index, best_role, role_set, best_type, type_set)
+                }));
+            }
+            predictions.sort_by_key(|p| p.0);
+            Ok(predictions)
+        })
+    }
+
+    #[pyo3(signature = (rows, opening=None, closing=None))]
+    fn resolve_chain(
+        &self,
+        rows: Vec<(Vec<i128>, Vec<Vec<u8>>)>,
+        opening: Option<i128>,
+        closing: Option<i128>,
+    ) -> PyResult<Option<Vec<Vec<usize>>>> {
+        let mut input = Vec::with_capacity(rows.len());
+        for (values, roles) in rows {
+            let allowed = roles
+                .into_iter()
+                .map(|set| {
+                    set.into_iter()
+                        .map(|role| match role {
+                            3 => Ok(AmountRole::Debit),
+                            4 => Ok(AmountRole::Credit),
+                            5 => Ok(AmountRole::Balance),
+                            _ => Err(PyValueError::new_err("invalid amount role index")),
+                        })
+                        .collect::<PyResult<Vec<_>>>()
+                })
+                .collect::<PyResult<Vec<_>>>()?;
+            input.push(BalanceRow { values, allowed });
+        }
+        match resolve_unique_chain(&input, opening, closing) {
+            Ok(assignments) => Ok(Some(
+                assignments
+                    .into_iter()
+                    .map(|row| {
+                        row.into_iter()
+                            .map(|role| match role {
+                                AmountRole::Debit => 3_usize,
+                                AmountRole::Credit => 4_usize,
+                                AmountRole::Balance => 5_usize,
+                            })
+                            .collect()
+                    })
+                    .collect(),
+            )),
+            Err(BalanceError::NoUniqueChain) => Ok(None),
+            Err(BalanceError::InvalidRow) => Err(PyValueError::new_err(
+                "invalid amount row for balance resolution",
+            )),
+        }
     }
 }
 

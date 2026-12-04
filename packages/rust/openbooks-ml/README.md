@@ -45,3 +45,30 @@ Run `test_rust_role_onnx.py` with `OPENBOOKS_TEST_ORT_LIBRARY`,
 `OPENBOOKS_TEST_ROLE_ONNX`, and `OPENBOOKS_TEST_ROLE_PDF` pointing to the
 runtime library, a dynamic export from `scripts/export_onnx_roles.py`, and a
 statement fixture.
+
+## Artifact integrity
+
+`cargo run --locked --manifest-path packages/rust/openbooks-ml/Cargo.toml --bin verify_role_cache -- replay-cache CACHE_DIR`
+checks the versioned replay-cache manifest and SHA-256 of its token and evidence
+files. Use `candidate DIR` to verify the three hashes in a Python model
+candidate's `roles_manifest.json`. This checks artifact integrity only; replay
+and split-fingerprint verification remain separate.
+
+`ml_workflow calibrate MODEL_ARTIFACT INPUT.json OUTPUT.json` streams the model
+artifact hash and requires it to match the input's `weights_sha256`, then fits each head's temperature on
+`*_temperature_logits` and split-conformal threshold on separate
+`*_conformal_logits`; each side must include unique sample ID arrays, and the
+CLI rejects overlap. The input must also carry the exact `weights_sha256` for
+the logits' model. `ml_workflow evaluate INPUT.json OUTPUT.json` evaluates precomputed held-out
+RoleNet logits using the supplied role/type calibration, labels, and split
+fingerprint. `ml_workflow gate CANDIDATE.json BASELINE.json` applies the
+promotion thresholds to the matching `int8_shipped` test and shifted reports.
+These commands do not generate training data or train a model.
+
+Build the separate Burn training CLI with `--features training`; for example,
+`cargo run --locked --features training --manifest-path packages/rust/openbooks-ml/Cargo.toml --bin train_roles -- DATA.json CANDIDATE_DIR --smoke`.
+The full 384-wide model uses a version-1 JSON dataset with document-disjoint
+`train`, `validation`, and `calibration` windows. It reports validation loss
+and fits calibration when at least two calibration documents are available.
+The candidate is Burnpack, marked unpromoted, and cannot load in the existing
+ONNX serving path; promotion metrics and the serving export are not implemented.

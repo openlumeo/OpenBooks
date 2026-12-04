@@ -2,6 +2,11 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 #[cfg(feature = "onnx")]
+mod balance;
+pub mod cache;
+#[cfg(feature = "onnx")]
+mod role_features;
+#[cfg(feature = "onnx")]
 mod role_onnx;
 
 #[pyfunction]
