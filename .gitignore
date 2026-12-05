@@ -80,3 +80,4 @@ docs/research/**/*.interrupted
 
 docs/CONTEXT.md
 docs/research/
+.retention-test.*/

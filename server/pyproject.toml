@@ -8,7 +8,6 @@ dependencies = ["openbooks~=0.2.0", "anyio>=4", "fastapi>=0.115", "uvicorn[stand
 [project.optional-dependencies]
 test = ["pytest", "httpx", "cryptography>=42"]
 scan = ["openbooks[scan]"]
-ocria = ["openbooks[ocria]"]
 retention = ["boto3", "psycopg[binary]", "cryptography>=42"]
 
 [build-system]
