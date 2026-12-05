@@ -65,6 +65,7 @@ STATEMENTS_FILES = {
     "scan_decimals.py",
     "table_header.py",
     "roles.py",
+    "rust_inference.py",
     "py.typed",
     "data/roles_head.pt",
     "data/roles_calibration.json",
@@ -128,7 +129,7 @@ def test_the_base_install_reads_every_layout_and_pdfs_and_the_heavy_dependencies
         "pypdfium2",
     ]
     md = metadata(wheels["openbooks"])
-    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {"scan"}
+    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {"ocria", "scan"}
     scan = [l for l in md if "extra == 'scan'" in l]
     assert any("torch>=2.6" in l for l in scan), (
         "PyTorch must be pinned to a release where weights_only loading is the default"
