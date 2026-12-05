@@ -13,6 +13,9 @@ venv/
 build/
 dist/
 
+# Rust extension built next to the package; never part of the py3-none-any wheel
+_openbooks_ml.so
+
 # Secrets and local config
 .env
 .env.*
