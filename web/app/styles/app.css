@@ -203,6 +203,16 @@
   }
   .ob-maturity:hover { color: var(--text-muted); }
   .ob-maturity svg { flex-shrink: 0; margin-top: 1px; }
+  .ob-saved-open { text-align: left; cursor: pointer; }
+  .ob-saved { width: min(560px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 32px)); margin: auto; padding: 18px; border: 1px solid var(--surface-2); background: var(--surface); color: var(--text); overflow-y: auto; }
+  .ob-saved[open] { display: flex; flex-direction: column; gap: 14px; }
+  .ob-saved::backdrop { background: rgb(0 0 0 / 0.55); }
+  .ob-saved-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ob-saved-notice { display: grid; gap: 10px; justify-items: start; }
+  .ob-saved-list { display: grid; }
+  .ob-saved-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--hairline-soft); }
+  .ob-saved-file { display: grid; gap: 4px; min-width: 0; flex: 1 1 220px; }
+  .ob-saved-name { font-size: 14px; overflow-wrap: anywhere; }
 
   .icon-btn {
     display: inline-flex;

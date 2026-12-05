@@ -3,6 +3,7 @@
 import { BookOpen, Plus, Trash2 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
+import { SavedOriginals } from "./saved-originals";
 import { UserMenu } from "./user-menu";
 import { fmtAgo } from "@/lib/format";
 import type { Workspace } from "@/lib/workspace/use-workspace";
@@ -125,6 +126,7 @@ export function Sidebar({
 
       <div className="ob-sidebar-foot">
         <UserMenu />
+        <SavedOriginals />
         <a className="ob-maturity" href="/docs">
           <BookOpen size={15} aria-hidden="true" />
           <span>Developer docs</span>
