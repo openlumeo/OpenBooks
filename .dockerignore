@@ -1,6 +1,10 @@
 **
 !deploy/
 !deploy/ready.py
+!deploy/engine.Dockerfile
+!scripts/
+!scripts/export_onnx_roles.py
+!scripts/eval_agami.py
 !models/
 !models/roles_head.pt
 !models/roles_calibration.json
@@ -14,6 +18,12 @@
 !packages/py/openbooks/hatch_build.py
 !packages/py/openbooks/src/
 !packages/py/openbooks/src/**
+!packages/rust/
+!packages/rust/openbooks-ml/
+!packages/rust/openbooks-ml/Cargo.toml
+!packages/rust/openbooks-ml/Cargo.lock
+!packages/rust/openbooks-ml/src/
+!packages/rust/openbooks-ml/src/**
 !server/
 !server/pyproject.toml
 !server/openbooks_server/

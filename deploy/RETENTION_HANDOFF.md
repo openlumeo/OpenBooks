@@ -91,3 +91,5 @@ Run on 2026-12-05 on this branch's changes merged with `main`:
 - Web image build with retention on — passed.
 - Root, inference, and replica Compose configurations with retention off and on — valid. The root file needs `OPENBOOKS_SITE_ADDRESS`.
 - `ruff check` on the retention server code and tests — passed.
+
+Rerun the same day after merging the later OCRia and Rust model work from `main` (#27, #28): engine image builds with retention on and off, `deploy/retention-test.sh`, the web image build and the Compose checks passed; `server/tests` without `boto3` gave 276 passed, 3 skipped; web typecheck and tests were unchanged. The Linux full suite was not rerun locally and is covered by CI.

@@ -7,6 +7,8 @@ geometry and handed to the same statement builder and balance gate as CSV, so a 
 """
 from __future__ import annotations
 
+import math
+import os
 import re
 import threading
 from pathlib import Path
@@ -16,7 +18,10 @@ from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.gates import OPENING_NOT_EVIDENCE
 from openbooks.core.normalise import resolve_date_order, to_date, to_dec
 from openbooks.core.params import Params
-from openbooks.statements.ocr_providers import OcrRun, OcrSession, PageInput, ProviderSettings, load_settings, select_engine
+from openbooks.statements.ocr_providers import (
+    PROVIDER_ENV, ConfigError, OcrRun, OcrSession, PageInput, ProviderSettings, load_settings, select_engine,
+    tesseract_available,
+)
 from openbooks.statements.pdf_words import _EU, _MONEY, Word, _date_spans, _lines
 from openbooks.statements.scan_decimals import _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
 from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, find_header  # noqa: F401
@@ -44,16 +49,32 @@ def _loc(ws: list[Word]) -> tuple[int, list[float], float | None]:
 
 _READER = None
 _DOCUMENT_LOCK = threading.Lock()
+_OCRIA_LOCK = threading.BoundedSemaphore(1)
 _RUNS = threading.local()
 
 
-def ocr_runtime():
+def ocr_runtime() -> None:
     try:
-        import easyocr
-        import torch
+        settings = load_settings()
+    except (ConfigError, OSError) as error:
+        raise EngineFault("Cannot load OCR provider settings. Check OPENBOOKS_PROVIDERS_FILE.") from error
+    provider = os.environ.get(PROVIDER_ENV) or settings.default or "tesseract"
+    if provider == "ocria-nano":
+        try:
+            from liteparse import models
+
+            if any(model.name == provider and model.complete for model in models.list()):
+                return
+        except (ImportError, OSError, RuntimeError) as error:
+            raise EngineFault("Cannot load OCRia-nano-1. Install openbooks[ocria].") from error
+        raise EngineFault("OCRia-nano-1 weights are missing or incomplete. Run lit models pull ocria-nano.")
+    if provider == "tesseract" and tesseract_available()[0]:
+        return
+    try:
+        import easyocr  # noqa: F401
+        import torch  # noqa: F401
     except (ImportError, OSError, RuntimeError) as e:
         raise EngineFault("Cannot load OCR. Install or repair 'openbooks[scan]' in the engine's Python environment.") from e
-    return easyocr, torch
 
 
 def last_ocr_run() -> OcrRun | None:
@@ -67,7 +88,7 @@ def last_ocr_session() -> OcrSession | None:
 
 def last_ocr_engines() -> tuple[str, ...]:
     session = getattr(_RUNS, "session", None)
-    return session.engine_ids if session is not None else ()
+    return (session.engine_ids if session is not None else ()) or getattr(_RUNS, "engines", ())
 
 
 def _ocr_page(page, number: int, session: OcrSession, dpi: float) -> list[Word]:
@@ -156,6 +177,10 @@ def _locked_pages(doc):
 def _read_words(path: Path | bytes, p: Params, session: OcrSession, settings: ProviderSettings) -> tuple[list[list[Word]], str]:
     from .pdf_backend import open_document
 
+    use_ocria = (os.environ.get(PROVIDER_ENV) or settings.default) == "ocria-nano"
+    _RUNS.engines = ()
+    scan_pages: list[int] = []
+    ocria_dpi = OCR_DPI
     is_image = isinstance(path, Path) and path.suffix.lower() in (".png", ".jpg", ".jpeg")
     with _DOCUMENT_LOCK:
         doc = open_document(path, image=is_image)
@@ -173,16 +198,50 @@ def _read_words(path: Path | bytes, p: Params, session: OcrSession, settings: Pr
             if len(ws) < TEXT_LAYER_MIN_WORDS:
                 if not p.ocr:
                     raise Refusal("UNSUPPORTED_INPUT", f"page {i} has no text layer and OCR is off")
+                if use_ocria:
+                    if not all(math.isfinite(dimension) and dimension > 0 for dimension in (pw, ph)):
+                        raise Refusal("UNSUPPORTED_INPUT", f"page {i} has invalid dimensions")
+                    ocria_dpi = min(ocria_dpi, math.floor(72 * OCR_MAX_PX / max(pw, ph)))
+                    if ocria_dpi < 1:
+                        raise Refusal("UNSUPPORTED_INPUT", f"page {i} exceeds the OCR rendering limit")
+                    pages.append([])
+                    scan_pages.append(i)
+                    method = "ocria"
+                    continue
                 if ocr_dpi is None:
                     ocr_dpi = select_engine(settings).preferred_dpi
                 ws, method = _repair_scan_decimal_commas(_ocr_page(page, i, session, ocr_dpi)), "ocr"
             if len(ws) > MAX_WORDS_PER_PAGE:
                 raise Refusal("UNSUPPORTED_INPUT", f"page {i} has more than {MAX_WORDS_PER_PAGE} words")
             pages.append(ws)
-        return pages, method
     finally:
         with _DOCUMENT_LOCK:
             doc.close()
+    if scan_pages:
+        try:
+            from liteparse import LiteParse
+
+            with _OCRIA_LOCK:
+                parsed = LiteParse(ocr_enabled=True, ocr_backend="ocria-nano", dpi=ocria_dpi,
+                                   max_pages=MAX_PAGES, target_pages=",".join(map(str, scan_pages)),
+                                   extract_blocks=True, emit_word_boxes=True, num_workers=1,
+                                   quiet=True, ocr_failure_fatal=True).parse(path)
+        except Exception as error:
+            raise EngineFault("OCRia-nano-1 is unavailable. Install openbooks[ocria] and pull its local model weights.") from error
+
+        by_number = {page.page_num: page for page in parsed.pages}
+        for number in scan_pages:
+            source = by_number.get(number)
+            words = [Word(word.text, word.x, word.y, word.x + word.width, word.y + word.height,
+                          number, item.confidence, source.width, source.height)
+                     for item in source.text_items for word in getattr(item, "words", ())] if source else []
+            if not words:
+                raise EngineFault(f"OCRia-nano-1 returned no positioned words for page {number}")
+            if len(words) > MAX_WORDS_PER_PAGE:
+                raise Refusal("UNSUPPORTED_INPUT", f"page {number} has more than {MAX_WORDS_PER_PAGE} words")
+            pages[number - 1] = _repair_scan_decimal_commas(_join_split_amounts(words))
+        _RUNS.engines = ("ocria-nano",)
+    return pages, method
 
 
 
@@ -320,7 +379,7 @@ def _balance_cards(lines: list[list[Word]], label: str):
 
 
 def _currency(pages: list[list[Word]], p: Params) -> str:
-    seen = {w.text.upper().strip(":.") for pg in pages for w in pg} & KNOWN_CCY
+    seen = {w.text.upper().strip(":.()") for pg in pages for w in pg} & KNOWN_CCY
     if any(w.text in ("Rs", "Rs.", "₹") for pg in pages for w in pg):
         seen.add("INR")
     if p.currency:
@@ -439,7 +498,7 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
         opening = None
     else:
         raise Refusal("PARSE_ERROR", f"statement has no stated opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
-    if method == "ocr":
+    if method in {"ocr", "ocria"}:
         low = [r["row"] for r in recs if (conf := r["loc"]["date"][2]) is not None and conf < OCR_MIN_DATE_CONF]
         if low:
             raise Refusal("LOW_CONFIDENCE", f"OCR confidence below {OCR_MIN_DATE_CONF} on dates in rows {low[:10]}")
@@ -447,7 +506,8 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
             for field in ("amount", "balance"):
                 if field in rec["loc"] and (conf := rec["loc"][field][2]) is not None and conf < OCR_MIN_MONEY_CONF:
                     raise Refusal("LOW_CONFIDENCE", f"page {rec['page']}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}")
-    full_method = method + ("+model" if model_used else "")
+    receipt_method = "ocr" if method == "ocria" else method
+    full_method = receipt_method + ("+model" if model_used else "")
     data, ev = statement_doc(recs, cur, p.account, opening, method=full_method,
                              opening_loc=(doc_open[2], doc_open[1]) if doc_open else None,
                              stated_closing=closings[-1] if closings else None, noops=noops,

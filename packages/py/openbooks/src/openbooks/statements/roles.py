@@ -9,15 +9,17 @@ import threading
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
-import torch
+if TYPE_CHECKING:
+    import numpy as np
+
 from openbooks.core.errors import Refusal
 
 from .calibration import Calibrator, prediction_set
-from .encoder import RoleNet, dequantize_state, tensors, windows
 from .assets import CALIBRATION_NAME, MODELS_DIR, WEIGHTS_NAME, ModelUnavailable
 from .labels import ROLES, VTYPES
+from .rust_inference import RustOnnxNet
 
 WEIGHTS, CALIBRATION = MODELS_DIR / WEIGHTS_NAME, MODELS_DIR / CALIBRATION_NAME
 AMOUNT = ("debit", "credit", "balance")
@@ -43,8 +45,9 @@ class Pred:
 
 
 class Predictions:
-    def __init__(self, table: dict):
+    def __init__(self, table: dict, native_resolver=None):
         self.table = table
+        self.native_resolver = native_resolver
         self._pages: dict[int, list] = {}
         for w in table:
             self._pages.setdefault(w.page, []).append(w)
@@ -68,6 +71,8 @@ class Predictions:
         wider, enumerate the readings inside the sets and keep those with one balance, at most one amount, and
         prev +/- amount = balance (prev=None skips the chain). Exactly one survivor resolves the row; zero or several
         abstain (LOW_CONFIDENCE). The balance gate still checks the whole statement afterwards."""
+        if self.native_resolver is not None:
+            return self.resolve_chain([tokens], prev, None, value)[0]
         keep = []
         if 1 <= len(tokens) <= 2:
             sets = [getattr(self.get(w), "role_set", ()) for w in tokens]
@@ -83,6 +88,23 @@ class Predictions:
 
     def resolve_chain(self, rows: list[list], opening, closing, value) -> list[dict]:
         """Find the unique chain of model-supported readings, retaining at most two balances per row."""
+        if self.native_resolver is not None:
+            predictions = [[self.get(word) for word in tokens] for tokens in rows]
+            if all(prediction is not None for row in predictions for prediction in row):
+                try:
+                    result = self.native_resolver.resolve_chain(
+                        [(tokens, row_predictions) for tokens, row_predictions in zip(rows, predictions)],
+                        opening, closing, value,
+                    )
+                except ValueError:
+                    pass
+                else:
+                    if result is None:
+                        raise Refusal("LOW_CONFIDENCE", "the model-supported readings do not prove a unique balance chain")
+                    return [
+                        {word: ROLES[role] for word, role in zip(tokens, assignment)}
+                        for tokens, assignment in zip(rows, result)
+                    ]
         frontier = {opening: (1, None, ())}
         layers = []
         for tokens in rows:
@@ -118,8 +140,9 @@ class Predictions:
 
 
 class RoleModel:
-    def __init__(self, net: RoleNet, role_cal: Calibrator, type_cal: Calibrator, dev):
-        self.net, self.role_cal, self.type_cal, self.dev = net.eval(), role_cal, type_cal, dev
+    def __init__(self, net, role_cal: Calibrator, type_cal: Calibrator, dev=None):
+        self.net = net if isinstance(net, RustOnnxNet) else net.eval()
+        self.role_cal, self.type_cal, self.dev = role_cal, type_cal, dev
 
     _load_lock = threading.Lock()
     _cache_key: tuple | None = None
@@ -137,7 +160,8 @@ class RoleModel:
                 return None
             except OSError as e:
                 raise ModelUnavailable(f"Cannot read model assets ({type(e).__name__}). Check OPENBOOKS_MODELS_DIR.") from e
-            key = (weights, calibration, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, cal_bytes)
+            runtime_config = RustOnnxNet.configuration_key()
+            key = (weights, calibration, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, cal_bytes, runtime_config)
             if key != cls._cache_key:
                 try:
                     model = cls._build(weights, cal_bytes)
@@ -175,35 +199,55 @@ class RoleModel:
             type_cal = _calibrator(cal["vtype"])
         except (KeyError, TypeError, ValueError, OverflowError) as e:
             raise ModelUnavailable("Invalid model calibration. Restore roles_calibration.json for these weights.") from e
-        try:
-            state = torch.load(io.BytesIO(weights_bytes), map_location="cpu", weights_only=True)["int8_state"]
-            net = RoleNet(len(ROLES), len(VTYPES))
-            net.load_state_dict(dequantize_state(state))
-            dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            model = cls(net.to(dev), role_cal, type_cal, dev)
-        except Exception as e:
-            raise ModelUnavailable(f"Cannot load the model checkpoint ({type(e).__name__}). "
-                                   "Check roles_head.pt and the PyTorch installation.") from e
-        model.identity = {"weights_sha256": w_sha, "calibration_sha256": hashlib.sha256(cal_bytes).hexdigest()}
+        identity = {"weights_sha256": w_sha, "calibration_sha256": hashlib.sha256(cal_bytes).hexdigest()}
+        if rust_net := RustOnnxNet.configured(identity):
+            model = cls(rust_net, role_cal, type_cal)
+        else:
+            try:
+                import torch
+
+                from .encoder import RoleNet, dequantize_state
+
+                state = torch.load(io.BytesIO(weights_bytes), map_location="cpu", weights_only=True)["int8_state"]
+                net = RoleNet(len(ROLES), len(VTYPES))
+                net.load_state_dict(dequantize_state(state))
+                dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+                model = cls(net.to(dev), role_cal, type_cal, dev)
+            except Exception as e:
+                raise ModelUnavailable(f"Cannot load the model checkpoint ({type(e).__name__}). "
+                                       "Check roles_head.pt and the PyTorch installation.") from e
+        model.identity = identity
         return model
 
-    @torch.no_grad()
     def logits(self, words) -> tuple[np.ndarray, np.ndarray]:
+        import numpy as np
+        import torch
+
+        from .encoder import tensors, windows
+
         role = np.zeros((len(words), len(ROLES)), dtype=np.float32)
         vt = np.zeros((len(words), len(VTYPES)), dtype=np.float32)
-        for idx in windows(words):
-            r, t = self.net(*tensors(words, idx, self.dev))
-            role[idx], vt[idx] = r[0].float().cpu().numpy(), t[0].float().cpu().numpy()
+        with torch.no_grad():
+            for idx in windows(words):
+                r, t = self.net(*tensors(words, idx, self.dev))
+                role[idx], vt[idx] = r[0].float().cpu().numpy(), t[0].float().cpu().numpy()
         return role, vt
 
     def predict(self, pages) -> Predictions:
         words = [w for pg in pages for w in pg]
         if not words:
             return Predictions({})
+        if isinstance(self.net, RustOnnxNet):
+            raw = self.net.predict(words, self.role_cal, self.type_cal)
+            return Predictions({words[i]: Pred(ROLES[role], tuple(ROLES[k] for k in roles),
+                                                  VTYPES[value_type], tuple(VTYPES[k] for k in value_types))
+                                for i, role, roles, value_type, value_types in raw}, native_resolver=self.net)
         return self.predictions(words, *self.logits(words))
 
     def predictions(self, words, role: np.ndarray, vt: np.ndarray) -> Predictions:
         """Apply the shipped calibration to logits from either inference path."""
+        import numpy as np
+
         if not np.isfinite(role).all() or not np.isfinite(vt).all():
             raise ModelUnavailable("Model inference produced invalid scores. Check the model checkpoint.")
         rp, tp = self.role_cal.probs(role), self.type_cal.probs(vt)

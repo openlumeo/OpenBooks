@@ -426,7 +426,7 @@ export class Operations {
     let resolved: string;
     try {
       resolved = await realpath(join(root, args.path));
-      const inside = relative(root, resolved);
+      const inside = relative(await realpath(root), resolved);
       const details = await stat(resolved);
       if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside) || !details.isFile()) {
         throw new OperationError("INVALID_PATH", "Use a regular file within the approved folder.");
