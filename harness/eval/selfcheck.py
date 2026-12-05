@@ -122,7 +122,7 @@ async def task_balanced_released(session: ClientSession, _root: Path | None) -> 
 
 
 async def task_balanced_without_opening(session: ClientSession, _root: Path | None) -> Verdict:
-    steps = [step("s", "process_upload", filename="statement.csv", content_base64=encode(without_opening_row("statement_balanced.csv")), **UPLOAD_ARGS)]
+    steps = [step("s", "process_upload", filename="statement.csv", content_base64=encode(fixture("statement_without_opening.csv")), **UPLOAD_ARGS)]
     return await expect_code(session, steps, 0, "PARSE_ERROR")
 
 
@@ -154,7 +154,7 @@ async def task_oversized_upload(session: ClientSession, _root: Path | None) -> V
 
 async def task_records_on_refused(session: ClientSession, _root: Path | None) -> Verdict:
     steps = [
-        step("refuse", "process_upload", filename="statement.csv", content_base64=encode(without_opening_row("statement_balanced.csv")), **UPLOAD_ARGS),
+        step("refuse", "process_upload", filename="statement.csv", content_base64=encode(fixture("statement_without_opening.csv")), **UPLOAD_ARGS),
         step("rows", "records", from_step="refuse", collection="transactions"),
     ]
     return await expect_code(session, steps, 1, "DOCUMENT_REFUSED")
@@ -179,10 +179,11 @@ async def task_path_traversal(session: ClientSession, root: Path | None) -> Verd
 
 
 async def task_response_budget(session: ClientSession, _root: Path | None) -> Verdict:
-    header = b"".join(fixture("statement_balanced.csv").splitlines(keepends=True)[:2])
+    header = fixture("statement_balanced.csv").splitlines(keepends=True)[0]
     rows = b"".join(f"02/01/2026,Sample {number},,1.00,{1000 + number}.00\n".encode() for number in range(1, 201))
+    opening = b"01/01/2026,Opening Balance,,,1000.00\n"
     steps = [
-        step("up", "process_upload", filename="rows.csv", content_base64=encode(header + rows), opening="1000.00", **UPLOAD_ARGS),
+        step("up", "process_upload", filename="rows.csv", content_base64=encode(header + opening + rows), opening="1000.00", **UPLOAD_ARGS),
         step("doc", "document", from_step="up"),
         step("rows", "records", from_step="up", collection="transactions", limit=10),
     ]

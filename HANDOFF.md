@@ -1,5 +1,11 @@
 # OpenBooks ML pipeline
 
+## OCRia production hotfix (2026-12-04)
+
+- Inference image `ocria-receipt-20261204-d4e7add` contains the receipt-method normalization. Rollback image `ocria-nano-d3423-20261203-v3` is retained. The sidecar, private live service, and public website released eight exact scanned transactions and refused a one-paisa alteration.
+- [PR #25](https://github.com/openlumeo/OpenBooks/pull/25#issuecomment-7388939361) has the folder-driver changes and Krishnendu review tag. [PR #27](https://github.com/openlumeo/OpenBooks/pull/27) has opt-in native Rust RoleNet inference and row features, training-cache provenance and drift checks.
+- [Plan and measurements](docs/superpowers/plans/2026-12-03-rust-ml-statement-parsing.md). Model-enabled latency, Rust training and remaining feature preparation, Linux native deployment, the consented bank-issued holdout, and broader CI remain open.
+
 ## Slice 1 complete
 
 - Reproduced the shipped RoleNet synthetic baseline with its saved calibration. See [the model audit](docs/MODEL.md#shipped-baseline-audit).

@@ -1,0 +1,25 @@
+[package]
+name = "openbooks-ml"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "_openbooks_ml"
+crate-type = ["cdylib"]
+
+[features]
+onnx = ["dep:ort"]
+training = ["dep:burn"]
+
+[[bin]]
+name = "train_roles"
+path = "src/bin/train_roles.rs"
+required-features = ["training"]
+
+[dependencies]
+burn = { version = "=0.22.1", default-features = false, features = ["std", "flex", "autodiff", "optim", "store"], optional = true }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-22"], optional = true }
+pyo3 = { version = "=0.23.5", features = ["abi3-py311", "extension-module"] }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"

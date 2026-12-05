@@ -122,8 +122,10 @@ _SUFFIX_KINDS = {".pdf": "pdf_text", ".png": "ocr", ".jpg": "ocr", ".jpeg": "ocr
 
 def input_kind(method: str | None, suffix: str) -> str:
     """pdf_text | ocr | other. The engine's own method wins; the file suffix is the fallback (refusals)."""
-    if method in ("pdf_text", "ocr"):
-        return method
+    if method:
+        base = method.removesuffix("+model")
+        if base in ("pdf_text", "ocr"):
+            return base
     return _SUFFIX_KINDS.get(suffix.lower(), "other")
 
 
