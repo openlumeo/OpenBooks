@@ -72,7 +72,8 @@ def test_row_features_use_native_by_default_when_extension_is_present(monkeypatc
 def test_required_native_row_features_fail_closed_when_extension_is_missing(monkeypatch):
     monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
     monkeypatch.setenv("OPENBOOKS_RUST_REQUIRED", "1")
-    monkeypatch.delitem(sys.modules, "openbooks.statements._openbooks_ml", raising=False)
+    # None makes the import fail even where the extension has been built next to the package.
+    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml", None)
 
     with pytest.raises(RuntimeError, match="Rust ML is required"):
         encoder._row_features_for_model([[0, 0, 10, 10]], [True])
