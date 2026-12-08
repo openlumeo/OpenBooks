@@ -18,7 +18,7 @@ ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 EASYOCR_MODULE_PATH=/opt/
     OPENBOOKS_OCR_PROVIDER=ocria-nano OPENBOOKS_MODELS_DIR=/app/models OPENBOOKS_RUST_REQUIRED=1 \
     OPENBOOKS_RUST_ML=1 OPENBOOKS_RUST_ONNX_THREADS=2 \
     OPENBOOKS_RUST_ORT_LIBRARY=/opt/liteparse/models/ocria-nano/runtime/libonnxruntime.so \
-    LITEPARSE_MODEL_DIR=/opt/liteparse/models
+    LITEPARSE_MODEL_DIR=/opt/liteparse/models OPENBOOKS_FREEZE_STARTUP_GC=1
 
 COPY models/roles_head.pt models/roles_calibration.json models/roles_model_card.json ./models/
 COPY packages/py/openbooks/ ./packages/py/openbooks/
