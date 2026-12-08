@@ -10,29 +10,6 @@ from openbooks.statements import encoder
 from openbooks.statements.pdf_words import Word
 
 
-def test_row_features_use_rust_by_default_when_the_native_module_is_installed(monkeypatch):
-    calls = []
-
-    def rust_row_features(boxes, money):
-        calls.append((boxes, money))
-        return [[0, 1]]
-
-    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml",
-                        SimpleNamespace(row_features=rust_row_features))
-    monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
-    boxes, money = [[0, 0, 10, 4]], [True]
-
-    assert encoder._row_features_for_model(boxes, money) == [[0, 1]]
-    assert calls == [(boxes, money)]
-
-
-def test_required_rust_features_fail_closed_without_the_native_module(monkeypatch):
-    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml", None)
-    monkeypatch.setenv("OPENBOOKS_RUST_REQUIRED", "1")
-    with pytest.raises(ImportError):
-        encoder._row_features_for_model([[0, 0, 10, 4]], [True])
-
-
 def test_rust_row_features_matches_reference(monkeypatch):
     rust = pytest.importorskip("openbooks.statements._openbooks_ml")
     monkeypatch.setenv("OPENBOOKS_RUST_ML", "1")
@@ -80,3 +57,23 @@ def test_role_tensor_can_use_rust_row_features(monkeypatch):
 
     assert calls == [[True, False, True]]
     assert all(a.equal(b) for a, b in zip(actual, reference))
+
+
+def test_row_features_use_native_by_default_when_extension_is_present(monkeypatch):
+    calls = []
+    monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
+    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml",
+                        SimpleNamespace(row_features=lambda boxes, money: calls.append(money) or [[1, 1]]))
+
+    assert encoder._row_features_for_model([[0, 0, 10, 10]], [True]) == [[1, 1]]
+    assert calls == [[True]]
+
+
+def test_required_native_row_features_fail_closed_when_extension_is_missing(monkeypatch):
+    monkeypatch.delenv("OPENBOOKS_RUST_ML", raising=False)
+    monkeypatch.setenv("OPENBOOKS_RUST_REQUIRED", "1")
+    # None makes the import fail even where the extension has been built next to the package.
+    monkeypatch.setitem(sys.modules, "openbooks.statements._openbooks_ml", None)
+
+    with pytest.raises(RuntimeError, match="Rust ML is required"):
+        encoder._row_features_for_model([[0, 0, 10, 10]], [True])

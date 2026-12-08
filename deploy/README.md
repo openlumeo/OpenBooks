@@ -25,7 +25,7 @@ The key identifier is embedded in each encrypted object. To rotate keys, set a n
 
 Install and enable `openbooks-originals-expiry.timer` and its matching service. Verify the service can delete an expired synthetic object and record `deleted_at`, including a retry after a failed delete. Reload `Caddyfile.upload` so only the authenticated authorization response can supply an owner. Set `OPENBOOKS_RETENTION_ENABLED=1`, `OPENBOOKS_RETENTION_ENCRYPTION_KEY`, `OPENBOOKS_RETENTION_DATABASE_URL`, `OPENBOOKS_STORAGE_ENDPOINT`, `OPENBOOKS_STORAGE_BUCKET`, `OPENBOOKS_STORAGE_ACCESS_KEY_ID`, and `OPENBOOKS_STORAGE_SECRET_ACCESS_KEY` in the deployment environment. The Compose files use the retention flag for both the engine image extra and runtime configuration; set `NEXT_PUBLIC_OPENBOOKS_RETENTION_ENABLED=1` for the web build. Rebuild/redeploy the web and engine with these settings, then check an opted-in synthetic upload and an ordinary upload before release. Neon stores S3 lifecycle configurations without enforcing the rules, so the timer enforces the 30-day expiry.
 
-The next implementation and deployment checks are listed in [the retention handoff guide](RETENTION_HANDOFF.md).
+Signed-in users find their files under **Saved originals** in the workspace. Follow [the retention runbook](RETENTION_RUNBOOK.md) to enable, test, rotate keys, watch expiry, dispose of pre-encryption objects and disable the feature; background is in [the handoff guide](RETENTION_HANDOFF.md).
 
 For a local sandbox, use `OPENBOOKS_SITE_ADDRESS=:80`, `OPENBOOKS_HTTP_BIND=127.0.0.1:3080`, and `OPENBOOKS_HTTPS_BIND=127.0.0.1:3443`. Run with `docker compose -p openbooks-sandbox` and test `http://127.0.0.1:3080`.
 

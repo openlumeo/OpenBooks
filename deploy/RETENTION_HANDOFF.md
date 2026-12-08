@@ -1,7 +1,7 @@
 # Open Books retained originals: implementation context and handoff
 
 **Handoff owners: Devjyoti and Rohit**
-**Status:** encrypted storage and owner-scoped API are implemented; workspace UI, full integration coverage, and an isolated deployment exercise remain.
+**Status:** encrypted storage, owner-scoped API, workspace UI, integration coverage, the isolated engine exercise and the [operator runbook](RETENTION_RUNBOOK.md) are in place. The checks that still need a real deployment are listed under [Still to verify](#still-to-verify).
 
 ## Why this work exists
 
@@ -29,7 +29,9 @@ The metadata table is separate from the encrypted object. It stores the object k
 - `web/migrations/004_retained_originals.sql`: metadata schema and expiry index.
 - `deploy/compose*.yaml`, `compose.yaml`, `deploy/engine.Dockerfile`, `web/Dockerfile`, and `deploy/rollout.sh`: feature flags, optional dependency install, and deployment wiring.
 - `deploy/openbooks-originals-expiry.service` and `.timer`: recurring expiry cleanup.
-- `server/tests/test_retention.py` and `web/tests/api-retained-originals.test.ts`: focused crypto, ownership, and API checks.
+- `web/components/workspace/saved-originals.tsx` and `web/lib/workspace/saved-originals.ts`: the signed-in **Saved originals** view and its client calls.
+- `server/tests/test_retention.py`, `web/tests/api-retained-originals.test.ts` and `web/tests/saved-originals.test.ts`: focused crypto, ownership, API, and client checks.
+- `server/tests/test_retention_integration.py` and `deploy/retention-test.sh`: integration tests and a smoke run against disposable PostgreSQL and S3-compatible storage.
 
 ## Configuration and key rotation
 
@@ -56,14 +58,15 @@ Rotation procedure:
 - Both routes are rate limited and use no-store response headers. The browser never sends an owner hash or bucket key. Cross-owner and expired records return not found.
 - The engine API is intended for the website service, protected by `OPENBOOKS_ENGINE_KEY`. Do not publish an unauthenticated direct engine route.
 
-## Remaining work for Devjyoti and Rohit
+## Still to verify
 
-1. **Workspace UI:** add a signed-in saved-originals view that calls the two website API routes. Include loading, empty, unavailable, and failure states; show expiry; make download accessible by keyboard and screen reader. Keep IDs opaque and never display or accept owner hashes. Ensure the UI disappears when retention is disabled.
-2. **End-to-end test:** use disposable local/test DB and storage, never production credentials. Exercise authenticated opt-in upload, ordinary non-retained upload, ciphertext differs from input, list, download, cross-owner denial, invalid ID, tampered tag, unknown key ID, old-key retrieval after rotation, expiry deletion, and retry after a delete failure. Verify temporary plaintext is removed on success and failure.
-3. **Legacy objects:** inventory any objects created before encryption. They remain plaintext and current download endpoints intentionally fail closed on them. Decide with the operator whether they will expire, be deleted, or be migrated. If migrating, make it an explicit, auditable operation: decrypt/read legacy content, encrypt with the current format, verify the replacement, and only then remove plaintext. Do not add silent plaintext fallback.
-4. **Deployment exercise:** build the web and engine with retention enabled; validate root, inference, and replica Compose configurations; use isolated storage/database credentials to test upload, retrieval, rotation, and expiry cleanup. Keep secrets out of the normal rollout candidate unless it is deliberately connected to disposable services.
-5. **Operator/runbook finish:** document how to apply migration `web/migrations/004_retained_originals.sql`, set the correct Neon region and HTTPS endpoint, install/enable the timer, rotate keys, inspect deletion retries, and disable the feature safely.
-6. **Review and release:** run the focused Python and web tests, full relevant CI checks, image builds, and the isolated smoke exercise. Confirm `OPENBOOKS_RETENTION_ENABLED` and the public build flag agree before enabling the opt-in UI.
+These need a deployment and were not covered by the checks below:
+
+1. Click through **Saved originals** in a browser with a real signed-in session.
+2. An authenticated opted-in upload through the web server's upload token and Caddy to the engine. The disposable run sends the owner header to the engine directly.
+3. Upload, download, and expiry against the real Neon database and object storage.
+4. Install the expiry timer on the engine host and confirm that it runs.
+5. Inventory pre-encryption objects and expire them as the [runbook](RETENTION_RUNBOOK.md#objects-saved-before-encryption) describes.
 
 ## Acceptance criteria
 
@@ -78,8 +81,15 @@ Rotation procedure:
 
 ## Checks already run in this change
 
-- `python -m pytest --basetemp=.tmp/pytest-retention -q server/tests/test_retention.py` — 10 passed.
-- `ruff check server/openbooks_server/retention.py server/openbooks_server/execution.py server/tests/test_retention.py` — passed.
-- `pnpm typecheck` in `web/` — passed before the new API test file was added; rerun it and the focused Vitest test before merge.
+Run on 2026-12-05 on this branch's changes merged with `main`:
 
-The focused tests do not replace the isolated storage/database flow or a retention-enabled image build listed above.
+- Engine image build with retention on and off — passed.
+- `bash deploy/retention-test.sh` (disposable PostgreSQL and TLS S3-compatible storage) — 17 tests passed; the upload, list, download, and expiry smoke passed.
+- `server/tests` without `boto3` installed — 273 passed, 3 skipped.
+- Full Python suite with `OB_SLOW=1 OB_PACKAGING=1` in a Linux container, and the frozen-behaviour comparison — passed, no differences.
+- `pnpm typecheck` and `pnpm test` in `web/` — passed; 1051 tests passed, 1 skipped.
+- Web image build with retention on — passed.
+- Root, inference, and replica Compose configurations with retention off and on — valid. The root file needs `OPENBOOKS_SITE_ADDRESS`.
+- `ruff check` on the retention server code and tests — passed.
+
+Rerun the same day after merging the later OCRia and Rust model work from `main` (#27, #28): engine image builds with retention on and off, `deploy/retention-test.sh`, the web image build and the Compose checks passed; `server/tests` without `boto3` gave 276 passed, 3 skipped; web typecheck and tests were unchanged. The Linux full suite was not rerun locally after that merge, and CI did not reach it at the time because the Rust step inherited from `main` failed first; #29 fixes that.

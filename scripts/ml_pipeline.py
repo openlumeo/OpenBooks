@@ -45,6 +45,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def receipt_name(path: Path, name_counts: Counter[str]) -> str:
+    # Leave room for the receipt suffix and the atomic writer's temporary filename.
     name_bytes = path.name.encode("utf-8", errors="surrogatepass")
     if name_counts[path.name.casefold()] > 1 or len(name_bytes) > 220:
         return f"receipt-{hashlib.sha256(name_bytes).hexdigest()}{RECEIPT_SUFFIX}"

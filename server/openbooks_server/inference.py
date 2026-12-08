@@ -167,6 +167,11 @@ def predict_batched(model: RoleModel, pages, timings: dict | None = None) -> Pre
     if not words:
         return Predictions({})
     t0 = time.perf_counter()
+    if isinstance(model.net, RustOnnxNet):
+        preds = model.predict(pages)
+        if timings is not None:
+            timings["model"] = time.perf_counter() - t0
+        return preds
     logits = logits_batched(model, words)
     t1 = time.perf_counter()
     preds = model.predictions(words, *logits)
@@ -212,7 +217,7 @@ def infer_file(path: Path, params: Params, model: RoleModel, timings: dict | Non
         timings["extract"] = t0 - t_start
     with _GPU:
         preds = predict_batched(model, pages, timings)
-        if model.dev.type == "cuda":
+        if model.dev is not None and model.dev.type == "cuda":
             torch.cuda.synchronize()
     ms = (time.perf_counter() - t0) * 1000
     t_ser = time.perf_counter()

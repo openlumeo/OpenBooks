@@ -98,8 +98,18 @@ export interface Evidence {
   row: number | null;
   raw_text: string;
   method: string;
+  /**
+   * Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, externally verified, proven by the file's own contents, read from its header, or defaulted because the file has no numeric dates.
+   */
   provenance?:
-    "SOURCE_OBSERVED" | "CALLER_SUPPLIED" | "DETERMINISTICALLY_DERIVED" | "MODEL_PREDICTED" | "EXTERNALLY_VERIFIED";
+    | "SOURCE_OBSERVED"
+    | "CALLER_SUPPLIED"
+    | "DETERMINISTICALLY_DERIVED"
+    | "MODEL_PREDICTED"
+    | "EXTERNALLY_VERIFIED"
+    | "FILE_EVIDENCE"
+    | "FILE_HEADER"
+    | "NO_NUMERIC_DATES";
   confidence?: number;
   [k: string]: unknown;
 }

@@ -83,7 +83,7 @@ def test_store_original_uploads_authenticated_ciphertext(tmp_path, monkeypatch):
         uploaded.update(path=Path(filename), bucket=bucket, key=object_key, content=Path(filename).read_bytes())
         assert Config.options == {"use_threads": False}
 
-    monkeypatch.setattr(retention, "_services", lambda: (connection, SimpleNamespace(upload_file=upload_file, close=lambda: None)))
+    monkeypatch.setattr(retention, "_services", lambda: (connection, SimpleNamespace(upload_file=upload_file)))
     retention.store_original(source, "statement.pdf", len(plaintext), "owner-1")
 
     header_size = len(retention._MAGIC) + retention._KEY_ID_BYTES + retention._NONCE_BYTES

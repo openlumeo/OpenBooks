@@ -1,3 +1,4 @@
 Date,Description,Debit,Credit,Balance
+01/01/2026,Opening Balance,,,1000.00
 02/01/2026,Sample payment,100.00,,900.00
 03/01/2026,Sample deposit,,50.00,960.00

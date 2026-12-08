@@ -12,10 +12,10 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-
 
 def softmax(z: np.ndarray) -> np.ndarray:
+    import numpy as np
+
     z = z - z.max(axis=-1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=-1, keepdims=True)
@@ -32,6 +32,8 @@ class Calibrator:
     alpha: float = 0.05
 
     def probs(self, logits: np.ndarray) -> np.ndarray:
+        import numpy as np
+
         return softmax(np.asarray(logits, dtype=np.float64) / self.temperature)
 
     def sets(self, logits: np.ndarray) -> list[list[int]]:

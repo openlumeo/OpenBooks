@@ -15,8 +15,8 @@ license-files = ["LICENSE"]
 dependencies = ["jsonschema>=4.18", "jsonschema-rs>=0.64,<0.65", "openpyxl", "pypdfium2>=4.30"]
 
 [project.optional-dependencies]
-scan = ["easyocr", "torch>=2.6", "pillow", "numpy"]  # OCR for scans and photos, and the typed heads (--model)
-ocria = ["liteparse>=2.21.4,<3"]  # Local OCRia-nano-1 OCR and learned layout parsing
+scan = ["easyocr", "torch>=2.6", "pillow", "numpy", "onnxruntime==1.31.1"]  # OCR and typed heads
+ocria = ["liteparse==2.21.5"]  # Preserve the production-qualified OCRia-nano-1 runtime
 
 [project.urls]
 Homepage = "https://github.com/Sagexd08/OpenBooks"

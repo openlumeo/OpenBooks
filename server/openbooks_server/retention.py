@@ -175,7 +175,8 @@ def _services():
     import boto3
     from botocore.config import Config
 
-    client = boto3.client("s3", endpoint_url=_storage_endpoint(), verify=True,
+    # TLS verification stays on; leaving `verify` unset lets AWS_CA_BUNDLE name a private CA.
+    client = boto3.client("s3", endpoint_url=_storage_endpoint(),
                           config=Config(s3={"addressing_style": "path"}))
     return _database(), client
 
@@ -187,6 +188,7 @@ def _database():
 
 
 def store_original(path: Path, name: str, size: int, owner: str) -> None:
+    encryption_key = _encryption_key()
     from boto3.s3.transfer import TransferConfig
 
     encryption_key = _encryption_key()
@@ -195,20 +197,18 @@ def store_original(path: Path, name: str, size: int, owner: str) -> None:
     encrypted_path = _encrypted_copy(path, encryption_key)
     try:
         connection, client = _services()
-        try:
-            with connection:
-                connection.execute(
-                    "insert into retained_originals (object_key, owner_id, file_name, byte_size) values (%s,%s,%s,%s)",
-                    (key, owner, name, size),
-                )
-                try:
-                    client.upload_file(str(encrypted_path), bucket, key, Config=TransferConfig(use_threads=False))
-                except Exception:
-                    connection.execute("update retained_originals set expires_at = now() where object_key = %s", (key,))
-                    raise
-                connection.execute("update retained_originals set stored_at = now() where object_key = %s", (key,))
-        finally:
-            client.close()
+        with connection:
+            connection.execute(
+                "insert into retained_originals (object_key, owner_id, file_name, byte_size) values (%s,%s,%s,%s)",
+                (key, owner, name, size),
+            )
+            try:
+                client.upload_file(str(encrypted_path), bucket, key, Config=TransferConfig(use_threads=False))
+            except Exception:
+                # The pending row also lets the expiry job retry this deletion if storage is unreachable.
+                connection.execute("update retained_originals set expires_at = now() where object_key = %s", (key,))
+                raise
+            connection.execute("update retained_originals set stored_at = now() where object_key = %s", (key,))
     finally:
         encrypted_path.unlink(missing_ok=True)
 
@@ -217,23 +217,28 @@ def delete_expired() -> int:
     bucket = os.environ["OPENBOOKS_STORAGE_BUCKET"]
     connection, client = _services()
     deleted = 0
-    try:
-        with connection:
-            rows = connection.execute(
-                "select object_key from retained_originals where deleted_at is null and expires_at <= now() "
-                "order by expires_at, object_key limit 250"
-            ).fetchall()
-            for (key,) in rows:
+    failure: Exception | None = None
+    with connection:
+        rows = connection.execute(
+            "select object_key from retained_originals where deleted_at is null and expires_at <= now() "
+            "order by expires_at, object_key limit 250"
+        ).fetchall()
+        for (key,) in rows:
+            try:
                 pages = client.get_paginator("list_multipart_uploads").paginate(Bucket=bucket, Prefix=key)
                 for page in pages:
                     for upload in page.get("Uploads", ()):
                         if upload["Key"] == key:
                             client.abort_multipart_upload(Bucket=bucket, Key=key, UploadId=upload["UploadId"])
                 client.delete_object(Bucket=bucket, Key=key)
-                connection.execute("update retained_originals set deleted_at = now() where object_key = %s", (key,))
-                deleted += 1
-    finally:
-        client.close()
+            except Exception as error:
+                # The row stays undeleted for the next run; one stuck object must not block the others.
+                failure = failure or error
+                continue
+            connection.execute("update retained_originals set deleted_at = now() where object_key = %s", (key,))
+            deleted += 1
+    if failure is not None:
+        raise failure
     return deleted
 
 

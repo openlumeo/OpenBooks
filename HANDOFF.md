@@ -1,44 +1,10 @@
 # OpenBooks ML pipeline
 
-## Warm latency follow-up (2026-12-08)
+## OCRia production hotfix (2026-12-04)
 
-- Image `latency-gate-20261208`: numeric date format selection, PDF pointer/buffer changes, reused word hashes, and opt-in startup GC freeze. Changed-path suite: 491 passed, 2 xfailed. See `docs/LATENCY_GATE_2026-12-08.md`.
-- Candidate 1,000 warm receipts: 17.36 ms median / 19.28 ms max. Rebuilt image: 17.52 ms median / 18.12 ms p95 / 29.56 ms max. All raw timings retained; a reproducible 20-ms maximum remains unmet.
-- Final live-host sample: 17.29 ms median / 17.75 ms p95 / 20.48 ms max over 1,000 warm receipts. Both engines promoted, healthy, smoke checks passed. Direct numeric construction was tested and reverted; no failed measurements discarded.
-- Rollback engines retained with `-before-latency-20261208` suffix. No higher-thread-count or affinity settings promoted.
-
-## Rust production release (2026-12-08)
-
-- Both new-VPS engines now use `rust-cdm-release-20261208`: Rust ONNX, native schema validation and optional CDM adapter verified live. Prior containers retained with `-before-rust-20261208` suffix. See `docs/RUST_RELEASE_2026-12-08.md`.
-- Warm core PDF + JSON, 100 samples: 19.637 ms median, 20.000 ms p95, 57.571 ms max. The 20-ms maximum target remains unmet. 2,751 core/statement/server tests passed; live scans and tamper refusals passed.
-- Immediate first workspace poll is tested locally (8 client tests; TypeScript passed), pending website deployment. Remote CDM remains opt-in; retained-original storage and authenticated browser QA remain open.
-
-## Two-VPS OCR split (2026-12-08)
-
-- Public upload ingress and private inference callers stay on the original VPS. Both now forward over `openbooks-ocr-tunnel.service` to loopback-bound OCRia Nano-1 containers on the new 12-vCPU, ~118-GiB-RAM VPS. The old engines are stopped and retained for rollback. Both VPSs accept only SSH public-key authentication.
-- Candidate, tunnel and post-cutover smoke checks passed 10 model-backed PDF transactions, 14 scanned transactions with positioned evidence and tampered-scan refusal. Caddy validation/reload passed. See `docs/TWO_VPS_OCR.md` for topology, rollback and limits.
-- A bounded production-host synthetic benchmark measured ~32 ms direct text-PDF median, ~404 ms direct scan median, and ~2.6 completed scans/s at two to four clients; tunnel and stage timings are in `docs/TWO_VPS_BENCHMARK_2026-12-08.md`. Public authenticated upload, representative real-document load, and retained-original storage have not been checked end to end. The old upload container lacked `OPENBOOKS_RETENTION_ENCRYPTION_KEY`; the new one inherits this gap.
-
-## OCRia word-only production rollout (2026-12-07)
-
-- `pdf_front.py` now requests positioned OCRia words without unused layout blocks (`extract_blocks=False`). PDFium already supplies the native C++ PDF core; no new C++ extension was introduced.
-- A local two-row scan produced 23 identical positioned words and an identical released receipt. One OCR read changed from 944 ms to 446 ms; warm microprobes were similar. The focused OCRia/PDF suite passed 65 tests. See `docs/OCRIA_WORDS_REPORT.md`.
-- Inference VPS image `ocria-words-20261207` was promoted from `ocria-receipt-20261204-d4e7add`; candidate and live smokes verified 10 model-backed PDF transactions, 14 exact scanned transactions with evidence, and one-paisa tamper refusal. Previous image is recorded for rollback; candidate and temporary secret file were removed.
-- Production throughput, tail latency, real statements and website path were not measured. VPS has 1.6 GiB RAM and existing swap use; memory remains a likely OCR bottleneck.
-
-## Optional ScaleDown CDM experiment (2026-12-07)
-
-- Added opt-in Classify-1 Decisions and Toolcall adapters for headerless statement money roles. `OPENBOOKS_CDM=classify|toolcall`, `OPENBOOKS_ALLOW_REMOTE_OCR=1`, and `OPENROUTER_API_KEY` are required; known headers remain local and local typed-head selection takes precedence.
-- Key saved only in ignored root `.env`; no remote fallback enabled by default. Compose forwards credentials to engine only. See `docs/CDM.md`.
-- Final three-run synthetic comparison found no speed or release-coverage gain. Toolcall assigned all four roles correctly on 6/6 remote calls, but independent evidence still blocks the valid model-assisted release; tampered inputs refuse. Classify refused for low confidence/invalid roles. See `docs/CDM_REPORT.md` and `docs/evidence/cdm_2026-12-07.json`.
-- 30 focused tests passed. No deployment, full suite, real-document or OCR performance evaluation. Rotate the chat-shared development key.
-
-## Rust port and OCRia checkpoint (2026-12-04)
-
-- [Implementation plan](docs/superpowers/plans/2026-12-03-rust-ml-statement-parsing.md) covers serving, offline ML, latency, real-document evaluation, and PR #25.
-- Production inference runs `ocria-receipt-20261204-d4e7add` with only the OCRia receipt-label fix. Rollback image `ocria-nano-d3423-20261203-v3` is retained. Sidecar, private live endpoint and public website smoke verified eight exact scanned transactions with evidence plus the one-paisa tamper refusal.
-- The folder-driver fixes are on [PR #25](https://github.com/openlumeo/OpenBooks/pull/25#issuecomment-7388939361), where `@krishnendu-2003` was tagged. Rust RoleNet inference, row features, training-cache provenance, drift checks and broader OCR work are on [PR #27](https://github.com/openlumeo/OpenBooks/pull/27). The engine image is configured to build and use native Rust serving by default; its Docker build remains unverified because the local Linux daemon is unavailable.
-- One synthetic native file measured 8.9 ms p50 and 10.5 ms max with the model disabled. Model-enabled Python measured 27.1 ms p50 and native Rust ONNX measured 36.6 ms p50 on separate 20-run samples. The model-enabled latency target, PyPI wheel packaging, full Rust training and feature preparation, Linux image verification, and the consented bank-issued holdout remain open.
+- Inference image `ocria-receipt-20261204-d4e7add` contains the receipt-method normalization. Rollback image `ocria-nano-d3423-20261203-v3` is retained. The sidecar, private live service, and public website released eight exact scanned transactions and refused a one-paisa alteration.
+- [PR #25](https://github.com/openlumeo/OpenBooks/pull/25#issuecomment-7388939361) has the folder-driver changes and Krishnendu review tag. [PR #27](https://github.com/openlumeo/OpenBooks/pull/27) has opt-in native Rust RoleNet inference and row features, training-cache provenance and drift checks.
+- [Plan and measurements](docs/superpowers/plans/2026-12-03-rust-ml-statement-parsing.md). Model-enabled latency, Rust training and remaining feature preparation, Linux native deployment, the consented bank-issued holdout, and broader CI remain open.
 
 ## Slice 1 complete
 

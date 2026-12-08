@@ -21,7 +21,7 @@ let root: string;
 let outside: string;
 
 beforeAll(() => {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), "ob-mcp-ops-")));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), "ob-mcp-ops-")));
   root = join(base, "root");
   outside = join(base, "outside");
   mkdirSync(join(root, "sub"), { recursive: true });

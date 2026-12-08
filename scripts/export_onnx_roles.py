@@ -73,10 +73,32 @@ def synthetic_window():
     )
 
 
-def parity_batches(net, session, model, batches, *, dynamic=False):
+def parity_batches(net, session, model, batches):
     compared = 0
     reports = [{"argmax_equal": 0, "sets_equal": 0, "max_abs_logit_diff": 0.0} for _ in range(2)]
     for batch in batches:
+        with torch.no_grad():
+            references = net(*batch)
+        length = batch[0].shape[1]
+        produced = session.run(None, {name: value.numpy() for name, value in zip(INPUTS, batch)})
+        compared += length
+        for stats, expected, actual, calibrator in zip(reports, references, produced,
+                                                         (model.role_cal, model.type_cal)):
+            reference = expected[0].numpy()
+            result = actual[0][:length]
+            stats["argmax_equal"] += int((reference.argmax(axis=1) == result.argmax(axis=1)).sum())
+            stats["sets_equal"] += sum(a == b for a, b in zip(calibrator.sets(reference), calibrator.sets(result)))
+            stats["max_abs_logit_diff"] = max(stats["max_abs_logit_diff"], float(np.abs(reference - result).max()))
+    return {"tokens": compared,
+            "argmax_agreement": reports[0]["argmax_equal"] / compared if compared else None,
+            "max_abs_logit_diff": reports[0]["max_abs_logit_diff"],
+            "role_head": reports[0], "type_head": reports[1]}
+
+
+def parity(net, session, model, files, *, dynamic=False):
+    compared = 0
+    reports = [{"argmax_equal": 0, "sets_equal": 0, "max_abs_logit_diff": 0.0} for _ in range(2)]
+    for batch in window_inputs(files):
         with torch.no_grad():
             references = net(*batch)
         length = batch[0].shape[1]
@@ -95,17 +117,13 @@ def parity_batches(net, session, model, batches, *, dynamic=False):
             "role_head": reports[0], "type_head": reports[1]}
 
 
-def parity(net, session, model, files, *, dynamic=False):
-    return parity_batches(net, session, model, window_inputs(files), dynamic=dynamic)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--head", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dynamic", action="store_true", help="Export a variable-length FP32 candidate using onnxscript")
     parser.add_argument("--fixtures", type=Path, nargs="+", help="Positioned native PDFs for both-head parity")
-    parser.add_argument("--synthetic", action="store_true", help="Use a deterministic two-token sample without document fixtures")
+    parser.add_argument("--synthetic", action="store_true", help="Use a deterministic synthetic window without document fixtures")
     args = parser.parse_args()
     if args.dynamic and args.head is not None:
         parser.error("--dynamic exports the shipped head and its matching calibration")
@@ -130,7 +148,7 @@ def main():
         onnx.helper.set_model_props(graph, model.identity)
         onnx.save(graph, path)
         session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-        report = parity_batches(net, session, model, batches if batches is not None else window_inputs(files), dynamic=True)
+        report = parity_batches(net, session, model, batches) if batches is not None else parity(net, session, model, files, dynamic=True)
         report["source_model"] = model.identity
         (args.out / "onnx-dynamic-parity.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))

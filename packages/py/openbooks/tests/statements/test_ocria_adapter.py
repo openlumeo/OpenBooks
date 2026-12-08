@@ -55,7 +55,7 @@ def test_ocria_maps_word_boxes_and_keeps_neural_layout_enabled(monkeypatch, widt
     assert pages[0][0].text == "Coffee"
     assert (pages[0][0].x0, pages[0][0].y0, pages[0][0].x1, pages[0][0].y1) == (12, 20, 44, 28)
     assert pages[0][0].conf == 0.98
-    assert calls["ocr_backend"] == "ocria-nano" and not calls["extract_blocks"] and calls["emit_word_boxes"]
+    assert calls["ocr_backend"] == "ocria-nano" and calls["extract_blocks"] and calls["emit_word_boxes"]
     assert calls["dpi"] == dpi
     assert pdf_front.last_ocr_engines() == ("ocria-nano",)
 

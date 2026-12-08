@@ -339,6 +339,7 @@ def validated_splits(documents: dict, recipe: dict, families: tuple[str, ...]) -
                        for key, limit in (("y", len(RID)), ("t", len(TID))) for label in item[key]):
                     raise ValueError(f"{name}: invalid token label")
             if active:
+                # Compare whole normalized documents so repeated short headers and footers are harmless.
                 source = [[item["w"], item["s"], item["b"]] for item in doc]
                 digest = hashlib.sha256(json.dumps(source, separators=(",", ":")).encode()).digest()
                 if phases.setdefault(digest, phase) != phase:

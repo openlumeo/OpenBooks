@@ -224,7 +224,7 @@ def _read_words(path: Path | bytes, p: Params, session: OcrSession, settings: Pr
             with _OCRIA_LOCK:
                 parsed = LiteParse(ocr_enabled=True, ocr_backend="ocria-nano", dpi=ocria_dpi,
                                    max_pages=MAX_PAGES, target_pages=",".join(map(str, scan_pages)),
-                                   extract_blocks=False, emit_word_boxes=True, num_workers=1,
+                                   extract_blocks=True, emit_word_boxes=True, num_workers=1,
                                    quiet=True, ocr_failure_fatal=True).parse(path)
         except Exception as error:
             raise EngineFault("OCRia-nano-1 is unavailable. Install openbooks[ocria] and pull its local model weights.") from error

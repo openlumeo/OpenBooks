@@ -29,7 +29,7 @@ wait_ready() { # url
 smoke() {
   url=$1
   set --
-  if [ "${OPENBOOKS_OCR_PROVIDER:-ocria-nano}" = ocria-nano ]; then
+  if [ "${OPENBOOKS_OCR_PROVIDER:-tesseract}" = ocria-nano ]; then
     for file in "${OPENBOOKS_OCR_SMOKE_SCAN:-}" "${OPENBOOKS_OCR_SMOKE_TAMPERED:-}" "${OPENBOOKS_OCR_SMOKE_ORACLE:-}"; do
       [ -f "$file" ] || { echo "OCRia rollout requires scan, tampered scan and oracle smoke fixtures" >&2; return 1; }
     done
@@ -62,7 +62,7 @@ deploy)
   # Candidate runs beside the live engine, which keeps serving until the candidate has passed.
   cleanup
   docker run -d --name "$CAND" -p "127.0.0.1:$CPORT:8765" -e OPENBOOKS_ENGINE_KEY \
-    -e OPENBOOKS_OCR_PROVIDER="${OPENBOOKS_OCR_PROVIDER:-ocria-nano}" "openbooks-engine:$tag" >/dev/null
+    -e OPENBOOKS_OCR_PROVIDER="${OPENBOOKS_OCR_PROVIDER:-tesseract}" "openbooks-engine:$tag" >/dev/null
   wait_ready "http://127.0.0.1:$CPORT" || die "candidate never became ready; live engine untouched"
   smoke "http://127.0.0.1:$CPORT" || die "candidate failed the smoke test; live engine untouched"
   new_model=$(model "http://127.0.0.1:$CPORT")

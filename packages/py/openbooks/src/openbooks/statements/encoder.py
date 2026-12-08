@@ -21,8 +21,8 @@ def _row_features_for_model(boxes: list[list[int]], money: list[bool]) -> list[l
     try:
         from ._openbooks_ml import row_features as rust_row_features
     except ImportError:
-        if os.environ.get("OPENBOOKS_RUST_ML") == "1" or os.environ.get("OPENBOOKS_RUST_REQUIRED") == "1":
-            raise
+        if os.environ.get("OPENBOOKS_RUST_REQUIRED") == "1":
+            raise RuntimeError("Rust ML is required but its native extension is missing.")
     else:
         return rust_row_features(boxes, money)
     return row_features(boxes, money)
@@ -140,7 +140,7 @@ def tensors(words, idx: list[int], dev):
     S = torch.tensor([[h_shape(w.text) for w in ws]], device=dev)
     money = [bool(MONEY.match(w.text)) for w in ws]
     R = torch.tensor([_row_features_for_model(boxes, money)], device=dev)
-    H = torch.tensor([column_heads(boxes, hashes, money)], device=dev)
+    H = torch.tensor([column_heads(boxes, [h_word(w.text) for w in ws], money)], device=dev)
     return W, S, torch.tensor([boxes], device=dev), torch.zeros(1, len(ws), dtype=torch.bool, device=dev), R, H
 
 
