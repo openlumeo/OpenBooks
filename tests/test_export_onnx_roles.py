@@ -44,7 +44,7 @@ def test_synthetic_parity_checks_both_role_heads():
             assert inputs["W"].shape == (1, 2)
             return tuple(value.numpy() for value in Net()(*export.synthetic_window()))
 
-    report = export.parity_batches(Net(), Session(), _Model(), [export.synthetic_window()], dynamic=True)
+    report = export.parity_batches(Net(), Session(), _Model(), [export.synthetic_window()])
     assert report["tokens"] == 2
     assert report["role_head"]["argmax_equal"] == 2
     assert report["type_head"]["argmax_equal"] == 2

@@ -36,7 +36,7 @@ def test_wise_file_proving_day_first_records_file_evidence(tmp_path):
     assert doc["status"] == "refused" and doc["error"]["code"] == "BALANCE_MISMATCH"
     ev = wise_evidence(tmp_path, WISE_OK)
     assert ev["batch-1.date_order"]["raw_text"] == "dmy"
-    assert ev["batch-1.date_order"]["provenance"] == "FILE_EVIDENCE"
+    assert ev["batch-1.date_order"]["provenance"] == "SOURCE_OBSERVED"
 
 
 def test_wise_declared_order_on_ambiguous_dates_is_caller_supplied_not_proof(tmp_path):
