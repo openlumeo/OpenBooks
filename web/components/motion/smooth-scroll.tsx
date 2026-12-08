@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, isMotionReady } from './gsap-setup';
 import './motion.css';
@@ -10,10 +10,6 @@ const COARSE = '(pointer: coarse)';
 const FAILSAFE_MS = 4000;
 
 const LenisContext = createContext<Lenis | null>(null);
-
-export function useLenis(): Lenis | null {
-  return useContext(LenisContext);
-}
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);

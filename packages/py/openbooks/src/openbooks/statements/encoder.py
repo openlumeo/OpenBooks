@@ -5,6 +5,7 @@ synthetic statements only. Nothing here loads a pretrained checkpoint.
 """
 from __future__ import annotations
 
+import os
 import re
 import zlib
 
@@ -14,6 +15,17 @@ from torch import nn
 NB, NS, MAXLEN, D, LAYERS, HEADS = 16384, 512, 512, 384, 6, 6
 MONEY = re.compile(r"^\(?-?\d[\d,]*\.\d{2}\)?(?:Dr|Cr|DR|CR)?$")
 NOT_MONEY, MAX_RANK, MAX_N = 5, 4, 6
+
+
+def _row_features_for_model(boxes: list[list[int]], money: list[bool]) -> list[list[int]]:
+    try:
+        from ._openbooks_ml import row_features as rust_row_features
+    except ImportError:
+        if os.environ.get("OPENBOOKS_RUST_ML") == "1" or os.environ.get("OPENBOOKS_RUST_REQUIRED") == "1":
+            raise
+    else:
+        return rust_row_features(boxes, money)
+    return row_features(boxes, money)
 
 
 def column_heads(boxes: list[list[int]], hashes: list[int], money: list[bool]) -> list[list[int]]:
@@ -123,11 +135,12 @@ def tensors(words, idx: list[int], dev):
     ws = [words[i] for i in idx]
     clamp = lambda v: min(1000, max(0, int(v)))  # noqa: E731
     boxes = [[clamp(w.x0 * 1000 / w.pw), clamp(w.y0 * 1000 / w.ph), clamp(w.x1 * 1000 / w.pw), clamp(w.y1 * 1000 / w.ph)] for w in ws]
-    W = torch.tensor([[h_word(w.text) for w in ws]], device=dev)
+    hashes = [h_word(w.text) for w in ws]
+    W = torch.tensor([hashes], device=dev)
     S = torch.tensor([[h_shape(w.text) for w in ws]], device=dev)
     money = [bool(MONEY.match(w.text)) for w in ws]
-    R = torch.tensor([row_features(boxes, money)], device=dev)
-    H = torch.tensor([column_heads(boxes, [h_word(w.text) for w in ws], money)], device=dev)
+    R = torch.tensor([_row_features_for_model(boxes, money)], device=dev)
+    H = torch.tensor([column_heads(boxes, hashes, money)], device=dev)
     return W, S, torch.tensor([boxes], device=dev), torch.zeros(1, len(ws), dtype=torch.bool, device=dev), R, H
 
 

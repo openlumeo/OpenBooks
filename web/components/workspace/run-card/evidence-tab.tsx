@@ -66,7 +66,7 @@ export function EvidenceTab({
                 <td className="n">{e.row ?? "—"}</td>
                 <td className="n">{e.bbox ? e.bbox.map((v) => Math.round(v * 10) / 10).join(", ") : "—"}</td>
                 <td>{METHOD_LABEL[e.method] ?? e.method}</td>
-                <td className="n">{e.confidence !== undefined ? e.confidence.toFixed(4) : "—"}</td>
+                <td className="n">{e.confidence != null ? e.confidence.toFixed(4) : "—"}</td>
               </tr>
             ))}
           </tbody>

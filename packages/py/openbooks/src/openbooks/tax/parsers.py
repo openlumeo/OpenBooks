@@ -32,7 +32,7 @@ def _currency(hs: list[str], rows: list[list[str]], p: Params) -> str:
 
 def _date_order(ev: dict, dates: list[str], p: Params, where: str) -> str:
     order = date_order(dates, p.date_order, where=where)
-    evidence(ev, "batch-1", "date_order", None, order, provenance="CALLER_SUPPLIED" if p.date_order else "FILE_EVIDENCE")
+    evidence(ev, "batch-1", "date_order", None, order, provenance="CALLER_SUPPLIED" if p.date_order else "SOURCE_OBSERVED")
     return order
 
 
@@ -79,7 +79,7 @@ def parse_fira(args, p: Params):
     items, total = _split_total(_body(rows, hi, hs))
     get, data, ev, txns = _cell(hs), _empty_data(), {}, []
     order = _date_order(ev, [get(r, "date") for _, r in items], p, "FIRA date column")
-    evidence(ev, "batch-1", "currency", None, "INR", provenance="FILE_HEADER")
+    evidence(ev, "batch-1", "currency", None, "INR", provenance="SOURCE_OBSERVED")
     for n, row in items:
         tid = f"txn-{len(txns) + 1:05d}"
         fcy = get(row, "currency").upper()

@@ -104,7 +104,7 @@ def unique_current(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def unique_historical(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     unique = {tuple(row.items()): row for row in rows}
-    return sorted(unique.values(), key=lambda row: (row["code"], row["withdrawn"], row["number"]))
+    return sorted(unique.values(), key=lambda row: (row["code"], row["withdrawn"], row["number"] or ""))
 
 
 def source_record(url: str, body: bytes, published: str) -> dict[str, Any]:

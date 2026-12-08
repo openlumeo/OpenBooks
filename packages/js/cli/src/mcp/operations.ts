@@ -87,7 +87,7 @@ const RecordsInput = z.object({
 
 type ProcessingArguments = z.infer<z.ZodObject<typeof processing>>;
 
-export class OperationError extends Error {
+class OperationError extends Error {
   constructor(readonly code: string, message: string) {
     super(message);
   }
@@ -222,7 +222,7 @@ function storedDocument(documents: Documents, from: string): Doc {
   return document;
 }
 
-export interface OperationsOptions {
+interface OperationsOptions {
   root?: string;
   engine?: DiscoverOptions;
 }
@@ -250,7 +250,7 @@ export class Operations {
     this.operations.set("formats", define("List installed layouts and file limits for CSV, PDF, scans and financial exports.", NoArguments, () => this.formats()));
     this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. Supply opening 1000.00 for a release.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));
     this.operations.set("process_upload", define("Verify a file sent as base64 bytes, up to 1 MiB.", UploadInput, (args, documents, step) => this.processUpload(args, documents, step)));
-    this.operations.set("records", define("Read a bounded page of transactions, batches, accounts, claims, assertions or evidence from an earlier step.", RecordsInput, (args, documents, step) => this.records(args, documents, step)));
+    this.operations.set("records", define("Read a bounded page of transactions, batches, accounts, claims, assertions or evidence from an earlier step.", RecordsInput, (args, documents) => this.records(args, documents)));
     this.operations.set("document", define("Return the complete released or refused JSON from an earlier step, subject to the response limit.", DocumentInput, (args, documents) => Promise.resolve(storedDocument(documents, args.from_step))));
     this.operations.set("verify_many", define("Verify up to 8 files and uploads in one step and return a compact status per file.", VerifyManyInput, (args, _documents, step) => this.verifyMany(args, step)));
     this.operations.set("packages", define("List the npm packages in this workspace with version and role, plus the Python engine version. Pass details true for the full list.", DetailsInput, (args) => this.packages(args.details)));
@@ -426,7 +426,7 @@ export class Operations {
     let resolved: string;
     try {
       resolved = await realpath(join(root, args.path));
-      const inside = relative(root, resolved);
+      const inside = relative(await realpath(root), resolved);
       const details = await stat(resolved);
       if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside) || !details.isFile()) {
         throw new OperationError("INVALID_PATH", "Use a regular file within the approved folder.");
@@ -509,8 +509,7 @@ export class Operations {
     };
   }
 
-  private async records(args: z.infer<typeof RecordsInput>, documents: Documents, step: string): Promise<Doc> {
-    void step;
+  private async records(args: z.infer<typeof RecordsInput>, documents: Documents): Promise<Doc> {
     const document = storedDocument(documents, args.from_step);
     if (document.status !== "ok") throw new OperationError("DOCUMENT_REFUSED", "Inspect the refusal before requesting records.");
     let records: Doc[];

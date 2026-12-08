@@ -62,7 +62,6 @@ function InputBox({
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  // Flip the popover so it stays inside the viewport.
   useEffect(() => {
     if (!open) return;
     const item = itemRef.current;

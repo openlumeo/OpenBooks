@@ -16,7 +16,7 @@ export interface DoctorReport {
   checks: DoctorCheck[];
 }
 
-export interface DoctorOptions extends DiscoverOptions {
+interface DoctorOptions extends DiscoverOptions {
   deep?: boolean;
   strict?: boolean;
   timeoutMs?: number;

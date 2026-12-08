@@ -1,14 +1,14 @@
 import { spawn, spawnSync } from "node:child_process";
 import { EngineError } from "./errors.js";
 
-export interface SpawnResult {
+interface SpawnResult {
   code: number | null;
   signal: NodeJS.Signals | null;
   stdout: string;
   stderr: string;
 }
 
-export interface SpawnOptions {
+interface SpawnOptions {
   timeoutMs: number;
   signal?: AbortSignal;
   maxBytes?: number;

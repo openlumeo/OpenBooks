@@ -86,6 +86,24 @@ def test_model_load_checks_calibration_and_checkpoint(tmp_path):
         load_model(w, c)
 
 
+def test_model_checkpoint_load_failure_is_reported_as_unavailable(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    from openbooks_server.catalog import load_model
+    from openbooks.statements import roles
+    from openbooks.statements.assets import ModelUnavailable
+
+    w, c = tmp_path / "w.pt", tmp_path / "cal.json"
+    w.write_bytes(b"weights")
+    c.write_text("{}", encoding="utf-8")
+
+    def corrupt(*_args):
+        raise RuntimeError("corrupt checkpoint")
+
+    monkeypatch.setattr(roles.RoleModel, "load", staticmethod(corrupt))
+    with pytest.raises(ModelUnavailable, match="Cannot load the model assets"):
+        load_model(w, c)
+
+
 def test_unavailable_model_keeps_health_and_other_routes_working(monkeypatch, client):
     from openbooks_server import catalog
     from openbooks_server import execution
@@ -215,6 +233,12 @@ def test_link_settlement_payout_to_bank_credit(client):
 def test_link_rejects_garbage(client):
     assert client.post("/v1/link", json={"docs": "nope"}).status_code == 422
     assert client.post("/v1/link", json={"docs": [{"schema_version": "openbooks.v1", "status": "ok"}]}).status_code == 422
+
+
+def test_link_rejects_refused_document_outside_refusal_schema(client):
+    refused = {"schema_version": "openbooks.v1", "status": "refused", "data": None,
+               "error": {"code": "BALANCE_MISMATCH"}}
+    assert client.post("/v1/link", json={"docs": [refused]}).status_code == 422
 
 
 def test_engine_and_samples_work_without_reconciliation_provider(client, monkeypatch):

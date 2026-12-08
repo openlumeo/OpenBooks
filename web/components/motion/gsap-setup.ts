@@ -15,7 +15,6 @@ export const FINE_POINTER_MOTION = '(prefers-reduced-motion: no-preference) and 
 export const DESKTOP_MOTION = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
 export const DESKTOP_FINE_MOTION =
   '(min-width: 900px) and (prefers-reduced-motion: no-preference) and (pointer: fine)';
-export const MOBILE_MOTION = '(max-width: 899px) and (prefers-reduced-motion: no-preference)';
 
 let motionReady = false;
 export function markMotionReady(): void {

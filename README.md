@@ -6,6 +6,8 @@ Open Books returns one proven JSON document per financial file, or a typed refus
 
 [Developer documentation](https://books.openlumeo.com/) · [Interactive bank CSV quickstart](https://books.openlumeo.com/docs/quickstart) · [Workspace](https://books.openlumeo.com/app) · [MCP server](https://books.openlumeo.com/docs/mcp)
 
+Optional [ScaleDown constrained decisions](docs/CDM.md) are available for statement role inference; see the [measured before/after report](docs/CDM_REPORT.md) before enabling them.
+
 
 > **Status: early release.** All training and test data is **synthetic**. No real statements were used or scored, so synthetic results do not prove real-world accuracy. See [Limitations](#limitations).
 

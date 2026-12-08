@@ -1,0 +1,17 @@
+[package]
+name = "openbooks-ml"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "_openbooks_ml"
+crate-type = ["cdylib"]
+
+[features]
+onnx = ["dep:ort", "dep:sha2"]
+
+[dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-22"], optional = true }
+pyo3 = { version = "=0.23.5", features = ["abi3-py311", "extension-module"] }
+sha2 = { version = "=0.10.9", optional = true }

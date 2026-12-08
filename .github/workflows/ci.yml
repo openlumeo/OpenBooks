@@ -122,6 +122,13 @@ jobs:
         if: runner.os == 'Linux'
         run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e "server[test]" hypothesis build
+      - name: Build and exercise the Rust role features
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked --features onnx --manifest-path packages/rust/openbooks-ml/Cargo.toml
+          cp packages/rust/openbooks-ml/target/release/lib_openbooks_ml.so packages/py/openbooks/src/openbooks/statements/_openbooks_ml.so
+          python -c "from openbooks.statements._openbooks_ml import RoleOnnx"
+          python -m pytest -q packages/py/openbooks/tests/statements/test_rust_encoder.py packages/py/openbooks/tests/statements/test_rust_inference.py
       - name: Behaviour is frozen (868 results; the pdf section runs where PyMuPDF imports)
         run: |
           python tests/characterise/run.py verify --section main

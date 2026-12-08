@@ -30,7 +30,7 @@ def amount_tokens(words) -> list[tuple[str, float]]:
             t = re.sub(r"^(RM|MYR|\$)", "", w.text.upper().replace(",", ""))
             m = AMOUNT.search(t)
             if m:
-                out.append((m.group(1), w.conf or 1.0))
+                out.append((m.group(1), 1.0 if w.conf is None else w.conf))
     return out
 
 
@@ -51,7 +51,7 @@ def date_found(words, truth: str) -> tuple[bool, float]:
             for f in DATE_FORMATS:
                 try:
                     if datetime.strptime(raw, f).date() == want:
-                        return True, min(w.conf or 1.0 for w in toks[i:i + n])
+                        return True, min(1.0 if w.conf is None else w.conf for w in toks[i:i + n])
                 except ValueError:
                     continue
     return False, 0.0

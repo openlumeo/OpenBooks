@@ -14,6 +14,12 @@
 !packages/py/openbooks/hatch_build.py
 !packages/py/openbooks/src/
 !packages/py/openbooks/src/**
+!packages/rust/
+!packages/rust/openbooks-ml/
+!packages/rust/openbooks-ml/**
+!scripts/
+!scripts/export_onnx_roles.py
+!scripts/eval_agami.py
 !server/
 !server/pyproject.toml
 !server/openbooks_server/

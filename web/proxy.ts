@@ -22,7 +22,9 @@ export async function proxy(request: NextRequest) {
       }
     }
     return response;
-  } catch {}
+  } catch (error: unknown) {
+    console.error("proxy_auth_middleware_error", error instanceof Error ? error.name : "unknown");
+  }
   return NextResponse.redirect(signIn);
 }
 

@@ -130,7 +130,6 @@ export function AskLaptop() {
     if (!animated) return;
     let dead = false;
 
-    // Counts down only while the demo is on screen; resolves immediately false if cancelled.
     const wait = async (ms: number, gateOnStart = false) => {
       let left = ms;
       while (!dead) {

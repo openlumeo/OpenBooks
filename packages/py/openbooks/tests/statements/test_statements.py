@@ -99,12 +99,13 @@ def test_instructions_inside_a_memo_are_data_not_commands(run):
     assert run(bad, "sta")["status"] == "refused"
 
 
-def test_ocr_dates_gate_only_applies_to_ocr_statements():
+@pytest.mark.parametrize("method", ["ocr", "ocr+model"])
+def test_ocr_dates_gate_only_applies_to_ocr_statements(method):
     from openbooks.statements.gates import ocr_dates
 
     tx = [{"date": "2026-01-02"}, {"date": "2026-01-01"}]
     assert list(ocr_dates({"id": "b", "source_method": "parser"}, tx)) == []
-    rule = list(ocr_dates({"id": "b", "source_method": "ocr"}, tx))[0]
+    rule = list(ocr_dates({"id": "b", "source_method": method}, tx))[0]
     assert rule[1] != rule[2] and rule[3] is False
 
 

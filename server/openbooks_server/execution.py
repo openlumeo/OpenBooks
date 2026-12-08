@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from starlette.background import BackgroundTask
 from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.params import Params
-from openbooks.core.schema import SCHEMA_VERSION, validate_output
+from openbooks.core.schema import SCHEMA_VERSION, validate_output, validate_refusal
 from openbooks.statements.assets import ModelUnavailable
 
 from . import admission as adm
@@ -336,6 +336,8 @@ def post_link(body: dict) -> JSONResponse:
                 raise ValueError("expected a released or refused openbooks.v1 document")
             if doc["status"] == "ok":
                 validate_output(doc)
+            else:
+                validate_refusal(doc)
         linker = installed_linker()
         if linker is None:
             return JSONResponse(

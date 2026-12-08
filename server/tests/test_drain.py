@@ -21,6 +21,26 @@ class RecordingLoop:
         self.scheduled.append(callback)
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_startup_freezes_long_lived_objects_only_when_configured(monkeypatch, enabled):
+    import importlib
+
+    module = importlib.import_module("openbooks_server.app")
+    calls = []
+    monkeypatch.setattr(module, "model_status", lambda: {"model_ready": True})
+    monkeypatch.setattr(module.gc, "collect", lambda: calls.append("collect"))
+    monkeypatch.setattr(module.gc, "freeze", lambda: calls.append("freeze"))
+    monkeypatch.setenv("OPENBOOKS_FREEZE_STARTUP_GC", "1" if enabled else "0")
+    monkeypatch.setattr(module.signal, "signal", lambda *_: None)
+
+    async def scenario():
+        async with module.lifespan(module.app):
+            assert module.app.state.model_ready
+
+    asyncio.run(scenario())
+    assert calls == (["collect", "freeze"] if enabled else [])
+
+
 @pytest.fixture
 def gate(monkeypatch):
     fresh = Admission()

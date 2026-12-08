@@ -19,14 +19,27 @@ die() { echo "rollout: $*" >&2; exit 1; }
 usage() { echo "Usage: deploy/rollout.sh deploy <tag> | rollback | status" >&2; exit 2; }
 get() { [ -f "$STATE" ] && sed -n "s/^$1=//p" "$STATE" | tail -n 1 || true; }
 digest() { docker image inspect --format '{{.Id}}' "openbooks-engine:$1"; }
-model() { node -e 'fetch(process.argv[1]+"/v1/health").then(r=>r.json()).then(h=>console.log(JSON.stringify(h.model_identity)))' "$1"; }
+model() { python3 deploy/rollout_http.py model "$1"; }
 wait_ready() { # url
   i=0
-  until node -e 'fetch(process.argv[1]+"/readyz").then(r=>process.exit(r.ok?0:1),()=>process.exit(1))' "$1"; do
+  until python3 deploy/rollout_http.py ready "$1"; do
     i=$((i+1)); [ "$i" -le 60 ] || return 1; sleep 2
   done
 }
-smoke() { node deploy/smoke.mjs --engine "$1"; }
+smoke() {
+  url=$1
+  set --
+  if [ "${OPENBOOKS_OCR_PROVIDER:-ocria-nano}" = ocria-nano ]; then
+    for file in "${OPENBOOKS_OCR_SMOKE_SCAN:-}" "${OPENBOOKS_OCR_SMOKE_TAMPERED:-}" "${OPENBOOKS_OCR_SMOKE_ORACLE:-}"; do
+      [ -f "$file" ] || { echo "OCRia rollout requires scan, tampered scan and oracle smoke fixtures" >&2; return 1; }
+    done
+    set -- --scan-pair "$OPENBOOKS_OCR_SMOKE_SCAN" "$OPENBOOKS_OCR_SMOKE_TAMPERED" "$OPENBOOKS_OCR_SMOKE_ORACLE"
+  fi
+  if [ -n "${OPENBOOKS_OCR_SMOKE_IMAGE:-}" ]; then
+    set -- "$OPENBOOKS_OCR_SMOKE_IMAGE" "$@"
+  fi
+  python3 deploy/smoke.py --engine "$url" "$@"
+}
 cleanup() { docker rm -f "$CAND" >/dev/null 2>&1 || true; }
 write_state() { # cur_tag cur_digest cur_model prev_tag prev_digest prev_model
   printf 'CURRENT_TAG=%s\nCURRENT_DIGEST=%s\nCURRENT_MODEL=%s\nPREVIOUS_TAG=%s\nPREVIOUS_DIGEST=%s\nPREVIOUS_MODEL=%s\n' \
@@ -48,7 +61,8 @@ deploy)
   new_digest=$(digest "$tag")
   # Candidate runs beside the live engine, which keeps serving until the candidate has passed.
   cleanup
-  docker run -d --name "$CAND" -p "127.0.0.1:$CPORT:8765" "openbooks-engine:$tag" >/dev/null
+  docker run -d --name "$CAND" -p "127.0.0.1:$CPORT:8765" -e OPENBOOKS_ENGINE_KEY \
+    -e OPENBOOKS_OCR_PROVIDER="${OPENBOOKS_OCR_PROVIDER:-ocria-nano}" "openbooks-engine:$tag" >/dev/null
   wait_ready "http://127.0.0.1:$CPORT" || die "candidate never became ready; live engine untouched"
   smoke "http://127.0.0.1:$CPORT" || die "candidate failed the smoke test; live engine untouched"
   new_model=$(model "http://127.0.0.1:$CPORT")
@@ -74,7 +88,8 @@ rollback)
   docker image inspect "openbooks-engine:$prev" >/dev/null 2>&1 || die "previous image openbooks-engine:$prev is not on this host"
   cur_tag=$(get CURRENT_TAG); cur_digest=$(get CURRENT_DIGEST); cur_model=$(get CURRENT_MODEL)
   prev_digest=$(get PREVIOUS_DIGEST); prev_model=$(get PREVIOUS_MODEL)
-  switch_live "$prev"
+  OPENBOOKS_OCR_PROVIDER=tesseract OPENBOOKS_OCR_EXPECTED_METHOD=ocr switch_live "$prev"
+  export OPENBOOKS_OCR_PROVIDER=tesseract OPENBOOKS_OCR_EXPECTED_METHOD=ocr
   wait_ready "$LIVE" || die "previous tag $prev did not become ready"
   smoke "$LIVE" || die "previous tag $prev failed the smoke test"
   write_state "$prev" "$prev_digest" "$prev_model" "$cur_tag" "$cur_digest" "$cur_model"

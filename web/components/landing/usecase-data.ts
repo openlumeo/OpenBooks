@@ -5,12 +5,9 @@ export type UseCase = {
   id: string;
   title: string;
   outcome: string;
-  /** input -> output, shown in mono on the tile */
   io: string;
-  /** interfaces that exist today (README, docs) */
   via: string[];
   file: string;
-  /** one short caption per engine stage: Detect, Parse, Normalise, Balance */
   captions: [string, string, string, string];
   result:
     | { kind: "released"; json: [string, string, string] }

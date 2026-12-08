@@ -1,0 +1,821 @@
+{
+  "measured_at_utc": "2026-12-08 07:32 UTC",
+  "methodology": {
+    "serial": "12 warmed PDF and 8 warmed scan requests per route, HTTP SSE to run.done, one client",
+    "concurrency": "8 scans per level, closed-loop clients 1/2/4",
+    "keepalive": "10 PDF and 10 scan requests per route on a reused HTTP connection",
+    "roles": "8 warmed image requests per route; timing field excluded from output digest",
+    "percentiles": "nearest rank; p95 and p99 on 8 samples equal the maximum"
+  },
+  "fixtures_sha256": {
+    "scan_pdf": "553c226527ddf3bfe33c32eb43b5592cb143c4ac50805fe6d6d770c88851920c",
+    "tampered_pdf": "d54c05f0476e12ea8c836b6e0c312ec315b7e464f3e810b97096eb9db3e9bee9",
+    "oracle": "f5f959a36e9b5612944a39bfcb0a22ada17593c0725b4caf9abd3a56926bbd04",
+    "image": "60a1aa3ffb28cb7b5265a232056fca2a681004a861b7320ea0010d37ebcd3c27"
+  },
+  "network": {
+    "old_to_new_ping_rtt_ms": {
+      "min": 41.577,
+      "mean": 41.624,
+      "max": 41.689,
+      "n": 8,
+      "loss_pct": 0
+    },
+    "fresh_health_ms": {
+      "direct_median": 1.305,
+      "tunnel_median": 122.285,
+      "n_each": 16
+    }
+  },
+  "host_snapshot": {
+    "old": {
+      "vcpus": 2,
+      "ram_mib": 1635,
+      "available_mib_after": 1186,
+      "swap_used_mib_after": 148,
+      "disk_free_gib": 14,
+      "disk_used_pct": 78
+    },
+    "new": {
+      "vcpus": 12,
+      "ram_mib": 120744,
+      "available_mib_after": 116401,
+      "swap_used_mib_after": 0,
+      "disk_free_gib": 602,
+      "disk_used_pct": 5
+    }
+  },
+  "serial": {
+    "method": "serial, one client, 12 PDF and 8 scan requests per route after one warm request each",
+    "cases": {
+      "private_direct": {
+        "base": "http://127.0.0.1:8766",
+        "cgroup_after": {
+          "cpu.usage_usec": 41789621,
+          "memory.current": 1135452160,
+          "memory.peak": 1253572608
+        },
+        "cgroup_before": {
+          "cpu.usage_usec": 32554406,
+          "memory.current": 1126621184,
+          "memory.peak": 1245138944
+        },
+        "container": "openbooks-private-inference",
+        "correct": {
+          "pdf": 13,
+          "scan": 9,
+          "tampered": 1
+        },
+        "first_request_ms": {
+          "pdf_ms": 32.38,
+          "scan_ms": 425.99
+        },
+        "input_bytes": {
+          "pdf": 10561,
+          "scan": 626655,
+          "tampered": 626319
+        },
+        "latency_ms": {
+          "pdf": {
+            "max": 32.73,
+            "min": 30.25,
+            "n": 12,
+            "p50": 31.85,
+            "p95": 32.73,
+            "p99": 32.73
+          },
+          "scan": {
+            "max": 418.79,
+            "min": 398.16,
+            "n": 8,
+            "p50": 404.4,
+            "p95": 418.79,
+            "p99": 418.79
+          }
+        },
+        "model_identity": {
+          "calibration_sha256": "b8583501dfa4d4ed757f2cbf49a90c54d32c3e366374b9d2863c3328bd0732c7",
+          "weights_sha256": "d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056"
+        },
+        "samples_ms": {
+          "pdf": [
+            32.43,
+            32.73,
+            32.63,
+            31.85,
+            32.69,
+            32.14,
+            31.77,
+            32.29,
+            31.75,
+            30.87,
+            30.74,
+            30.25
+          ],
+          "scan": [
+            404.4,
+            402.05,
+            400.86,
+            404.5,
+            417.97,
+            398.16,
+            411.77,
+            418.79
+          ]
+        },
+        "stage_mean_ms": {
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+            "count": 8,
+            "mean_ms": 394.13
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"parse\"}": {
+            "count": 8,
+            "mean_ms": 0.22
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+            "count": 8,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+            "count": 16,
+            "mean_ms": 4.26
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"extract\"}": {
+            "count": 12,
+            "mean_ms": 22.81
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"parse\"}": {
+            "count": 12,
+            "mean_ms": 0.19
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"queue_wait\"}": {
+            "count": 12,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"serialization\"}": {
+            "count": 24,
+            "mean_ms": 3.09
+          }
+        },
+        "tampered_ms": 385.78
+      },
+      "private_tunnel": {
+        "base": "http://127.0.0.1:8765",
+        "cgroup_after": {
+          "cpu.usage_usec": null,
+          "memory.current": null,
+          "memory.peak": null
+        },
+        "cgroup_before": {
+          "cpu.usage_usec": null,
+          "memory.current": null,
+          "memory.peak": null
+        },
+        "container": "openbooks-inference-engine-1",
+        "correct": {
+          "pdf": 13,
+          "scan": 9,
+          "tampered": 1
+        },
+        "first_request_ms": {
+          "pdf_ms": 230.54,
+          "scan_ms": 628.52
+        },
+        "input_bytes": {
+          "pdf": 10561,
+          "scan": 626655,
+          "tampered": 626319
+        },
+        "latency_ms": {
+          "pdf": {
+            "max": 239.45,
+            "min": 152.87,
+            "n": 12,
+            "p50": 232.86,
+            "p95": 239.45,
+            "p99": 239.45
+          },
+          "scan": {
+            "max": 642.64,
+            "min": 609.46,
+            "n": 8,
+            "p50": 620.77,
+            "p95": 642.64,
+            "p99": 642.64
+          }
+        },
+        "model_identity": {
+          "calibration_sha256": "b8583501dfa4d4ed757f2cbf49a90c54d32c3e366374b9d2863c3328bd0732c7",
+          "weights_sha256": "d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056"
+        },
+        "samples_ms": {
+          "pdf": [
+            152.87,
+            231.28,
+            231.47,
+            232.86,
+            238.84,
+            232.17,
+            232.87,
+            232.42,
+            233.04,
+            236.05,
+            237.32,
+            239.45
+          ],
+          "scan": [
+            642.64,
+            620.77,
+            622.44,
+            615.43,
+            636.04,
+            609.46,
+            629.72,
+            612.74
+          ]
+        },
+        "stage_mean_ms": {
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+            "count": 8,
+            "mean_ms": 392.53
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"parse\"}": {
+            "count": 8,
+            "mean_ms": 0.22
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+            "count": 8,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+            "count": 16,
+            "mean_ms": 4.23
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"extract\"}": {
+            "count": 12,
+            "mean_ms": 23.27
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"parse\"}": {
+            "count": 12,
+            "mean_ms": 0.19
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"queue_wait\"}": {
+            "count": 12,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"serialization\"}": {
+            "count": 24,
+            "mean_ms": 3.08
+          }
+        },
+        "tampered_ms": 620.61
+      },
+      "upload_direct": {
+        "base": "http://127.0.0.1:8765",
+        "cgroup_after": {
+          "cpu.usage_usec": 46161429,
+          "memory.current": 1113235456,
+          "memory.peak": 1223663616
+        },
+        "cgroup_before": {
+          "cpu.usage_usec": 36913054,
+          "memory.current": 1105068032,
+          "memory.peak": 1215344640
+        },
+        "container": "openbooks-ocr-upload",
+        "correct": {
+          "pdf": 13,
+          "scan": 9,
+          "tampered": 1
+        },
+        "first_request_ms": {
+          "pdf_ms": 31.56,
+          "scan_ms": 420.25
+        },
+        "input_bytes": {
+          "pdf": 10561,
+          "scan": 626655,
+          "tampered": 626319
+        },
+        "latency_ms": {
+          "pdf": {
+            "max": 39.11,
+            "min": 30.22,
+            "n": 12,
+            "p50": 31.39,
+            "p95": 39.11,
+            "p99": 39.11
+          },
+          "scan": {
+            "max": 417.03,
+            "min": 395.28,
+            "n": 8,
+            "p50": 404.66,
+            "p95": 417.03,
+            "p99": 417.03
+          }
+        },
+        "model_identity": {
+          "calibration_sha256": "b8583501dfa4d4ed757f2cbf49a90c54d32c3e366374b9d2863c3328bd0732c7",
+          "weights_sha256": "d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056"
+        },
+        "samples_ms": {
+          "pdf": [
+            32.17,
+            33.27,
+            31.39,
+            31.45,
+            31.25,
+            32.93,
+            31.74,
+            39.11,
+            30.79,
+            31.39,
+            30.49,
+            30.22
+          ],
+          "scan": [
+            395.28,
+            417.03,
+            404.66,
+            397.27,
+            407.4,
+            404.32,
+            408.36,
+            410.97
+          ]
+        },
+        "stage_mean_ms": {
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+            "count": 8,
+            "mean_ms": 392.41
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"parse\"}": {
+            "count": 8,
+            "mean_ms": 0.22
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+            "count": 8,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+            "count": 16,
+            "mean_ms": 4.28
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"extract\"}": {
+            "count": 12,
+            "mean_ms": 22.96
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"parse\"}": {
+            "count": 12,
+            "mean_ms": 0.18
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"queue_wait\"}": {
+            "count": 12,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"serialization\"}": {
+            "count": 24,
+            "mean_ms": 3.09
+          }
+        },
+        "tampered_ms": 391.5
+      },
+      "upload_tunnel": {
+        "base": "http://127.0.0.1:8768",
+        "cgroup_after": {
+          "cpu.usage_usec": null,
+          "memory.current": null,
+          "memory.peak": null
+        },
+        "cgroup_before": {
+          "cpu.usage_usec": null,
+          "memory.current": null,
+          "memory.peak": null
+        },
+        "container": "openbooks-upload-engine",
+        "correct": {
+          "pdf": 13,
+          "scan": 9,
+          "tampered": 1
+        },
+        "first_request_ms": {
+          "pdf_ms": 230.75,
+          "scan_ms": 630.91
+        },
+        "input_bytes": {
+          "pdf": 10561,
+          "scan": 626655,
+          "tampered": 626319
+        },
+        "latency_ms": {
+          "pdf": {
+            "max": 272.75,
+            "min": 153.02,
+            "n": 12,
+            "p50": 232.99,
+            "p95": 272.75,
+            "p99": 272.75
+          },
+          "scan": {
+            "max": 636.04,
+            "min": 608.18,
+            "n": 8,
+            "p50": 626.8,
+            "p95": 636.04,
+            "p99": 636.04
+          }
+        },
+        "model_identity": {
+          "calibration_sha256": "b8583501dfa4d4ed757f2cbf49a90c54d32c3e366374b9d2863c3328bd0732c7",
+          "weights_sha256": "d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056"
+        },
+        "samples_ms": {
+          "pdf": [
+            153.02,
+            272.75,
+            237.16,
+            232.11,
+            232.99,
+            233.32,
+            232.23,
+            232.45,
+            232.55,
+            235.43,
+            236.55,
+            239.6
+          ],
+          "scan": [
+            636.04,
+            622.41,
+            626.8,
+            634.52,
+            608.18,
+            633.4,
+            620.12,
+            628.27
+          ]
+        },
+        "stage_mean_ms": {
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+            "count": 8,
+            "mean_ms": 395.23
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"parse\"}": {
+            "count": 8,
+            "mean_ms": 0.22
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+            "count": 8,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+            "count": 16,
+            "mean_ms": 4.28
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"extract\"}": {
+            "count": 12,
+            "mean_ms": 22.71
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"parse\"}": {
+            "count": 12,
+            "mean_ms": 0.19
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"queue_wait\"}": {
+            "count": 12,
+            "mean_ms": 0.0
+          },
+          "openbooks_stage_seconds_sum{input_kind=\"pdf_text\",stage=\"serialization\"}": {
+            "count": 24,
+            "mean_ms": 3.11
+          }
+        },
+        "tampered_ms": 613.4
+      }
+    }
+  },
+  "concurrency": {
+    "private_direct": {
+      "1": {
+        "completed_rps": 2.47,
+        "correct": 8,
+        "max_ms": 420.01,
+        "n": 8,
+        "p50_ms": 396.85,
+        "p95_ms": 420.01,
+        "queue_mean_ms": 0.0,
+        "samples_ms": [
+          417.35,
+          395.75,
+          405.54,
+          415.09,
+          395.47,
+          396.85,
+          420.01,
+          393.46
+        ],
+        "wall_s": 3.242
+      },
+      "2": {
+        "completed_rps": 2.63,
+        "correct": 8,
+        "max_ms": 805.0,
+        "n": 8,
+        "p50_ms": 750.14,
+        "p95_ms": 805.0,
+        "queue_mean_ms": 0.0,
+        "samples_ms": [
+          419.31,
+          805.0,
+          762.72,
+          751.01,
+          747.92,
+          750.14,
+          750.5,
+          734.92
+        ],
+        "wall_s": 3.043
+      },
+      "4": {
+        "completed_rps": 2.63,
+        "correct": 8,
+        "max_ms": 1853.88,
+        "n": 8,
+        "p50_ms": 1188.03,
+        "p95_ms": 1853.88,
+        "queue_mean_ms": 526.81,
+        "samples_ms": [
+          818.72,
+          436.49,
+          1188.03,
+          1564.88,
+          1491.55,
+          1851.23,
+          1853.88,
+          726.3
+        ],
+        "wall_s": 3.044
+      }
+    },
+    "private_tunnel": {
+      "1": {
+        "completed_rps": 1.6,
+        "correct": 8,
+        "max_ms": 648.93,
+        "n": 8,
+        "p50_ms": 621.73,
+        "p95_ms": 648.93,
+        "queue_mean_ms": 0.0,
+        "samples_ms": [
+          648.93,
+          621.73,
+          624.62,
+          606.09,
+          629.3,
+          608.42,
+          638.45,
+          613.41
+        ],
+        "wall_s": 4.995
+      },
+      "2": {
+        "completed_rps": 2.47,
+        "correct": 8,
+        "max_ms": 1019.89,
+        "n": 8,
+        "p50_ms": 732.42,
+        "p95_ms": 1019.89,
+        "queue_mean_ms": 0.0,
+        "samples_ms": [
+          1019.89,
+          657.69,
+          724.23,
+          737.43,
+          743.2,
+          732.42,
+          732.15,
+          745.89
+        ],
+        "wall_s": 3.238
+      },
+      "4": {
+        "completed_rps": 2.5,
+        "correct": 8,
+        "max_ms": 2464.7,
+        "n": 8,
+        "p50_ms": 1113.83,
+        "p95_ms": 2464.7,
+        "queue_mean_ms": 424.12,
+        "samples_ms": [
+          623.89,
+          2464.7,
+          1363.24,
+          993.2,
+          1110.69,
+          1113.83,
+          1462.38,
+          1457.8
+        ],
+        "wall_s": 3.195
+      }
+    }
+  },
+  "roles": {
+    "direct": {
+      "input_bytes": 3405221,
+      "warm_ms": 434.83,
+      "n": 8,
+      "p50_ms": 418.25,
+      "p95_ms": 465.07,
+      "samples_ms": [
+        419.72,
+        418.8,
+        465.07,
+        411.3,
+        418.47,
+        417.98,
+        418.25,
+        417.83
+      ],
+      "token_counts": [
+        119
+      ],
+      "output_hashes": [
+        "9b41de2a38cbc1a7b3b315e623f67f6696504fa318b8e2d67f3fedf27b8cce81"
+      ],
+      "stages": {
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"calibration\"}": {
+          "count": 8,
+          "mean_ms": 1.3
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+          "count": 8,
+          "mean_ms": 392.28
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"model\"}": {
+          "count": 8,
+          "mean_ms": 14.28
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+          "count": 8,
+          "mean_ms": 0.0
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+          "count": 8,
+          "mean_ms": 5.0
+        }
+      }
+    },
+    "tunnel": {
+      "input_bytes": 3405221,
+      "warm_ms": 638.99,
+      "n": 8,
+      "p50_ms": 710.7,
+      "p95_ms": 722.07,
+      "samples_ms": [
+        714.44,
+        709.78,
+        718.62,
+        706.95,
+        716.27,
+        722.07,
+        710.7,
+        701.75
+      ],
+      "token_counts": [
+        119
+      ],
+      "output_hashes": [
+        "9b41de2a38cbc1a7b3b315e623f67f6696504fa318b8e2d67f3fedf27b8cce81"
+      ],
+      "stages": {
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"calibration\"}": {
+          "count": 8,
+          "mean_ms": 1.28
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"extract\"}": {
+          "count": 8,
+          "mean_ms": 392.83
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"model\"}": {
+          "count": 8,
+          "mean_ms": 15.49
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"queue_wait\"}": {
+          "count": 8,
+          "mean_ms": 0.0
+        },
+        "openbooks_stage_seconds_sum{input_kind=\"ocr\",stage=\"serialization\"}": {
+          "count": 8,
+          "mean_ms": 4.98
+        }
+      }
+    }
+  },
+  "keepalive": {
+    "direct": {
+      "reused_requests": 20,
+      "measured_requests": 20,
+      "times": {
+        "pdf": [
+          34.59,
+          39.69,
+          34.08,
+          34.76,
+          33.5,
+          34.31,
+          33.85,
+          32.97,
+          33.08,
+          37.29
+        ],
+        "scan": [
+          400.01,
+          414.9,
+          419.05,
+          410.6,
+          427.21,
+          413.61,
+          398.75,
+          431.07,
+          416.32,
+          417.18
+        ]
+      },
+      "summary": {
+        "pdf": {
+          "n": 10,
+          "p50_ms": 34.08,
+          "p95_ms": 39.69
+        },
+        "scan": {
+          "n": 10,
+          "p50_ms": 414.9,
+          "p95_ms": 431.07
+        }
+      }
+    },
+    "tunnel": {
+      "reused_requests": 20,
+      "measured_requests": 20,
+      "times": {
+        "pdf": [
+          106.56,
+          106.64,
+          106.24,
+          105.84,
+          111.58,
+          111.51,
+          111.01,
+          105.61,
+          110.82,
+          105.71
+        ],
+        "scan": [
+          508.81,
+          493.99,
+          503.73,
+          492.68,
+          505.53,
+          472.31,
+          505.94,
+          478.96,
+          492.77,
+          480.41
+        ]
+      },
+      "summary": {
+        "pdf": {
+          "n": 10,
+          "p50_ms": 106.56,
+          "p95_ms": 111.58
+        },
+        "scan": {
+          "n": 10,
+          "p50_ms": 492.77,
+          "p95_ms": 508.81
+        }
+      }
+    }
+  },
+  "deployment": {
+    "private_image": "openbooks-engine:ocria-words-20261207",
+    "upload_image": "openbooks-engine:ocria-retention-20261208",
+    "new_engine_restart_counts": {
+      "private": 0,
+      "upload": 0
+    },
+    "new_engine_oom_killed": {
+      "private": false,
+      "upload": false
+    },
+    "container_peak_bytes_since_start": {
+      "private": 1674608640,
+      "upload": 1256128512
+    },
+    "ocr_provider": "ocria-nano",
+    "omp_num_threads": 4,
+    "cdm_module_in_deployed_image": false,
+    "rust_inference_module_in_deployed_image": false
+  }
+}

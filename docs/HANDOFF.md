@@ -1,5 +1,13 @@
 # Open Books handoff (rung 1: more synthetic layout families; make the heads better)
 
+## Rust port follow-up (2026-12-04)
+
+- The Docker engine image builds the PyO3 extension and a dynamic ONNX graph from the shipped weights, validates both heads, and requires Rust inference by default. The image was built locally as `openbooks-engine:rust-native`; the running container passed `/readyz`, `/v1/health` (model and OCR available), and `python deploy/smoke.py --engine http://127.0.0.1:18765` (10 expected statement transactions). The temporary smoke container was removed.
+- The first image build exposed and fixed two packaging issues: exporter must load the Python checkpoint before a graph exists, and the temporary ONNX exporter install left `onnx-ir` behind after cleanup. Docker build and runtime smoke now pass. The ONNX graph is generated from the shipped checkpoint during image build and has a SHA-256 sidecar.
+- Added three Rust tests for row grouping/rank caps, normalized bounds and invalid inputs. They pass through `rustc --edition=2024 --test packages/rust/openbooks-ml/src/row_features.rs`; `cargo check` passes with and without `onnx`. Full `cargo test` cannot link on this Windows host because `python3.lib` is missing.
+- Fixed date-order provenance to use receipt-schema values and the synthetic India pack to supply its known `dmy` order and printed opening balance. `OB_SLOW=1 python scripts/e2e_synthetic.py --model --scans` passes: 70 cases, 26/26 expected releases, zero false accepts/schema violations, and the 77.64 settlement link. See `docs/evidence/e2e_synthetic_model_scans.json`.
+- Still open: native Rust packaging for standard PyPI wheels; offline data preparation, replay, training, calibration, evaluation and promotion; broad cold/warm, concurrency and API latency qualification; live deployment and rollback rehearsal; OCR provider/layout hard-case auditing; and the consented bank-issued holdout gate. A live rollout requires the configured OCR scan/tamper/oracle fixtures and rollback state; the actual-document gate needs private, adjudicated originals.
+
 ## Product (unchanged, matches the pipeline diagram)
 Input files -> 1 detect format -> 2 parse -> 3 normalise -> 4 balance checks. Ties out -> one JSON per file; else typed refusal, no partial output.
 Output JSON: `data` (Transaction, Batch, Claim, Account, Party), `evidence` (per field: page, bbox, raw text, method), `assertions` (expected vs computed, passed). `--model` heads are a cross-check only: they may add LOW_CONFIDENCE refusals, never a release.

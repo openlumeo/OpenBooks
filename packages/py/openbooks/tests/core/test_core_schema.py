@@ -43,7 +43,38 @@ def doc(**tx):
 
 
 def test_the_record_definitions_accept_a_well_formed_document():
-    validate_output(doc())
+    document = doc()
+    before = repr(document)
+    validate_output(document)
+    assert repr(document) == before
+
+
+def test_native_validator_matches_reference_on_contract_mutations():
+    from copy import deepcopy
+
+    from jsonschema.validators import validator_for
+    from openbooks.core.schema import _validator
+
+    schema = load_schema()
+    reference = validator_for(schema)(schema)
+    native = _validator()
+    original = doc()
+    paths = [
+        ("file", "sha256"), ("status",), ("verification",),
+        ("data", "transactions", 0, "amount"),
+        ("data", "transactions", 0, "direction"),
+        ("data", "transactions", 0, "date"),
+        ("assertions", 0, "passed"),
+        ("evidence", "txn-00001.amount", "bbox"),
+    ]
+    for path in paths:
+        for value in (None, True, 0, "", "invalid", [], {}):
+            candidate = deepcopy(original)
+            parent = candidate
+            for key in path[:-1]:
+                parent = parent[key]
+            parent[path[-1]] = value
+            assert native.is_valid(candidate) == reference.is_valid(candidate), (path, value)
 
 
 @pytest.mark.parametrize("bad", [{"date": "01/02/2026"}, {"direction": "sideways"}, {"amount": {"amount": "5,00", "currency": "INR"}},

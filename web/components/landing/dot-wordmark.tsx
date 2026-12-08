@@ -14,7 +14,7 @@ const GAP = 2;
 const MAX_DOTS = 12000;
 const MIN_ROWS = 14;
 const RADIUS = 90;
-const OMEGA = 2 * Math.PI * 2; // ~2 Hz
+const OMEGA = 2 * Math.PI * 2;
 const ZETA = 0.4;
 const SPRING_K = OMEGA * OMEGA;
 const SPRING_C = 2 * ZETA * OMEGA;
@@ -132,7 +132,6 @@ export function DotWordmark({ word = "OpenBooks", className }: Props) {
     let raf = 0;
     let last = 0;
     let disposed = false;
-    // pointer in canvas-local CSS px
     let px = -1e4;
     let py = -1e4;
     let pvx = 0;
@@ -226,7 +225,6 @@ export function DotWordmark({ word = "OpenBooks", className }: Props) {
       if (disposed || !visible) return;
       const dt = Math.min(1 / 30, last ? (t - last) / 1000 : 1 / 60);
       last = t;
-      // decay pointer velocity so swirl stops when the pointer stops
       if (t - lastMove > 60) {
         pvx = 0;
         pvy = 0;

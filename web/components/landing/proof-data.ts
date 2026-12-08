@@ -7,8 +7,6 @@ export type LedgerLine = {
   balance: string;
 };
 
-export const ENGINE_STAGES = ["Detect", "Parse", "Normalise", "Balance"] as const;
-
 export const RELEASED = {
   sampleId: "ok_bank_csv",
   fileName: "statement.csv",

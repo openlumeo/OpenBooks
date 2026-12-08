@@ -31,7 +31,6 @@ const fieldOf = (key: string): number => FIELDS.findIndex((f) => `${tx.id}.${f.f
 
 type LinkState = 'idle' | 'linked' | 'active';
 
-/** Mock crop of the source page: the printed row, with the evidence bbox drawn at its real coordinates. */
 function SourceCrop({ active }: { active: TxField | null }) {
   const shown = active?.ev?.bbox ? active : (FIELDS.find((f) => f.field === 'amount') as TxField);
   const [x1, y1, x2, y2] = shown?.ev?.bbox ?? [0, 0, 0, 0];
@@ -95,7 +94,6 @@ export function TracePanel() {
   const evBlock = useRef<HTMLDivElement>(null);
   const hasConfidence = TRACE_SAMPLE.evidence.some((e) => e.confidence !== undefined);
 
-  // No JS / reduced motion: the final, fully linked frame is the default.
   useLayoutEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
     setMotion(mq.matches);
@@ -116,7 +114,6 @@ export function TracePanel() {
     return () => io.disconnect();
   }, []);
 
-  // Timed sequence; pauses while offscreen.
   useEffect(() => {
     if (!motion || !inView || step >= N) return;
     const dwell = step < 0 ? DWELL_START : FIELDS[step]?.ev ? DWELL_EVIDENCE : DWELL_NONE;
@@ -129,7 +126,6 @@ export function TracePanel() {
   const active = activeIdx !== null ? (FIELDS[activeIdx] ?? null) : null;
   const activeKey = active?.ev ? `${tx.id}.${active.field}` : null;
 
-  // Connector from the highlighted field to its evidence row (two-column layout only).
   useLayoutEffect(() => {
     const g = grid.current;
     const eb = evBlock.current;
@@ -152,7 +148,6 @@ export function TracePanel() {
     setLink({ d: `M${x1} ${y1} H${xm} V${y2} H${x2}`, key: activeKey });
   }, [activeKey, active]);
 
-  // Narrow layout: keep the active evidence row visible inside its scroll container.
   useEffect(() => {
     const eb = evBlock.current;
     if (!eb || !activeKey || window.matchMedia('(min-width: 1400px)').matches) return;

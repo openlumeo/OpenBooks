@@ -115,7 +115,9 @@ def _enrich(lay: Layout, widths: dict[str, float], rng: random.Random, shifted: 
             single: bool | None = None) -> None:
     lay.ccy_prefix, lay.wrap_above, lay.watermark = rng.random() < 0.3, rng.random() < 0.3, rng.random() < 0.3
     extra = WIDE_EXTRA if wide else HEAD_EXTRA
-    pick = (lambda k: rng.choice(["Value"] if shifted and k == "amount" else extra[k]))
+    def pick(k: str) -> str:
+        return rng.choice(["Value"] if shifted and k == "amount" else extra[k])
+
     if rng.random() < 0.35 if single is None else single:
         lay.single = True
         lo = min(lay.order.index("debit"), lay.order.index("credit"))

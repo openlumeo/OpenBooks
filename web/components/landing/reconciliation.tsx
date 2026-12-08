@@ -19,32 +19,3 @@ export function ReconPanel({ title, live = false, children, className }: ReconPa
     </div>
   );
 }
-
-export type ReconRowState = "matched" | "unmatched";
-
-export type ReconRowProps = {
-  state?: ReconRowState;
-  cells?: ReactNode[];
-  children?: ReactNode;
-  className?: string;
-  revealChild?: boolean;
-};
-
-export function ReconRow({ state = "matched", cells, children, className, revealChild = false }: ReconRowProps) {
-  return (
-    <div
-      data-state={state}
-      data-reveal-child={revealChild ? "" : undefined}
-      className={[styles.row, className].filter(Boolean).join(" ")}
-    >
-      {state === "unmatched" ? <span className="sr-only">Unmatched: </span> : null}
-      {cells
-        ? cells.map((cell, i) => (
-            <span key={i} className={styles.cell}>
-              {cell}
-            </span>
-          ))
-        : children}
-    </div>
-  );
-}

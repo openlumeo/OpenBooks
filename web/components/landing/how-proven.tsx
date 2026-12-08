@@ -7,7 +7,6 @@ export const TRAIL: Stage[] = STAGES.map((s) => s.id);
 
 type StepId = Exclude<Stage, "validate">;
 
-/** The plain question each of the four checks answers. */
 export const QUESTION: Record<StepId, string> = {
   detect: "Do we know this layout?",
   parse: "Can every row be read, with its source?",

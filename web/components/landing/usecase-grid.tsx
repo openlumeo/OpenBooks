@@ -7,7 +7,6 @@ import styles from "./usecase-grid.module.css";
 
 const CLOSE_GRACE_MS = 220;
 const FINAL = 5;
-/** ms spent on each step: chip enters, four stages, then the outcome holds. */
 const STEP_MS = [550, 650, 650, 650, 650, 3800];
 
 function useReducedMotion(): boolean {

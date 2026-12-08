@@ -59,14 +59,16 @@ def test_pad_collates_to_multiple_and_masks_tail(monkeypatch):
 
 def test_pad_without_multiple_keeps_longest(monkeypatch):
     monkeypatch.setattr(inference, "PAD_MULTIPLE", 0)
-    part = lambda n: (
-        torch.ones(1, n, dtype=torch.long),
-        torch.ones(1, n, dtype=torch.long),
-        torch.zeros(1, n, 4, dtype=torch.long),
-        torch.zeros(1, n, dtype=torch.bool),
-        torch.zeros(1, n, 2, dtype=torch.long),
-        torch.zeros(1, n, 3, dtype=torch.long),
-    )
+    def part(n):
+        return (
+            torch.ones(1, n, dtype=torch.long),
+            torch.ones(1, n, dtype=torch.long),
+            torch.zeros(1, n, 4, dtype=torch.long),
+            torch.zeros(1, n, dtype=torch.bool),
+            torch.zeros(1, n, 2, dtype=torch.long),
+            torch.zeros(1, n, 3, dtype=torch.long),
+        )
+
     assert inference._pad([part(5), part(9)], torch.device("cpu"))[0].shape == (2, 9)
 
 

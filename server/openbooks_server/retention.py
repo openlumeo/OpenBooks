@@ -195,18 +195,20 @@ def store_original(path: Path, name: str, size: int, owner: str) -> None:
     encrypted_path = _encrypted_copy(path, encryption_key)
     try:
         connection, client = _services()
-        with connection:
-            connection.execute(
-                "insert into retained_originals (object_key, owner_id, file_name, byte_size) values (%s,%s,%s,%s)",
-                (key, owner, name, size),
-            )
-            try:
-                client.upload_file(str(encrypted_path), bucket, key, Config=TransferConfig(use_threads=False))
-            except Exception:
-                # The pending row also lets the expiry job retry this deletion if storage is unreachable.
-                connection.execute("update retained_originals set expires_at = now() where object_key = %s", (key,))
-                raise
-            connection.execute("update retained_originals set stored_at = now() where object_key = %s", (key,))
+        try:
+            with connection:
+                connection.execute(
+                    "insert into retained_originals (object_key, owner_id, file_name, byte_size) values (%s,%s,%s,%s)",
+                    (key, owner, name, size),
+                )
+                try:
+                    client.upload_file(str(encrypted_path), bucket, key, Config=TransferConfig(use_threads=False))
+                except Exception:
+                    connection.execute("update retained_originals set expires_at = now() where object_key = %s", (key,))
+                    raise
+                connection.execute("update retained_originals set stored_at = now() where object_key = %s", (key,))
+        finally:
+            client.close()
     finally:
         encrypted_path.unlink(missing_ok=True)
 
@@ -215,20 +217,23 @@ def delete_expired() -> int:
     bucket = os.environ["OPENBOOKS_STORAGE_BUCKET"]
     connection, client = _services()
     deleted = 0
-    with connection:
-        rows = connection.execute(
-            "select object_key from retained_originals where deleted_at is null and expires_at <= now() "
-            "order by expires_at, object_key limit 250"
-        ).fetchall()
-        for (key,) in rows:
-            pages = client.get_paginator("list_multipart_uploads").paginate(Bucket=bucket, Prefix=key)
-            for page in pages:
-                for upload in page.get("Uploads", ()):
-                    if upload["Key"] == key:
-                        client.abort_multipart_upload(Bucket=bucket, Key=key, UploadId=upload["UploadId"])
-            client.delete_object(Bucket=bucket, Key=key)
-            connection.execute("update retained_originals set deleted_at = now() where object_key = %s", (key,))
-            deleted += 1
+    try:
+        with connection:
+            rows = connection.execute(
+                "select object_key from retained_originals where deleted_at is null and expires_at <= now() "
+                "order by expires_at, object_key limit 250"
+            ).fetchall()
+            for (key,) in rows:
+                pages = client.get_paginator("list_multipart_uploads").paginate(Bucket=bucket, Prefix=key)
+                for page in pages:
+                    for upload in page.get("Uploads", ()):
+                        if upload["Key"] == key:
+                            client.abort_multipart_upload(Bucket=bucket, Key=key, UploadId=upload["UploadId"])
+                client.delete_object(Bucket=bucket, Key=key)
+                connection.execute("update retained_originals set deleted_at = now() where object_key = %s", (key,))
+                deleted += 1
+    finally:
+        client.close()
     return deleted
 
 

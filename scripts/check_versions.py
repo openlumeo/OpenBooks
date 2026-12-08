@@ -10,7 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 errors: list[str] = []
 
-engine = re.search(r'"(.*)"', (ROOT / "packages/py/openbooks/src/openbooks/_version.py").read_text()).group(1)
+engine_match = re.search(r'"(.*)"', (ROOT / "packages/py/openbooks/src/openbooks/_version.py").read_text(encoding="utf-8"))
+if engine_match is None:
+    print("ERROR: no version string in packages/py/openbooks/src/openbooks/_version.py")
+    sys.exit(1)
+engine = engine_match.group(1)
 js = {"cli": json.loads((ROOT / "packages/js/cli/package.json").read_text(encoding="utf-8"))}
 js_versions = {pkg["version"] for pkg in js.values()}
 if len(js_versions) != 1:

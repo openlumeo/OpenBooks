@@ -12,10 +12,11 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 # One distribution: openbooks.core, openbooks.statements, openbooks.gateways, openbooks.tax and openbooks.doctor. The base install
 # reads every layout, PDFs with a text layer included. Scans and the typed heads need PyTorch, so they stay an extra.
-dependencies = ["jsonschema>=4.18", "openpyxl", "pypdfium2>=4.30"]
+dependencies = ["jsonschema>=4.18", "jsonschema-rs>=0.64,<0.65", "openpyxl", "pypdfium2>=4.30"]
 
 [project.optional-dependencies]
 scan = ["easyocr", "torch>=2.6", "pillow", "numpy"]  # OCR for scans and photos, and the typed heads (--model)
+ocria = ["liteparse>=2.21.4,<3"]  # Local OCRia-nano-1 OCR and learned layout parsing
 
 [project.urls]
 Homepage = "https://github.com/Sagexd08/OpenBooks"

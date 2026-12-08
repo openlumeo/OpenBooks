@@ -52,8 +52,8 @@ YEAR_RANGE = (1970, 2100)
 
 
 def resolve_date_order(raws, forced: str | None = None, *, where: str = "dates") -> tuple[str, str]:
-    """Day/month order of a file's numeric dates and its provenance: CALLER_SUPPLIED when declared (an assumption, checked
-    against the data), FILE_EVIDENCE when a field above 12 proves it, NO_NUMERIC_DATES when there is nothing to order.
+    """Day/month order and schema provenance: CALLER_SUPPLIED when declared, SOURCE_OBSERVED when a day/month above 12
+    proves it, DETERMINISTICALLY_DERIVED when no numeric date needs ordering.
     Both a day-first and a month-first proof in one file refuse as PARSE_ERROR, declared order or not. A declared order that
     the data contradicts refuses as PARSE_ERROR naming the conflict. Numeric dates with no proof refuse as AMBIGUOUS_DATE:
     guessing 03/04 as 3 April or 4 March silently moves money between periods. ISO and month-name dates never refuse."""
@@ -72,10 +72,10 @@ def resolve_date_order(raws, forced: str | None = None, *, where: str = "dates")
             raise Refusal("PARSE_ERROR", f"{where}: declared month-first order contradicts the data: a day-first date is present")
         return forced, "CALLER_SUPPLIED"
     if first_big or second_big:
-        return ("dmy" if first_big else "mdy"), "FILE_EVIDENCE"
+        return ("dmy" if first_big else "mdy"), "SOURCE_OBSERVED"
     if numeric:
         raise Refusal("AMBIGUOUS_DATE", f"{where}: day/month order is ambiguous; declare --date-order dmy or mdy")
-    return "dmy", "NO_NUMERIC_DATES"
+    return "dmy", "DETERMINISTICALLY_DERIVED"
 
 
 def date_order(raws, forced: str | None = None, *, where: str = "dates") -> str:
@@ -86,7 +86,10 @@ def to_date(raw: str, where: str, order: str) -> str:
     """Numeric dates follow `order` (default day-first: 05/01/2026 is 5 January); the other order is never tried, so a
     month-first file cannot be read day-first by fallback. Two-digit years are 20yy. A year outside YEAR_RANGE refuses."""
     s = re.sub(r"\bSept\b", "Sep", _TIME_TAIL.sub("", raw.strip()))
-    for fmt_ in _TEXT_DATE_FORMATS + _NUMERIC_DATE_FORMATS[order]:
+    numeric_formats = _NUMERIC_DATE_FORMATS[order]
+    numeric = re.fullmatch(r"[0-9]{1,2}([/.-])[0-9]{1,2}\1(?:[0-9]{2}|[0-9]{4})", s)
+    formats = numeric_formats + _TEXT_DATE_FORMATS if numeric else _TEXT_DATE_FORMATS + numeric_formats
+    for fmt_ in formats:
         if fmt_ == "%Y%m%d" and not (s.isdigit() and len(s) == 8):
             continue
         try:

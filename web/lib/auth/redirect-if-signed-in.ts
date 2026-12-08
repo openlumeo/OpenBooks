@@ -8,7 +8,9 @@ export async function redirectIfSignedIn(rawNext: string | string[] | undefined)
   try {
     const { data: session } = await getAuth().getSession();
     signedIn = Boolean(session?.user);
-  } catch {}
+  } catch (error) {
+    console.error("redirect_if_signed_in_session_error", error instanceof Error ? error.name : "unknown");
+  }
   if (signedIn) redirect(next);
   return next;
 }

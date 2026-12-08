@@ -18,7 +18,7 @@ def test_pdf_file_proving_day_first_records_file_evidence(tmp_path):
     doc = run(tmp_path, DAY_PROOF)
     assert doc["status"] == "ok"
     assert doc["evidence"]["batch-1.date_order"]["raw_text"] == "dmy"
-    assert doc["evidence"]["batch-1.date_order"]["provenance"] == "FILE_EVIDENCE"
+    assert doc["evidence"]["batch-1.date_order"]["provenance"] == "SOURCE_OBSERVED"
 
 
 def test_pdf_ambiguous_dates_refuse(tmp_path):

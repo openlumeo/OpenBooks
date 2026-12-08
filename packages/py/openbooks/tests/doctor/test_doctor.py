@@ -4,7 +4,6 @@ import subprocess
 import sys
 from importlib.metadata import EntryPoint
 
-import pytest
 
 from openbooks.core import default_registry
 from openbooks.core.registry import Registry

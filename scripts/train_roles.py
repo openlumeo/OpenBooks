@@ -9,12 +9,12 @@ Real statements and real scans are not covered here: see docs/HANDOFF.md.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.metadata
 import inspect
 import json
 import math
 import os
-import pickle
 import random
 import platform
 import tempfile
@@ -30,10 +30,12 @@ from role_candidates import sha256, split_sha256, write_json
 ROOT = Path(__file__).resolve().parents[1]
 
 from openbooks_lab.calibration_fit import ece, fit_calibrator  # noqa: E402
+from openbooks.core.output import write_atomic  # noqa: E402
 from openbooks.statements.calibration import Calibrator  # noqa: E402
 from openbooks.statements.encoder import RoleNet, dequantize_state, h_shape, h_word, n_params, quantize_state, row_features, windows  # noqa: E402
 from openbooks.statements.encoder import NB, column_heads  # noqa: E402
 from openbooks_lab.golden_docs import _pdf_rows  # noqa: E402
+from openbooks.statements import labels, ocr_providers, pdf_backend, pdf_words, scan_decimals  # noqa: E402
 from openbooks.statements.pdf_front import read_words  # noqa: E402
 from openbooks.pipeline import Params  # noqa: E402
 from openbooks.statements.roles import AMOUNT, VTYPES, vtype_of  # noqa: E402
@@ -80,19 +82,23 @@ def split_documents(seed: int, n_text: int, n_ocr: int, shifted: bool = False, w
         yield seed + k, scan, source, cells
 
 
-def make_split(seed: int, n_text: int, n_ocr: int, shifted: bool = False, wide: bool = False,
-               family: str | None = None, *, capture=None) -> list[dict]:
-    """Generate ordered token windows from one synthetic statement split."""
-    items = []
+def windowed_documents(seed: int, n_text: int, n_ocr: int, shifted: bool = False, wide: bool = False,
+                       family: str | None = None, *, capture=None):
     for doc_seed, scan, source, cells in split_documents(seed, n_text, n_ocr, shifted, wide, family):
         pages, method = read_words(source, Params(ocr=True))
         if capture is not None:
             capture(doc_seed, source, method, pages, cells)
-        items += items_of(pages, cells)
+        yield items_of(pages, cells)
         k = doc_seed - seed
         if scan and (k - n_text) % 20 == 0:
             print(f"  seed {seed}: {k - n_text + 1}/{n_ocr} scans", flush=True)
-    return items
+
+
+def make_split(seed: int, n_text: int, n_ocr: int, shifted: bool = False, wide: bool = False,
+               family: str | None = None, *, capture=None) -> list[dict]:
+    """Generate ordered token windows from one synthetic statement split."""
+    return [item for document in windowed_documents(seed, n_text, n_ocr, shifted, wide, family, capture=capture)
+            for item in document]
 
 
 def base_recipe(n_text: int, n_ocr: int) -> dict:
@@ -273,20 +279,96 @@ def family_arg() -> tuple[str, ...] | None:
     return fams
 
 
-def make_family_splits(n_tr: int, n_oc: int) -> dict[str, dict[str, list[dict]]]:
-    """Per family: train / calib / test windows from disjoint layout seeds (100000+, clear of every other split)."""
-    out = {}
-    for i, fam in enumerate(FAMILIES):
-        base = 100_000 + 3_000 * i
-        print(f"generating family {fam}", flush=True)
-        out[fam] = {"train": make_split(base, max(1, n_tr // 6), ocr_scale(n_oc, 5), family=fam),
-                    "calib": make_split(base + 1_000, max(1, n_tr // 20), ocr_scale(n_oc, 6), family=fam),
-                    "test": make_split(base + 2_000, max(1, n_tr // 20), ocr_scale(n_oc, 6), family=fam)}
-    return out
-
-
 def ocr_scale(n: int, divisor: int) -> int:
     return max(1, n // divisor) if n else 0
+
+
+def training_recipe(n_tr: int, n_oc: int, *, wide: bool, families: bool) -> dict:
+    recipe = {name: {"seed": seed, "n_text": text, "n_ocr": scans, "shifted": name == "shifted"}
+              for name, (seed, text, scans) in base_recipe(n_tr, n_oc).items()}
+    if wide:
+        recipe["wide.train"] = {"seed": 40_000, "n_text": max(1, n_tr // 3), "n_ocr": ocr_scale(n_oc, 4), "wide": True}
+        recipe["wide.calib"] = {"seed": 50_000, "n_text": max(1, n_tr // 20), "n_ocr": ocr_scale(n_oc, 10), "wide": True}
+    if families:
+        for i, family in enumerate(FAMILIES):
+            base = 100_000 + 3_000 * i
+            for part, offset, text_divisor, scan_divisor in (("train", 0, 6, 5), ("calib", 1_000, 20, 6),
+                                                            ("test", 2_000, 20, 6)):
+                recipe[f"{family}.{part}"] = {"seed": base + offset, "n_text": max(1, n_tr // text_divisor),
+                                              "n_ocr": ocr_scale(n_oc, scan_divisor), "family": family}
+    return recipe
+
+
+def data_runtime(scans: bool) -> dict:
+    versions = {"python": platform.python_version(), "platform": platform.system()}
+    for package in ("pymupdf", "pypdfium2", "numpy", "pillow", "torch", "easyocr", "liteparse"):
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            versions[package] = None
+    if scans:
+        config = ocr_providers._find_providers_file(os.environ)
+        versions["ocr_configuration_sha256"] = sha256(config) if config is not None else None
+        versions["ocr_provider"] = os.environ.get(ocr_providers.PROVIDER_ENV)
+        versions["tesseract"] = ocr_providers.tesseract_available()[1]
+    return versions
+
+
+def validated_splits(documents: dict, recipe: dict, families: tuple[str, ...]) -> dict:
+    if not isinstance(documents, dict) or documents.keys() != recipe.keys():
+        raise ValueError("cached splits do not match the training recipe")
+    phases = {}
+    flattened = {}
+    for name, params in recipe.items():
+        docs = documents[name]
+        if not isinstance(docs, list) or not docs or len(docs) != params["n_text"] + params["n_ocr"]:
+            raise ValueError(f"{name}: expected one document per generated input")
+        part = name.rsplit(".", 1)[-1]
+        active = not params.get("family") or params["family"] in families or part == "test"
+        phase = "eval" if part in {"test", "shifted"} else part
+        flattened[name] = []
+        for doc in docs:
+            if not isinstance(doc, list) or not doc:
+                raise ValueError(f"{name}: document has no labeled windows")
+            for item in doc:
+                if not isinstance(item, dict) or any(not isinstance(item.get(k), list) for k in ("w", "s", "b", "y", "t")):
+                    raise ValueError(f"{name}: window has missing features or labels")
+                if not item["w"] or len({len(item[k]) for k in ("w", "s", "b", "y", "t")}) != 1:
+                    raise ValueError(f"{name}: feature and label lengths differ")
+                if any(type(label) is not int or not 0 <= label < limit
+                       for key, limit in (("y", len(RID)), ("t", len(TID))) for label in item[key]):
+                    raise ValueError(f"{name}: invalid token label")
+            if active:
+                source = [[item["w"], item["s"], item["b"]] for item in doc]
+                digest = hashlib.sha256(json.dumps(source, separators=(",", ":")).encode()).digest()
+                if phases.setdefault(digest, phase) != phase:
+                    raise ValueError(f"{name}: identical normalized document overlaps training, calibration or evaluation")
+            flattened[name].extend(doc)
+    return flattened
+
+
+def prepare_training_data(cache_root: Path, recipe: dict, source_hashes: dict, families: tuple[str, ...],
+                          *, refresh: bool) -> tuple[dict, Path, str, str]:
+    provenance = {"recipe": recipe, "source_sha256": source_hashes,
+                  "runtime": data_runtime(any(params["n_ocr"] for params in recipe.values()))}
+    key = hashlib.sha256(json.dumps(provenance, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = cache_root / "roles-training-v1" / key / "windows.json"
+    if path.exists() and not refresh:
+        cache_bytes = path.read_bytes()
+        cache = json.loads(cache_bytes)
+        if not isinstance(cache, dict) or cache.get("provenance") != provenance:
+            raise ValueError("cache provenance does not match its recipe, sources and runtime")
+        splits = validated_splits(cache.get("documents"), recipe, families)
+    else:
+        documents = {}
+        for name, params in recipe.items():
+            print(f"generating {name} data", flush=True)
+            documents[name] = list(windowed_documents(**params))
+        splits = validated_splits(documents, recipe, families)
+        cache_bytes = json.dumps({"provenance": provenance, "documents": documents}, separators=(",", ":")).encode()
+        path.parent.mkdir(exist_ok=True, parents=True)
+        write_atomic(path, cache_bytes.decode())
+    return splits, path, key, hashlib.sha256(cache_bytes).hexdigest()
 
 
 def main() -> None:
@@ -321,40 +403,26 @@ def main() -> None:
     fams = family_arg()
     if fams is not None and max(1, n_tr // 6) + ocr_scale(n_oc, 5) > 1_000:
         cli.error("family training split would overlap calibration seeds; reduce the page counts")
-    sources = {Path(inspect.getfile(obj)).resolve() for obj in (main, random_layout, _pdf_rows, RoleNet, read_words, fit_calibrator)}
+    sources = {Path(inspect.getfile(obj)).resolve() for obj in
+               (main, random_layout, _pdf_rows, RoleNet, vtype_of, labels, read_words, pdf_words, pdf_backend,
+                ocr_providers, scan_decimals, fit_calibrator)}
     source_hashes = {str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p.name): sha256(p) for p in sorted(sources)}
     t0 = time.time()
-    DATA = ROOT / "data" / f"roles_dataset_{n_tr}_{n_oc}.pkl"
-    DATA.parent.mkdir(parents=True, exist_ok=True)
-    if DATA.exists() and not args.refresh_data:
-        splits = pickle.loads(DATA.read_bytes())
-    else:
-        print("generating data", flush=True)
-        splits = make_base_splits(n_tr, n_oc)
-        DATA.write_bytes(pickle.dumps(splits))
-    WIDE = ROOT / "data" / f"roles_dataset_wide_{n_tr}_{n_oc}.pkl"
-    if not WIDE_AUG:
-        wide = {"train": [], "calib": []}
-    elif WIDE.exists() and not args.refresh_data:
-        wide = pickle.loads(WIDE.read_bytes())
-    else:
-        print("generating wide-layout data", flush=True)
-        wide = {"train": make_split(40_000, max(1, n_tr // 3), ocr_scale(n_oc, 4), wide=True),
-                "calib": make_split(50_000, max(1, n_tr // 20), ocr_scale(n_oc, 10), wide=True)}
-        WIDE.write_bytes(pickle.dumps(wide))
-    splits["train"], splits["calib"] = splits["train"] + wide["train"], splits["calib"] + wide["calib"]
-    fam = {}
+    recipe = training_recipe(n_tr, n_oc, wide=WIDE_AUG, families=fams is not None)
+    try:
+        cached, cache_path, cache_key, cache_sha = prepare_training_data(
+            ROOT / "data", recipe, source_hashes, fams or (), refresh=args.refresh_data,
+        )
+    except (OSError, ValueError) as error:
+        cli.error(f"training data: {error}")
+    splits = {name: cached[name] for name in ("train", "calib", "test", "shifted")}
+    for name in ("train", "calib"):
+        splits[name] += cached.get(f"wide.{name}", [])
+        for family in fams or ():
+            splits[name] += cached[f"{family}.{name}"]
+    family_test = {family: cached[f"{family}.test"] for family in FAMILIES} if fams is not None else {}
     if fams is not None:
-        FAM = ROOT / "data" / f"roles_dataset_fam_{n_tr}_{n_oc}.pkl"
-        if FAM.exists() and not args.refresh_data:
-            fam = pickle.loads(FAM.read_bytes())
-        else:
-            fam = make_family_splits(n_tr, n_oc)
-            FAM.write_bytes(pickle.dumps(fam))
-        for f in fams:
-            splits["train"], splits["calib"] = splits["train"] + fam[f]["train"], splits["calib"] + fam[f]["calib"]
         print(f"family run: trained on {fams or 'no families'}; held out {[f for f in FAMILIES if f not in fams]}", flush=True)
-    cache_paths = [DATA] + ([WIDE] if WIDE_AUG else []) + ([FAM] if fams is not None else [])
     print({k: len(v) for k, v in splits.items()}, f"windows, data ready in {time.time() - t0:.0f}s", flush=True)
     on_cuda = dev.type == "cuda"
     data_seconds = time.time() - t0
@@ -382,8 +450,8 @@ def main() -> None:
             res[name] = report(lg[0], lg[1], lg[2], lg[3], cal_r, cal_t)
             if name in evaluation_hashes:
                 res[name]["split_sha256"] = evaluation_hashes[name]
-        for f, parts in fam.items():
-            lg = logits_of(model, parts["test"], dev)
+        for f, items in family_test.items():
+            lg = logits_of(model, items, dev)
             res[f"family_{f}"] = {**report(lg[0], lg[1], lg[2], lg[3], cal_r, cal_t), "trained_on": f in (fams or ())}
         return res, cal_r, cal_t
 
@@ -418,7 +486,8 @@ def main() -> None:
         "init": "random (scratch). No pretrained weights are loaded: models/jepa_encoder.pt (50M) was pretrained on FUNSD+CORD and is internal-only.",
         "training_data": {"origin": "SYNTHETIC only, generated by openbooks_lab.synth and openbooks_lab.golden_docs",
                           "files_read_from_data_raw": [], "windows_per_split": window_counts,
-                          "cache_sha256": {p.name: sha256(p) for p in cache_paths},
+                          "cache_sha256": {cache_path.relative_to(ROOT).as_posix(): cache_sha},
+                          "cache_recipe_sha256": cache_key,
                           "layout_seeds": {"train": 0, "calibration": 10000, "test": 20000, "shifted_test": 30000,
                                            "wide_train": 40000, "wide_calibration": 50000},
                           "augmentation": "unseen-wording: per-window random remap of text-word hashes (synthetic, no external data)",

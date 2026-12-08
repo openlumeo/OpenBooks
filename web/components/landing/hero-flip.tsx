@@ -3,8 +3,6 @@
 import { useEffect, useRef } from "react";
 import styles from "./hero-flip.module.css";
 
-// The closing period lives inside the last slot, so the space reserved for the
-// longer word falls after it, at the end of the line, not before the period.
 const PAIRS = [
   ["figure", "claim"],
   ["provenance.", "traceability."],
@@ -34,11 +32,6 @@ function Slot({ words, index }: { words: readonly [string, string]; index: numbe
   );
 }
 
-/**
- * Hero headline. Accessible text is the full statement once; the animated
- * line is aria-hidden. Without JS or under reduced motion the two sentences
- * are shown statically on two lines.
- */
 export function HeroFlip() {
   const rootRef = useRef<HTMLSpanElement>(null);
 

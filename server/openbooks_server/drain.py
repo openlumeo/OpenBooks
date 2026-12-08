@@ -6,6 +6,7 @@ import logging
 import signal
 import time
 from collections.abc import Callable
+from functools import partial
 
 from . import admission as adm
 from .settings import env_number
@@ -17,6 +18,15 @@ POLL_INTERVAL_S = 0.25
 SignalHandler = Callable[[int, object], object] | int | None
 
 
+_drain_tasks: set[asyncio.Task] = set()
+
+
+def _schedule_drain(prev_handler: SignalHandler, signum: int) -> None:
+    task = asyncio.ensure_future(drain_then_exit(prev_handler, signum))
+    _drain_tasks.add(task)
+    task.add_done_callback(_drain_tasks.discard)
+
+
 def begin_drain(loop: asyncio.AbstractEventLoop, prev_handler: SignalHandler = None,
                 signum: int = signal.SIGTERM) -> None:
     """Start draining once; repeat calls are no-ops. The exit is scheduled on the given loop."""
@@ -24,7 +34,7 @@ def begin_drain(loop: asyncio.AbstractEventLoop, prev_handler: SignalHandler = N
     if not gate.start_drain():
         return
     log.info("draining: readiness now fails, %d jobs in flight", gate.busy())
-    loop.call_soon_threadsafe(lambda: asyncio.ensure_future(drain_then_exit(prev_handler, signum)))
+    loop.call_soon_threadsafe(partial(_schedule_drain, prev_handler, signum))
 
 
 async def drain_then_exit(prev_handler: SignalHandler, signum: int) -> None:

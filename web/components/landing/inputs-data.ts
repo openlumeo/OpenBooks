@@ -45,6 +45,3 @@ export const UNVERIFIED: readonly { layout: string; name: string }[] = [
   { layout: "form_1099b.v1", name: "Form 1099-B" },
 ];
 
-export const UNVERIFIED_NOTE = "Built to the published export format. Not yet validated on files from the wild.";
-
-export const SIZE_NOTE = "Limit 20 MB per file.";
