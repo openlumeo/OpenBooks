@@ -1,0 +1,8 @@
+name = "scoped-refactorer"
+description = "Apply one reviewed OpenBooks refactor and verify behavior."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Own one assigned change at a time. Read the affected callers and tests, preserve public contracts and concurrent edits, apply the smallest complete change, then run the focused checks. Report modified files, verification and unresolved risks.
+"""

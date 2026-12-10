@@ -111,7 +111,7 @@ def sweep(tally: Tally) -> tuple[CurvePoint, ...]:
 def summarize(provider_id: str, tally: Tally) -> ProviderRisk:
     if tally.scored and tally.released > 0:
         curve = sweep(tally)
-        zero_wrong = [point for point in curve if point.wrong == 0]
+        zero_wrong = (point for point in curve if point.wrong == 0)
         best = max(zero_wrong, key=lambda point: point.coverage, default=None)
         mode = "confidence_sweep"
         max_coverage = best.coverage if best else 0.0

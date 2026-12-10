@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "open-books-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "rules": [
+    { "type": "ESModule", "globs": ["**/*.mjs"], "fallthrough": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "books.openlumeo.com", "custom_domain": true }
+  ],
+  "vars": {
+    "OPENBOOKS_ENGINE_URL": "https://openbooksapi.lumeo.co.in",
+    "OPENBOOKS_RETENTION_ENABLED": "0",
+    "NEXT_PUBLIC_OPENBOOKS_RETENTION_ENABLED": "0"
+  }
+}

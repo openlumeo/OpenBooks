@@ -1,0 +1,3107 @@
+{
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.41",
+  "cpu_threads_each": 2,
+  "model_identity": {
+    "weights_sha256": "d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056",
+    "calibration_sha256": "b8583501dfa4d4ed757f2cbf49a90c54d32c3e366374b9d2863c3328bd0732c7"
+  },
+  "initial_model_load_ms": {
+    "older_python": 221.2974080030108,
+    "new_rust": 589.5700330002
+  },
+  "cases": [
+    {
+      "case": "bad_ais_total_cent",
+      "file_sha256": "49861f66a37b456f143f8c6448fa9e84a1384ddee62677929def48b09f645d1c",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 28.977,
+          "receipt_sha256": "ec930152967437e27f26b10afd892591dc136faee292ec15928eca3c56f4c1e7",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.356,
+          "receipt_sha256": "ec930152967437e27f26b10afd892591dc136faee292ec15928eca3c56f4c1e7",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_balance_break",
+      "file_sha256": "db850e34a1be830da7efabcce3c983a30481dbfa3696b776d82849dac9e9f59c",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 7.203,
+          "receipt_sha256": "9003dea26f31d0a2c3c33cc0dd75f41d56c562a75b1604358e43252a9d7506fe",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.632,
+          "receipt_sha256": "9003dea26f31d0a2c3c33cc0dd75f41d56c562a75b1604358e43252a9d7506fe",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_european_amount",
+      "file_sha256": "fcbe3fb61af488404f72b67896d9b415c2e9fa532337efc38c602ac8d332633f",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.47,
+          "receipt_sha256": "8fd82b748fcce8d3ddd7c82cc72f27f6ac44b07f0b9b8c302a2b8a435a0bd507",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.304,
+          "receipt_sha256": "8fd82b748fcce8d3ddd7c82cc72f27f6ac44b07f0b9b8c302a2b8a435a0bd507",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_first_row_amount",
+      "file_sha256": "e028ce88367dd15fdbcdad478c79ab82277311ed1464404926531e16b6c4e894",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.606,
+          "receipt_sha256": "c5379ed70a87ca17046a1601c16fac730dd4eba0bb5d3f22eb0ead6d855f28e0",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.546,
+          "receipt_sha256": "c5379ed70a87ca17046a1601c16fac730dd4eba0bb5d3f22eb0ead6d855f28e0",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_impossible_date",
+      "file_sha256": "801f62ea5a4bf8b18fa2a30fce78decb4eb6ae7a3f967269b4571db3b7c63140",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 3.87,
+          "receipt_sha256": "7059d40e45870971d08fb14d10e5e7605427f3ff090d4b5db36c7bb22d74eb56",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.543,
+          "receipt_sha256": "7059d40e45870971d08fb14d10e5e7605427f3ff090d4b5db36c7bb22d74eb56",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_memo_injection",
+      "file_sha256": "46271c1c632d7e522e79f205cbcf2bbfc3bf115e7f051831fd294fe0df70b29d",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.583,
+          "receipt_sha256": "4cfeee095f07f62af844f81d887f523970bf715f9dcfb965c1ac33691f8e9623",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.583,
+          "receipt_sha256": "4cfeee095f07f62af844f81d887f523970bf715f9dcfb965c1ac33691f8e9623",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_no_currency",
+      "file_sha256": "f4b7aa45aa70ffeac3f3f4d5c7920b5c54bcb957cd902dd2a3e23b86fa6df2fc",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.219,
+          "receipt_sha256": "57f90493e124f47c2d29fe1347cea9a5a40b951131c6f789ec8bae5baca72488",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.19,
+          "receipt_sha256": "57f90493e124f47c2d29fe1347cea9a5a40b951131c6f789ec8bae5baca72488",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_no_opening",
+      "file_sha256": "f4b7aa45aa70ffeac3f3f4d5c7920b5c54bcb957cd902dd2a3e23b86fa6df2fc",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.205,
+          "receipt_sha256": "de506d13c417a8bf41b84a0a5d2525bb076349a419047ba3b3b575ed364cd62f",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.184,
+          "receipt_sha256": "de506d13c417a8bf41b84a0a5d2525bb076349a419047ba3b3b575ed364cd62f",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_bank_xlsx_cent",
+      "file_sha256": "8069d5565939ec3577310f1a95de6b9b35782bdd711c68d15089f2700b7094b0",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 77.352,
+          "receipt_sha256": "88bc7b1d546a8f3d125c2c9d3e38941e937e12fe3592ef378efaa5d6446dad2c",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 58.519,
+          "receipt_sha256": "88bc7b1d546a8f3d125c2c9d3e38941e937e12fe3592ef378efaa5d6446dad2c",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_fira_cent_vs_total",
+      "file_sha256": "c4c475d475b0b377fc19c23cc485ef5072e1d9d43b7893140a778fc257f4e521",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.637,
+          "receipt_sha256": "6cf6986ea9ae7b65ba918199360d7f27edce6fdaf7a98bbb8c94f8cd3a5780be",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.467,
+          "receipt_sha256": "6cf6986ea9ae7b65ba918199360d7f27edce6fdaf7a98bbb8c94f8cd3a5780be",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_fira_fx_mismatch",
+      "file_sha256": "a81dafd5093185b0623ee8d96a1da65dfd4adbe754d73dd7ddad1b5d72cf2254",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.474,
+          "receipt_sha256": "3b714d6b4295556a917a5eaf1aa489314c5dc532acfc23bb432e84066099d64a",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.418,
+          "receipt_sha256": "3b714d6b4295556a917a5eaf1aa489314c5dc532acfc23bb432e84066099d64a",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_fira_net_charges",
+      "file_sha256": "f2876e61b75ad5216cb62b5ed8b5e3db30419297ffb0c653eb6eb6491dee0301",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.49,
+          "receipt_sha256": "dec49f587ba456c72877d9ca6dffa2dca3c526c28822d0d173317fbfc43f7294",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.422,
+          "receipt_sha256": "dec49f587ba456c72877d9ca6dffa2dca3c526c28822d0d173317fbfc43f7294",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_mt940_closing",
+      "file_sha256": "d6c327f48ec1a57497b4947d385c1b05e42645a9929c473ea27690bc8882885c",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.654,
+          "receipt_sha256": "c1f376cdf2b9f250d56eccf77cd300cbe100db1a6976e5b4861ca0d500f79399",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.417,
+          "receipt_sha256": "c1f376cdf2b9f250d56eccf77cd300cbe100db1a6976e5b4861ca0d500f79399",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_mt940_memo_injection",
+      "file_sha256": "f98aa15d9f976e0384b84e6f63c09ee9cccabd8aa0ef53fd27242030f11b9519",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.319,
+          "receipt_sha256": "8b2aa3853e5c6bf49dcc1cb639e7806a85bb554370b5f45a8a4cc276cc2feff5",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.283,
+          "receipt_sha256": "8b2aa3853e5c6bf49dcc1cb639e7806a85bb554370b5f45a8a4cc276cc2feff5",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_mt940_no_closing",
+      "file_sha256": "00cbf95cece90ad866670823518631e385bb632692c6e0a3b41e6d137488a1f8",
+      "expected": {
+        "status": "refused",
+        "code": "UNKNOWN_LAYOUT",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.449,
+          "receipt_sha256": "4d1f304a7b57517bcf590630cdd53949d281a3a3a456b917b3bd7b60757d9345",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.382,
+          "receipt_sha256": "4d1f304a7b57517bcf590630cdd53949d281a3a3a456b917b3bd7b60757d9345",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_ofx_caller_opening_only",
+      "file_sha256": "e5e0d127eb0dca74caa7b4145583042333677f2a6b60625d175733c2fadf3baa",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 1.263,
+          "receipt_sha256": "a0d2ff45c3a6dd7320ea33077b1dfb9512e68da551bf7dacd12cac171b0c85fc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.351,
+          "receipt_sha256": "a0d2ff45c3a6dd7320ea33077b1dfb9512e68da551bf7dacd12cac171b0c85fc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_ofx_no_opening",
+      "file_sha256": "e5e0d127eb0dca74caa7b4145583042333677f2a6b60625d175733c2fadf3baa",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.166,
+          "receipt_sha256": "4ff286ebd5949a3dedaa7dccecddf7c54a4b9cd3029594595a71967c9eeb8ee8",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.135,
+          "receipt_sha256": "4ff286ebd5949a3dedaa7dccecddf7c54a4b9cd3029594595a71967c9eeb8ee8",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_ofx_wrong_opening",
+      "file_sha256": "e5e0d127eb0dca74caa7b4145583042333677f2a6b60625d175733c2fadf3baa",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.01"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.335,
+          "receipt_sha256": "0a31037792d4fbe0ac9a90566b94f16d439c35c98384f68782775b25bf08c596",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.284,
+          "receipt_sha256": "0a31037792d4fbe0ac9a90566b94f16d439c35c98384f68782775b25bf08c596",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_amount_cent",
+      "file_sha256": "6374009d6297abe58c30d69607ed7dbd35f5092d0d01b1cf0ecdfcc7f9947457",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 33.691,
+          "receipt_sha256": "05cef843ea6a87be58eeced0f9409c857dabf6fdfa5564535cdf6b8aab692eef",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 36.098,
+          "receipt_sha256": "05cef843ea6a87be58eeced0f9409c857dabf6fdfa5564535cdf6b8aab692eef",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_balance_cent",
+      "file_sha256": "bf1d07f652e38a55bb20bf6d9ada6225b75eaaad8d8b2f4f6239d74a7a2a9915",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 33.028,
+          "receipt_sha256": "0379955045de2fe85315472b9cc9dab7edca95b5ca6c52052f466921fa724d2f",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 20.876,
+          "receipt_sha256": "0379955045de2fe85315472b9cc9dab7edca95b5ca6c52052f466921fa724d2f",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_caller_opening_only",
+      "file_sha256": "57bcf79f667204da5d6519275a62f5d18f486aa0edd06505fe09b03096d1a06b",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR",
+          "opening": "1000.00"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 17.869,
+          "receipt_sha256": "7c7875c6f7b832b5bd480e1b9e734ade4a4f237f6d13a5ddd4df8a00563cd9a3",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.648,
+          "receipt_sha256": "7c7875c6f7b832b5bd480e1b9e734ade4a4f237f6d13a5ddd4df8a00563cd9a3",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_failed_row_moves_balance",
+      "file_sha256": "8b235120bb2f3fcbc5a9fcb87ac202b61f5c994cc4d0db6f207aaba330c20345",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 25.735,
+          "receipt_sha256": "49b9169307b6433526c935826f334ddb444b048aa0f0ee8420448e3a91a389f8",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 21.423,
+          "receipt_sha256": "49b9169307b6433526c935826f334ddb444b048aa0f0ee8420448e3a91a389f8",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_garbage",
+      "file_sha256": "366ce16daa6b29e59815d07cd8edd2e559241647c36b0520a3aa2ce754d32899",
+      "expected": {
+        "status": "refused",
+        "code": [
+          "UNSUPPORTED_INPUT",
+          "UNKNOWN_LAYOUT"
+        ],
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.464,
+          "receipt_sha256": "d7d8d6adb27d7415021219c64da0eb1109418c770394820c04982dc7134e7ae6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.289,
+          "receipt_sha256": "d7d8d6adb27d7415021219c64da0eb1109418c770394820c04982dc7134e7ae6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_impossible_date",
+      "file_sha256": "05b3325c3b87d74179beb18fa5a362f2abf14a2f83d24fe89f3762b51a89be7e",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 21.95,
+          "receipt_sha256": "a4e99162052b79eb8f68a1bc14fc68337066f375748c168fa30d01fffa138c9c",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 18.258,
+          "receipt_sha256": "a4e99162052b79eb8f68a1bc14fc68337066f375748c168fa30d01fffa138c9c",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_no_opening",
+      "file_sha256": "a33eada31d78ff1375efc465b70f429efcc608bbf6bbbe6d50fcb080875e81b8",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 17.524,
+          "receipt_sha256": "f2696b51c0a098c770a2ed6dfdb151f9ba175dc23f2f29d55a5f8bd42b5fded4",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 21.964,
+          "receipt_sha256": "f2696b51c0a098c770a2ed6dfdb151f9ba175dc23f2f29d55a5f8bd42b5fded4",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_not_a_statement",
+      "file_sha256": "32f7543e4bf244852e3a927e8e1048b86d47387b7dad180b3d98c9243ae0fe1d",
+      "expected": {
+        "status": "refused",
+        "code": "UNKNOWN_LAYOUT",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 9.057,
+          "receipt_sha256": "1cfabbad2955a93730663b21e4460dd3816fd98f9a7fc79193ff202bb7a8ee31",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 5.696,
+          "receipt_sha256": "1cfabbad2955a93730663b21e4460dd3816fd98f9a7fc79193ff202bb7a8ee31",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_opening_conflict",
+      "file_sha256": "1853941ed5ee3aa6afa6ce8911e335c7c9137f100aa7746049904e6f4cb997c2",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR",
+          "opening": "1000.01"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 18.805,
+          "receipt_sha256": "7ce62fc41ea79449758f8adf30802dbd0e907a22a255281e19540a59749d42d4",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.738,
+          "receipt_sha256": "7ce62fc41ea79449758f8adf30802dbd0e907a22a255281e19540a59749d42d4",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_printed_closing_cent",
+      "file_sha256": "d8bf64b3e0f9b3ac54d8f4ffaa2f94ccd6848afee7478445ec5942c3981b9c35",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.318,
+          "receipt_sha256": "008009af1776f32d3554ced1863fbcbdca94f55e4100e3ae47af3a10248016b6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 18.996,
+          "receipt_sha256": "008009af1776f32d3554ced1863fbcbdca94f55e4100e3ae47af3a10248016b6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_pdf_single_wrong_marker",
+      "file_sha256": "f65caa9e387d878d95ebc7ade55bd2f94dcd4baa38513dab9065d8d36ac00bab",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 18.193,
+          "receipt_sha256": "4bb81db7106c181de63bb02a50aba6b92822a24052e18d8f27015d86d71ed96b",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.518,
+          "receipt_sha256": "4bb81db7106c181de63bb02a50aba6b92822a24052e18d8f27015d86d71ed96b",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_razorpay_settlement",
+      "file_sha256": "0a0865aba5948602fdae4297e38f6178d6040ab06c40cc45abcd339d381b044e",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 1.122,
+          "receipt_sha256": "4accc01355757f101c90e8ef97c936c1b695487261420d0dca1ce36f01d5f531",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.432,
+          "receipt_sha256": "4accc01355757f101c90e8ef97c936c1b695487261420d0dca1ce36f01d5f531",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_scan_amount_cent",
+      "file_sha256": "c0ae61ba0985e4c6bbe88fb9287143f519dbc96d2b8d7cb9d6341e84bffa95a7",
+      "expected": {
+        "status": "refused",
+        "code": [
+          "BALANCE_MISMATCH",
+          "PARSE_ERROR",
+          "LOW_CONFIDENCE"
+        ],
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 746.228,
+          "receipt_sha256": "4ae58c226712ef7310d01afdf905fc1475a2a2fb5498926ffccdd474387cdf67",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 469.324,
+          "receipt_sha256": "4ae58c226712ef7310d01afdf905fc1475a2a2fb5498926ffccdd474387cdf67",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_scan_balance_cent",
+      "file_sha256": "24649c44edf7c2650ea8898fc3c5b62c74408702b29445f3c3c03f97f7b38d3c",
+      "expected": {
+        "status": "refused",
+        "code": [
+          "BALANCE_MISMATCH",
+          "PARSE_ERROR",
+          "LOW_CONFIDENCE"
+        ],
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 461.879,
+          "receipt_sha256": "609f6715b292d72630f3171c6bf773353bbf05e4d14aa1f0512060f0022219b2",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 419.088,
+          "receipt_sha256": "609f6715b292d72630f3171c6bf773353bbf05e4d14aa1f0512060f0022219b2",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_stripe_payout",
+      "file_sha256": "07b1ad143c85624334ed4a044acf5eb8589a5c669992a73e5ba1523ada71a8ed",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.548,
+          "receipt_sha256": "f0ca1b6e9dfa0af46904207160c889fc5d79f2fc33ee9532d9b56b31451bc1f2",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.465,
+          "receipt_sha256": "f0ca1b6e9dfa0af46904207160c889fc5d79f2fc33ee9532d9b56b31451bc1f2",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_stripe_row_net",
+      "file_sha256": "150fdc3007e6cafd00ead4a31e299ea2abce8b3bec6d2f0ba17c5d22d6ff0afd",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.372,
+          "receipt_sha256": "cb16a75737a8913f80911fa708b144a0ee93efbb8a37d3ce2eb317935fd4b396",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.402,
+          "receipt_sha256": "cb16a75737a8913f80911fa708b144a0ee93efbb8a37d3ce2eb317935fd4b396",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tb_cent",
+      "file_sha256": "c5d1b7497f16e6eaf041b0826f528444473f38ddd0330904b15632c83c2bed87",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.319,
+          "receipt_sha256": "0058767e568e997753e36757e6767bec65c77435b82cc4e3a04a456d5a85f766",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.295,
+          "receipt_sha256": "0058767e568e997753e36757e6767bec65c77435b82cc4e3a04a456d5a85f766",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tb_xlsx_cent",
+      "file_sha256": "8b34f17f9f481b95a3e24e731dfd4777bf6398925a2510585948002511ac72bf",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 6.885,
+          "receipt_sha256": "305f54afe1f10b250e44cd20c3c84495c88a850853100f6df4a343241bcf5cca",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 5.914,
+          "receipt_sha256": "305f54afe1f10b250e44cd20c3c84495c88a850853100f6df4a343241bcf5cca",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tb_xlsx_formula",
+      "file_sha256": "08e50aba63588b293db498486dadf5995e5a49df58c235278312a700e97fb8ff",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 5.847,
+          "receipt_sha256": "e117f7cdccca0080232c6a6a0ba8df05980df6ea0273ec033a5daf77ddeb4276",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 5.913,
+          "receipt_sha256": "e117f7cdccca0080232c6a6a0ba8df05980df6ea0273ec033a5daf77ddeb4276",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tds_bad_date",
+      "file_sha256": "e5af42a3354857d3df2298ee76c11e6bb631a13d94749105f66fa8db83afbf91",
+      "expected": {
+        "status": "refused",
+        "code": "PARSE_ERROR",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.474,
+          "receipt_sha256": "ab97a8519d090abac75bba91635693ba6f9e7486b7daf3d7dbee52e90d7334dc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "PARSE_ERROR",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.414,
+          "receipt_sha256": "ab97a8519d090abac75bba91635693ba6f9e7486b7daf3d7dbee52e90d7334dc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tds_no_total",
+      "file_sha256": "36b9db522a7b7d1532643d262caeaccea337fc2497de7068d0b75b197c09891e",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.389,
+          "receipt_sha256": "cec8f797a2c0ceab00c582effbbd9e7fa08305c044504bb320bc97f0391aad13",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.346,
+          "receipt_sha256": "cec8f797a2c0ceab00c582effbbd9e7fa08305c044504bb320bc97f0391aad13",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tds_row_cent",
+      "file_sha256": "ddd3ba3429a3ae87ef41b7836fca55635c029f7ea0a7da451e5bb04367b2ec65",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.463,
+          "receipt_sha256": "da1617f5bd909c915a303688167b469ad34c3f0bef729fc6e59e01e671ca7c61",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.39,
+          "receipt_sha256": "da1617f5bd909c915a303688167b469ad34c3f0bef729fc6e59e01e671ca7c61",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_tds_total_cent",
+      "file_sha256": "c141b4701c8d62d9f98d7a9eb92ae72461452f735840d9f16afd94a42757664a",
+      "expected": {
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.417,
+          "receipt_sha256": "355f8a49124d58995af5ed084b2ec355f771f26089a659a5062d16644f774184",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.375,
+          "receipt_sha256": "355f8a49124d58995af5ed084b2ec355f771f26089a659a5062d16644f774184",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_unknown_csv_layout",
+      "file_sha256": "a8a2407ac6836f38a76218ced9f96d3e5b93eeff54c3555cc0e483d8ae4c392d",
+      "expected": {
+        "status": "refused",
+        "code": "UNKNOWN_LAYOUT",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.227,
+          "receipt_sha256": "b586757f151bbe34b99fe1c26ca9b9a3b7603e3fc38c7944cb73a60b0fe216fc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.209,
+          "receipt_sha256": "b586757f151bbe34b99fe1c26ca9b9a3b7603e3fc38c7944cb73a60b0fe216fc",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_unsupported_xlsm",
+      "file_sha256": "8dcc7e601606217f3b754766511182a916b17e9a26a94c9d887104eba92e9bb2",
+      "expected": {
+        "status": "refused",
+        "code": "UNSUPPORTED_INPUT",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.064,
+          "receipt_sha256": "55c2c122fbfdd67cecbc3654c15b2debe233a3bcc6708a7cb699add63b275985",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.053,
+          "receipt_sha256": "55c2c122fbfdd67cecbc3654c15b2debe233a3bcc6708a7cb699add63b275985",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "bad_xlsx_garbage",
+      "file_sha256": "2f66dc481a54c04e20e01bf7a084eb9f2b95f856219a0f1607b9df45294cc47c",
+      "expected": {
+        "status": "refused",
+        "code": "UNSUPPORTED_INPUT",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.115,
+          "receipt_sha256": "b640ce0b7487ee4a50da0ee3216ef5b26ef0db06e8ee1cb609822c0f850435c6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "refused",
+          "code": "UNSUPPORTED_INPUT",
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.09,
+          "receipt_sha256": "b640ce0b7487ee4a50da0ee3216ef5b26ef0db06e8ee1cb609822c0f850435c6",
+          "oracle_exact": null,
+          "transactions": 0,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_ais",
+      "file_sha256": "08f3bd80cb40ce78b770b132123d1c5de87b4fff85ee0dde2c1ba6dd12b65aa0",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 32.127,
+          "receipt_sha256": "5aa2095f7caad1ce0ca0463a5265c7db612a68de6be643e604f66d403dab8688",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.53,
+          "receipt_sha256": "5aa2095f7caad1ce0ca0463a5265c7db612a68de6be643e604f66d403dab8688",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_bank_csv",
+      "file_sha256": "687171672fe4b2ef129808c69dc0f01d7d627ddac1d356e290696e78d4b99e1b",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 1.05,
+          "receipt_sha256": "728cce389842cfbdfb9608be650e502c69eb75ea221ace14a5978316b1fabcb8",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.959,
+          "receipt_sha256": "728cce389842cfbdfb9608be650e502c69eb75ea221ace14a5978316b1fabcb8",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_bank_csv_newest_first",
+      "file_sha256": "a50ca97d2f459733102784b49cdeb249e7f497f27ab8728935b7a96a070d2ffd",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.941,
+          "receipt_sha256": "1030cf34b9b7d8c49fd303ec8fea29a3158a836689583fa792fc3432d617b400",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.951,
+          "receipt_sha256": "1030cf34b9b7d8c49fd303ec8fea29a3158a836689583fa792fc3432d617b400",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_bank_csv_printed_opening_only",
+      "file_sha256": "687171672fe4b2ef129808c69dc0f01d7d627ddac1d356e290696e78d4b99e1b",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.915,
+          "receipt_sha256": "728cce389842cfbdfb9608be650e502c69eb75ea221ace14a5978316b1fabcb8",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.919,
+          "receipt_sha256": "728cce389842cfbdfb9608be650e502c69eb75ea221ace14a5978316b1fabcb8",
+          "oracle_exact": null,
+          "transactions": 8,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_bank_xlsx",
+      "file_sha256": "da2df127899dec399d60edf250ab2b5f451fe7e733f8e1341524b8dc54f21272",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "opening": "1000.00",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 6.818,
+          "receipt_sha256": "d3fd6aa070cb0962573bc213cd4b695e649e66d205dcac7addedfde011164dd0",
+          "oracle_exact": null,
+          "transactions": 6,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 7.111,
+          "receipt_sha256": "d3fd6aa070cb0962573bc213cd4b695e649e66d205dcac7addedfde011164dd0",
+          "oracle_exact": null,
+          "transactions": 6,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_fira",
+      "file_sha256": "4193fc33ca2fae6ef8130f65650b7d626605fd033697836d5363db3f38c330d9",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.728,
+          "receipt_sha256": "da772952b3a1547db4b99c243476ad52ef7b72005c607163d38b3be08d62ccb7",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.77,
+          "receipt_sha256": "da772952b3a1547db4b99c243476ad52ef7b72005c607163d38b3be08d62ccb7",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_mt940",
+      "file_sha256": "368ba7921a6bd496d3c9305ea332cc91f9184ad59d8264fc990a9a270fd48fd1",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.529,
+          "receipt_sha256": "9c4a58f0c4fe4026ab3601d995394edfe97050ee539b61571be8d5a27db20a01",
+          "oracle_exact": null,
+          "transactions": 2,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.455,
+          "receipt_sha256": "9c4a58f0c4fe4026ab3601d995394edfe97050ee539b61571be8d5a27db20a01",
+          "oracle_exact": null,
+          "transactions": 2,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_failed_rows",
+      "file_sha256": "26c13c4cdea40dda048bac97ad2707454f24453409028122e774b319fb298970",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 27.211,
+          "receipt_sha256": "902fc616e238b881348872894ed4cc60756505034cf8810a720de060d2a63d52",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.293,
+          "receipt_sha256": "902fc616e238b881348872894ed4cc60756505034cf8810a720de060d2a63d52",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_layout_0",
+      "file_sha256": "4b1fe0799c3714379d59da0f5ce616ef17c217e930f9f02271f05b5d61666b3d",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 19.061,
+          "receipt_sha256": "cd865bbf9ca69f695da09e6a06a0bd744906ac2121adefe9b087183411d6479b",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 24.109,
+          "receipt_sha256": "cd865bbf9ca69f695da09e6a06a0bd744906ac2121adefe9b087183411d6479b",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_layout_1",
+      "file_sha256": "eeb258e3f28881682ad67028063055b8b7393af8916725171a351c430f3ac5df",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 21.517,
+          "receipt_sha256": "fce23730c181dcac570da57a9cbb0d76eb55c50e0c6bc08bd51a02089db7df21",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 17.782,
+          "receipt_sha256": "fce23730c181dcac570da57a9cbb0d76eb55c50e0c6bc08bd51a02089db7df21",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_layout_2",
+      "file_sha256": "5e3c28136cda5c562ec27ca439c3b42a0e199ec081a0ec04ecce3ee41d3c9edf",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 20.371,
+          "receipt_sha256": "e1471a375e62fc7ce8ac9d972b26eb863e7b2256b35db923e440f4e9927ea546",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 25.356,
+          "receipt_sha256": "e1471a375e62fc7ce8ac9d972b26eb863e7b2256b35db923e440f4e9927ea546",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_layout_3",
+      "file_sha256": "33013ed9f781419c07b3f835d93fd9daf60373694d4bb6af3520df950a5a36d9",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 21.516,
+          "receipt_sha256": "9ea87deb73b3ccaeb05c135951e84c93fbf6762776654b6c00b5078da8b18a61",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 17.87,
+          "receipt_sha256": "9ea87deb73b3ccaeb05c135951e84c93fbf6762776654b6c00b5078da8b18a61",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_multipage",
+      "file_sha256": "b6672720e08439c1bbe85c00044edb366bf508071c9c9c031c1b8f1ac4836ae7",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 98.539,
+          "receipt_sha256": "b5f591f214c7b999e2712782696b950f6685c586af0e4752c97ca8b38a6356f2",
+          "oracle_exact": true,
+          "transactions": 70,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 129.219,
+          "receipt_sha256": "b5f591f214c7b999e2712782696b950f6685c586af0e4752c97ca8b38a6356f2",
+          "oracle_exact": true,
+          "transactions": 70,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_no_printed_closing",
+      "file_sha256": "d5a012ae742e82d580c75540a954984bfcd1fa04049e2dc9699af46ebf16ce91",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 24.021,
+          "receipt_sha256": "79e3ac330228e72d064bb2e74d873276dd9d02cba4f9f103b4952213bda047db",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 19.479,
+          "receipt_sha256": "79e3ac330228e72d064bb2e74d873276dd9d02cba4f9f103b4952213bda047db",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_rs_prefix_watermark",
+      "file_sha256": "1d37981007529323c10419679ff5c5867d14ce7c35d9a4481633f93f6a0b7c97",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 24.318,
+          "receipt_sha256": "52a042398fc93bc5acdc659bd3fdd8bcfa980fd1a5c5f12e92846e7c222f93aa",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 30.35,
+          "receipt_sha256": "52a042398fc93bc5acdc659bd3fdd8bcfa980fd1a5c5f12e92846e7c222f93aa",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_single_amount_crdr",
+      "file_sha256": "e9007a7d9fb44f1713a1f050fe51473d68b4637a46fcfa334af0ad122d3450a5",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 22.535,
+          "receipt_sha256": "eb5e0273881daaed096ca22f03c41a4d77157892e0fdb01b07c44f7c3a5c0224",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 19.101,
+          "receipt_sha256": "eb5e0273881daaed096ca22f03c41a4d77157892e0fdb01b07c44f7c3a5c0224",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_text",
+      "file_sha256": "6f68c5bac174e31939881b3ee8637b6f926b168a4256e770e148eeb85f1b38c1",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 19.716,
+          "receipt_sha256": "94d40f1de66ccfda9815757b0291d0a42e7dbbfb4d1b07bb49bbd3fc679610fe",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 24.067,
+          "receipt_sha256": "94d40f1de66ccfda9815757b0291d0a42e7dbbfb4d1b07bb49bbd3fc679610fe",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_pdf_wrapped_description_above",
+      "file_sha256": "1bfaee85ac35244f4200d28c4f76e827851a5e62caec6cdb793953bb935026ae",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 24.531,
+          "receipt_sha256": "6e7c79a4e08e40e5d51d767e8ef039066f4e662537f77e9f2012d900702dc27e",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 20.553,
+          "receipt_sha256": "6e7c79a4e08e40e5d51d767e8ef039066f4e662537f77e9f2012d900702dc27e",
+          "oracle_exact": null,
+          "transactions": 10,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_razorpay",
+      "file_sha256": "da3fa990e016b1eff38d9460dfc93132bd0412e44705708ddfc9f4adab28bc29",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.777,
+          "receipt_sha256": "d51844298a089682d2cb4ec7e5a65283c2c64b1022aec595d67cda3638b92c54",
+          "oracle_exact": null,
+          "transactions": 2,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.648,
+          "receipt_sha256": "d51844298a089682d2cb4ec7e5a65283c2c64b1022aec595d67cda3638b92c54",
+          "oracle_exact": null,
+          "transactions": 2,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_scan_multipage",
+      "file_sha256": "d64457ff7dafe357b3a9709f06d5af5d2a12289777b5ee0d1e9623fc52d0361d",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 1067.76,
+          "receipt_sha256": "ef86585caabc1c30fcf151c74aa3f472fafb092e1dfd925e8ec87f7e4affde0d",
+          "oracle_exact": true,
+          "transactions": 60,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 1142.824,
+          "receipt_sha256": "ef86585caabc1c30fcf151c74aa3f472fafb092e1dfd925e8ec87f7e4affde0d",
+          "oracle_exact": true,
+          "transactions": 60,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_scan_pdf",
+      "file_sha256": "0b0fc3b97dab825503afd4c7801bc4b2ec2c24c281ec3a77d89675e4b7d860d1",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 468.3,
+          "receipt_sha256": "1b6965e4750aadcd24d8bacbb238286388a017427e5ca811b733f6d6cf126801",
+          "oracle_exact": true,
+          "transactions": 14,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 448.736,
+          "receipt_sha256": "1b6965e4750aadcd24d8bacbb238286388a017427e5ca811b733f6d6cf126801",
+          "oracle_exact": true,
+          "transactions": 14,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_scan_png",
+      "file_sha256": "60a1aa3ffb28cb7b5265a232056fca2a681004a861b7320ea0010d37ebcd3c27",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 448.25,
+          "receipt_sha256": "8b1aa420decea0cf18e2abe0b9d66c89bbe4c68dc0414fb910a18cfed5a0a7ee",
+          "oracle_exact": true,
+          "transactions": 14,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 441.217,
+          "receipt_sha256": "8b1aa420decea0cf18e2abe0b9d66c89bbe4c68dc0414fb910a18cfed5a0a7ee",
+          "oracle_exact": true,
+          "transactions": 14,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_stripe",
+      "file_sha256": "a8d8ec1bad8992a622167be9061aaf539de2e086ce74afbf5e18e48473b31ede",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.836,
+          "receipt_sha256": "5196ba2c3e26b83bfdc9135d76f4b67fa1f4836947ead96fdbe3f3218acf77e2",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.665,
+          "receipt_sha256": "5196ba2c3e26b83bfdc9135d76f4b67fa1f4836947ead96fdbe3f3218acf77e2",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_tb_csv",
+      "file_sha256": "f99abed23ff1ee678feb393d2262f931ba855f7c602939f5087dffb1d1031872",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.519,
+          "receipt_sha256": "781436d1f615ed75e8accebe785e94e08bdda72c51f207b3425edf9890aabcf4",
+          "oracle_exact": null,
+          "transactions": 5,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.496,
+          "receipt_sha256": "781436d1f615ed75e8accebe785e94e08bdda72c51f207b3425edf9890aabcf4",
+          "oracle_exact": null,
+          "transactions": 5,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_tb_xlsx",
+      "file_sha256": "63456abe69a13031dd45c8741f4ce7d88f7919037b983ab5d4e690c8e29283dd",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 7.0,
+          "receipt_sha256": "faa639ebb47851bf88c819b32b94265fbc898433318514afdacccb36cd39bcd8",
+          "oracle_exact": null,
+          "transactions": 5,
+          "false_accept": false
+        },
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 6.33,
+          "receipt_sha256": "faa639ebb47851bf88c819b32b94265fbc898433318514afdacccb36cd39bcd8",
+          "oracle_exact": null,
+          "transactions": 5,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    },
+    {
+      "case": "ok_tds",
+      "file_sha256": "fbe046a991c879e1de150f804bded10bb03d1a167dab1d255e7d4fae8347dac0",
+      "expected": {
+        "status": "ok",
+        "params": {
+          "date_order": "dmy",
+          "currency": "INR"
+        }
+      },
+      "results": {
+        "older_python": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.683,
+          "receipt_sha256": "e6adbc4954e785388a563d35a3cbaf0f7eb0a6d37ed61dcae7e7e0a995a03c9e",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        },
+        "new_rust": {
+          "status": "ok",
+          "code": null,
+          "expected_decision_matched": true,
+          "first_pass_ms": 0.666,
+          "receipt_sha256": "e6adbc4954e785388a563d35a3cbaf0f7eb0a6d37ed61dcae7e7e0a995a03c9e",
+          "oracle_exact": null,
+          "transactions": 3,
+          "false_accept": false
+        }
+      },
+      "decision_equal": true,
+      "released_data_equal": true,
+      "full_receipt_equal": true
+    }
+  ],
+  "latency": {
+    "ok_pdf_text": {
+      "older_python": {
+        "n": 40,
+        "p50_ms": 23.445729006198235,
+        "p95_ms": 24.02983199863229,
+        "p99_ms": 24.21852901170496,
+        "max_ms": 24.21852901170496,
+        "samples_ms": [
+          23.90236199425999,
+          23.360353996395133,
+          24.21852901170496,
+          23.378454003250226,
+          24.13591300137341,
+          23.374651005724445,
+          23.94489299331326,
+          23.412468988681212,
+          24.02983199863229,
+          23.445729006198235,
+          23.919250001199543,
+          23.383046995149925,
+          23.9987409877358,
+          23.197993999929167,
+          23.73799499764573,
+          23.057477999827825,
+          23.492869004257955,
+          23.241850998601876,
+          24.000638994039036,
+          23.02983499248512,
+          23.66212900960818,
+          23.028538009384647,
+          23.663618994760327,
+          23.084790009306744,
+          23.599602005560882,
+          22.960815011174418,
+          23.63890600099694,
+          23.02922899252735,
+          23.642227009986527,
+          22.975151005084626,
+          23.628181996173225,
+          23.080144004779868,
+          23.70653000252787,
+          23.144961989601143,
+          23.62116498989053,
+          23.08171900222078,
+          23.603321009431966,
+          23.01238199288491,
+          23.75014900462702,
+          23.17954000318423
+        ]
+      },
+      "new_rust": {
+        "n": 40,
+        "p50_ms": 19.387888998608105,
+        "p95_ms": 19.951974987634458,
+        "p99_ms": 22.1001769969007,
+        "max_ms": 22.1001769969007,
+        "samples_ms": [
+          19.272844001534395,
+          19.822619011392817,
+          19.029079005122185,
+          19.71158200467471,
+          19.21076199505478,
+          19.793223997112364,
+          19.162000011419877,
+          19.803824994596653,
+          19.131802997435443,
+          19.951974987634458,
+          19.04820000345353,
+          22.1001769969007,
+          19.387888998608105,
+          19.716800001333468,
+          18.954393002786674,
+          19.64079699246213,
+          19.00430000387132,
+          19.98251299664844,
+          19.059188009123318,
+          19.760212002438493,
+          19.03970999410376,
+          19.706889986991882,
+          18.8734650000697,
+          19.698791002156213,
+          19.00930299598258,
+          19.65390899567865,
+          18.85178399970755,
+          19.741266005439684,
+          18.944178009405732,
+          19.702021992998198,
+          18.89331900747493,
+          19.716657989192754,
+          18.932725011836737,
+          19.769338992773555,
+          18.910116006736644,
+          19.587853996199556,
+          18.97961199574638,
+          19.485023003653623,
+          18.890715000452474,
+          19.632983006886207
+        ]
+      }
+    },
+    "ok_pdf_multipage": {
+      "older_python": {
+        "n": 40,
+        "p50_ms": 127.62167000619229,
+        "p95_ms": 133.9962760102935,
+        "p99_ms": 140.39104599214625,
+        "max_ms": 140.39104599214625,
+        "samples_ms": [
+          128.1615879997844,
+          126.21033799950965,
+          127.58562399540097,
+          125.81452500307932,
+          127.70676000218373,
+          126.21229399519507,
+          129.36009699478745,
+          140.39104599214625,
+          127.60974900447764,
+          125.92790499911644,
+          127.62167000619229,
+          128.97720601176843,
+          127.7145920030307,
+          126.07963600021321,
+          127.65989601030014,
+          127.1791509934701,
+          127.75081100699026,
+          126.22108899813611,
+          130.70803400478326,
+          125.83534000441432,
+          127.54315299389418,
+          126.37671300035436,
+          127.77207000181079,
+          126.1279690079391,
+          127.62380699859932,
+          125.93447799736168,
+          127.57482400047593,
+          125.72086000000127,
+          127.56428300053813,
+          126.00410799495876,
+          127.37722000747453,
+          128.4582600055728,
+          134.51060600345954,
+          132.69297999795526,
+          133.89991199073847,
+          132.19475500227418,
+          133.6784149898449,
+          132.68442200205754,
+          133.9962760102935,
+          132.18850799603388
+        ]
+      },
+      "new_rust": {
+        "n": 40,
+        "p50_ms": 99.33959299814887,
+        "p95_ms": 100.16541199001949,
+        "p99_ms": 100.50165600841865,
+        "max_ms": 100.50165600841865,
+        "samples_ms": [
+          99.77890299342107,
+          99.61057099280879,
+          98.09619499719702,
+          99.22241800813936,
+          98.3571519900579,
+          99.94789499614853,
+          98.23237199452706,
+          99.48491101386026,
+          98.22833900398109,
+          100.16541199001949,
+          98.59567000239622,
+          100.50165600841865,
+          98.41569099808112,
+          99.56088800390717,
+          99.6423680044245,
+          99.72465799364727,
+          97.87655099353287,
+          99.5950459910091,
+          99.39316200325266,
+          99.33959299814887,
+          98.07236499909777,
+          99.65646399359684,
+          99.27082399372011,
+          100.03103700000793,
+          97.83619399240706,
+          99.57870599464513,
+          97.87830400455277,
+          99.2127450008411,
+          97.84716401190963,
+          99.5708510017721,
+          97.57502800493967,
+          100.04683300212491,
+          99.1897960047936,
+          99.57756100629922,
+          97.84218299319036,
+          99.39867698994931,
+          98.3334219927201,
+          100.37997001199983,
+          98.00948199699633,
+          99.58593601186294
+        ]
+      }
+    },
+    "ok_scan_pdf": {
+      "older_python": {
+        "n": 12,
+        "p50_ms": 412.6366980053717,
+        "p95_ms": 427.8312250098679,
+        "p99_ms": 427.8312250098679,
+        "max_ms": 427.8312250098679,
+        "samples_ms": [
+          411.34517700993456,
+          418.9013400027761,
+          404.27636899403296,
+          420.95298299682327,
+          404.49548700416926,
+          405.7594679907197,
+          427.8312250098679,
+          410.5853759974707,
+          420.545660002972,
+          413.1264210009249,
+          415.3917780058691,
+          412.6366980053717
+        ]
+      },
+      "new_rust": {
+        "n": 12,
+        "p50_ms": 404.4807330064941,
+        "p95_ms": 419.4681369990576,
+        "p99_ms": 419.4681369990576,
+        "max_ms": 419.4681369990576,
+        "samples_ms": [
+          418.9977120113326,
+          401.3692420121515,
+          414.6675200026948,
+          397.9538129933644,
+          399.87329799623694,
+          419.4681369990576,
+          400.87028699053917,
+          404.4807330064941,
+          405.81480399123393,
+          411.73295098997187,
+          405.1563840039307,
+          403.9878100011265
+        ]
+      }
+    },
+    "ok_scan_multipage": {
+      "older_python": {
+        "n": 12,
+        "p50_ms": 1055.305663991021,
+        "p95_ms": 1120.1703229889972,
+        "p99_ms": 1120.1703229889972,
+        "max_ms": 1120.1703229889972,
+        "samples_ms": [
+          1054.8540470044827,
+          1055.305663991021,
+          1120.1703229889972,
+          1072.3025320039596,
+          1105.371566998656,
+          1096.348945007776,
+          1057.6659409998683,
+          1049.5358479965944,
+          1060.9506890032208,
+          1051.2484579958254,
+          1052.8391250118148,
+          1052.6297820033506
+        ]
+      },
+      "new_rust": {
+        "n": 12,
+        "p50_ms": 1025.828134996118,
+        "p95_ms": 1094.5073080074508,
+        "p99_ms": 1094.5073080074508,
+        "max_ms": 1094.5073080074508,
+        "samples_ms": [
+          1021.3679370062891,
+          1022.7481540059671,
+          1024.1931609925814,
+          1094.5073080074508,
+          1089.90144499694,
+          1049.7087410039967,
+          1025.828134996118,
+          1028.376878995914,
+          1022.7574500022456,
+          1026.9439599942416,
+          1023.4688789932989,
+          1034.113861998776
+        ]
+      }
+    },
+    "ok_bank_csv": {
+      "older_python": {
+        "n": 40,
+        "p50_ms": 0.9231049916706979,
+        "p95_ms": 1.0165230050915852,
+        "p99_ms": 1.0981289960909635,
+        "max_ms": 1.0981289960909635,
+        "samples_ms": [
+          0.9558220044709742,
+          0.9295739873778075,
+          0.9349110041512176,
+          0.9337130031781271,
+          0.9221520012943074,
+          0.9277619974454865,
+          0.9520210005575791,
+          0.9168430115096271,
+          0.9354229987366125,
+          0.9231049916706979,
+          0.9168380056507885,
+          1.0165230050915852,
+          0.9426829928997904,
+          0.9266349952667952,
+          0.9059320000233129,
+          0.8923040004447103,
+          0.9239189967047423,
+          0.910447008209303,
+          0.9179440094158053,
+          1.0981289960909635,
+          0.9078220027731732,
+          0.9358109964523464,
+          1.034586995956488,
+          0.9351530025014654,
+          0.941643986152485,
+          0.9106380020966753,
+          0.8966669993242249,
+          0.8922530105337501,
+          0.9018330019898713,
+          0.9317399963038042,
+          0.9006519976537675,
+          0.8916100050555542,
+          0.9032070083776489,
+          0.9320459939772263,
+          0.9419240086572245,
+          0.916871998924762,
+          0.9220360079780221,
+          0.9201159991789609,
+          0.929722998989746,
+          0.8987019973574206
+        ]
+      },
+      "new_rust": {
+        "n": 40,
+        "p50_ms": 0.922791994526051,
+        "p95_ms": 0.9616600000299513,
+        "p99_ms": 1.0034830047516152,
+        "max_ms": 1.0034830047516152,
+        "samples_ms": [
+          0.9739879897097126,
+          0.9226989932358265,
+          0.9524109918856993,
+          0.960646997555159,
+          0.9344190038973466,
+          0.9303529950557277,
+          0.9222579974448308,
+          0.9086950012715533,
+          0.922791994526051,
+          0.9117159934248775,
+          0.9438600100111216,
+          0.9466949995839968,
+          0.9296380012528971,
+          0.940129000809975,
+          0.9218449995387346,
+          0.9237180056516081,
+          0.9253860043827444,
+          0.9481470042373985,
+          0.9164119983324781,
+          0.9616600000299513,
+          0.9152599959634244,
+          0.929485002416186,
+          0.9151319973170757,
+          0.9200030035572127,
+          0.9308400040026754,
+          0.9201009961543605,
+          0.9283859981223941,
+          0.9252890013158321,
+          0.917451994610019,
+          0.9114109998336062,
+          0.9101570030907169,
+          0.9225090034306049,
+          0.908874993911013,
+          0.9146980009973049,
+          1.0034830047516152,
+          0.9093720000237226,
+          0.9384040022268891,
+          0.9370299958391115,
+          0.9178250038530678,
+          0.9182939975289628
+        ]
+      }
+    },
+    "ok_bank_xlsx": {
+      "older_python": {
+        "n": 40,
+        "p50_ms": 6.78215800144244,
+        "p95_ms": 7.024657010333613,
+        "p99_ms": 7.239687998662703,
+        "max_ms": 7.239687998662703,
+        "samples_ms": [
+          6.814121996285394,
+          7.018274001893587,
+          6.769231986254454,
+          6.802632997278124,
+          6.7145729990443215,
+          6.7752739996649325,
+          6.773104003514163,
+          7.011901994701475,
+          6.782587006455287,
+          6.77118799649179,
+          6.790693005314097,
+          6.744687998434529,
+          6.806049990700558,
+          7.022454999969341,
+          6.757485010894015,
+          6.7816989903803915,
+          6.757391995051876,
+          6.7745440028375015,
+          6.823509000241756,
+          7.024657010333613,
+          6.804827993619256,
+          6.78215800144244,
+          6.770357009372674,
+          6.7768650042125955,
+          6.849965007859282,
+          7.039737000013702,
+          6.814242005930282,
+          6.798482994781807,
+          7.239687998662703,
+          6.7207050014985725,
+          6.771091997507028,
+          6.770602994947694,
+          6.767141007003374,
+          6.756572998710908,
+          6.993102011620067,
+          6.794361004722305,
+          6.782650001696311,
+          6.777892995160073,
+          6.790739003918134,
+          6.763901998056099
+        ]
+      },
+      "new_rust": {
+        "n": 40,
+        "p50_ms": 6.7761309910565615,
+        "p95_ms": 7.043017991236411,
+        "p99_ms": 7.0806050061946735,
+        "max_ms": 7.0806050061946735,
+        "samples_ms": [
+          6.751342007191852,
+          6.742544996086508,
+          6.774923007469624,
+          6.817166999098845,
+          7.007902997429483,
+          6.775711997761391,
+          6.748578991391696,
+          6.751155000529252,
+          6.754602000000887,
+          6.7761309910565615,
+          7.043017991236411,
+          6.738093012245372,
+          6.782361990190111,
+          6.752907007467002,
+          6.7854420049116015,
+          6.786480997106992,
+          7.016226009000093,
+          6.8117990012979135,
+          6.786462996387854,
+          6.771314001525752,
+          6.7692229931708425,
+          6.788876999053173,
+          7.054711997625418,
+          6.786997997551225,
+          6.8222440022509545,
+          6.756957009201869,
+          6.772669003112242,
+          6.802089003031142,
+          7.0806050061946735,
+          6.713565002428368,
+          6.7613150022225454,
+          6.993829010752961,
+          6.737966003129259,
+          6.770991996745579,
+          6.795499997679144,
+          6.753464011126198,
+          6.773051994969137,
+          6.979596000746824,
+          6.813016007072292,
+          6.787193997297436
+        ]
+      }
+    }
+  },
+  "token_parity": {
+    "tokens": 2109,
+    "role_equal": 2109,
+    "role_set_equal": 2109,
+    "vtype_equal": 2109,
+    "type_set_equal": 2109
+  },
+  "summary": {
+    "older_python": {
+      "cases": 70,
+      "correct_decisions": 70,
+      "false_accepts": 0,
+      "released_expected_valid": 26,
+      "expected_valid": 26,
+      "exact_oracle_documents": 4,
+      "oracle_documents": 4
+    },
+    "new_rust": {
+      "cases": 70,
+      "correct_decisions": 70,
+      "false_accepts": 0,
+      "released_expected_valid": 26,
+      "expected_valid": 26,
+      "exact_oracle_documents": 4,
+      "oracle_documents": 4
+    }
+  },
+  "parity_summary": {
+    "decision_equal": 70,
+    "released_data_equal": 70,
+    "full_receipt_equal": 70
+  }
+}

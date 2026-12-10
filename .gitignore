@@ -55,7 +55,10 @@ Thumbs.db
 .hypothesis/
 
 # Local deployment and tooling state
+.open-next/
 .netlify/
+.wrangler/
+.wrangler-tmp/
 .neon/
 .impeccable/
 deploy/.rollout-state
