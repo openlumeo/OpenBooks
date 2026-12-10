@@ -19,7 +19,7 @@ Open Books turns a financial document into one proven JSON file or a typed refus
 | Benchmark runner | Runs a model through the MCP tools on 36 tasks; four provider adapters (Anthropic, OpenAI, Gemini, OpenAI-compatible); writes `bench-result.v1.json` and `results.md` | `harness/bench` |
 | Scorer | Release accuracy, field accuracy, efficiency, safety; per-file scoring for multi-file tasks | `harness/bench/score.py`; TypeScript port `web/lib/benchmark/score.ts` |
 | Leaderboard | Public page `/benchmark`, `POST /api/benchmark/submit` (re-scores on the server), `GET /api/benchmark/leaderboard` | `web/app/(marketing)/benchmark`, `web/app/api/benchmark`, `web/lib/benchmark`, table `public.benchmark_submissions` (migration `web/migrations/003_benchmark_submissions.sql`, applied to production on 2026-11-24) |
-| Production | Website on Netlify behind Cloudflare; inference engine in a Docker container on a VPS reached through a Cloudflare tunnel; Neon Postgres; Neon Auth gates `/app` | see `docs/INFERENCE_ROLLOUT.md`, `deploy/` |
+| Production | Website on a Cloudflare Worker; inference engine in a Docker container on a VPS reached through a Cloudflare tunnel; Neon Postgres; Neon Auth gates `/app` | see `docs/INFERENCE_ROLLOUT.md`, `deploy/` |
 
 Contract between runner, scorer and leaderboard: `harness/bench/CONTRACT.md`. Read it before changing any of the three.
 
@@ -210,7 +210,7 @@ cd web && npx vitest run tests/benchmark         # leaderboard and parity
 cd packages/js/cli && pnpm test                  # npm package: 468 tests
 ```
 
-Rebuild the kit zip: `python scripts/harness/build_kit.py` (the Netlify build runs it through `deploy/build-public-assets.py`).
+Rebuild the kit zip: `python scripts/harness/build_kit.py` (the Worker build runs it through `deploy/build-public-assets.py`).
 
 ### 4.2 Release and operations map
 
@@ -218,7 +218,7 @@ Rebuild the kit zip: `python scripts/harness/build_kit.py` (the Netlify build ru
 - MCP registry: `server.json` in `packages/js/cli`; publish with `mcp-publisher publish` after logging in with GitHub.
 - Engine on the VPS: build a new image from the repository source, run it on a candidate port, then replace the live container; keep the previous image tag for rollback (`deploy/rollout.sh`, `docs/INFERENCE_ROLLOUT.md`).
 - Database migrations in `web/migrations` are applied by hand to a Neon test branch first, then to the main branch.
-- The website deploys from `main` on Netlify.
+- The website deploys from `main` to Cloudflare Workers.
 
 ### 4.3 Glossary
 

@@ -20,7 +20,8 @@ export const LIMITS = {
 } as const satisfies Record<string, Limit>;
 
 export function clientKey(req: Request): string {
-  if (process.env.NETLIFY === "true") return req.headers.get("x-nf-client-connection-ip")?.trim() || "unknown";
+  const cloudflareIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cloudflareIp) return cloudflareIp;
   const forwarded = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   return forwarded || "unknown";
 }

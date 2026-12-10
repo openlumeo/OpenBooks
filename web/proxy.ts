@@ -7,6 +7,10 @@ const SESSION_VERIFIER = "neon_auth_session_verifier";
 
 export async function proxy(request: NextRequest) {
   const target = request.nextUrl.clone();
+  const isWorkspace = target.pathname === "/app" || target.pathname.startsWith("/app/");
+  if (!isWorkspace && !target.searchParams.has(SESSION_VERIFIER)) {
+    return NextResponse.next();
+  }
   if (target.searchParams.has(SESSION_VERIFIER)) {
     target.searchParams.delete(SESSION_VERIFIER);
   }
