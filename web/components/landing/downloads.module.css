@@ -1,8 +1,0 @@
-.strip { display:flex; justify-content:center; gap:clamp(16px,6vw,72px); padding:24px var(--gutter); text-align:center; }
-.strip a { color:var(--text-muted); font:12px/1.5 var(--font-mono); }
-.strip strong { display:block; font:500 clamp(24px,3vw,36px)/1.4 var(--font-body); color:var(--accent); font-variant-numeric:tabular-nums; }
-@media (prefers-reduced-motion:no-preference) {
-  .strip strong { animation:enter .45s ease-out backwards; }
-  .strip a + a strong { animation-delay:90ms; }
-}
-@keyframes enter { from { opacity:0; transform:translateY(5px); } }

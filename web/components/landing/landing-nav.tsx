@@ -43,14 +43,23 @@ export function LandingNav() {
         <Link href="/" className={styles.brand} aria-label="Open Books by Lumeo, home">
           <BrandLockup markSize={26} />
         </Link>
-        <div className={styles.links}>
-          <Link href="#playground" className={styles.link}>Playground</Link>
-          <Link href="#finance" className={`${styles.link} ${styles.firms}`}>For firms</Link>
-          <Link href="#how-it-works" className={styles.link}>How it works</Link>
-          <Link href="/docs" className={styles.link}>Docs</Link>
-        </div>
         <div className={styles.right}>
-          <Link href="/app" className={styles.link}>Workspace</Link>
+          <div
+            className={styles.actions}
+            aria-hidden={scrolled ? true : undefined}
+            inert={scrolled}
+          >
+            <Link href="/docs" className={styles.link} tabIndex={scrolled ? -1 : undefined}>
+              Docs
+            </Link>
+            <Link
+              href="/app"
+              className={`btn btn-primary-landing ${styles.cta}`}
+              tabIndex={scrolled ? -1 : undefined}
+            >
+              Open workspace
+            </Link>
+          </div>
           <ThemeToggle className={styles.toggle} />
         </div>
       </div>

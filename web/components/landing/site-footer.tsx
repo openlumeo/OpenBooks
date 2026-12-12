@@ -68,7 +68,7 @@ export function SiteFooter() {
             </div>
           </nav>
         </div>
-        <DotWordmark word="Open Books" className={styles.wordmark} />
+        <DotWordmark word="OpenBooks" className={styles.wordmark} />
         <div className={styles.bottom}>
           <span>&copy; {year} Lumeo</span>
         </div>

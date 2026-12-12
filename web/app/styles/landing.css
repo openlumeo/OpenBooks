@@ -157,7 +157,11 @@ input, textarea, [contenteditable="true"] {
   outline-offset: 3px;
 }
 
-:root:has(.lp-page) {
-  --content-max: 1248px;
-  --gutter: clamp(18px, 4vw, 52px);
+/* Once the nav spreads on scroll, the logo sits at the far left and the theme
+   toggle at the far right with no backdrop. Keep landing content inside side
+   margins wide enough that nothing scrolls underneath them. */
+@media (min-width: 900px) {
+  :root:has(.lp-page) {
+    --content-max: min(1120px, calc(100vw - 340px));
+  }
 }

@@ -2,25 +2,20 @@ import type { Metadata } from "next";
 import { pageMetadata, siteUrl } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 import { NavSentinel, LandingNav } from "@/components/landing/landing-nav";
-import { Hero, Workflow } from "@/components/landing/hero";
-import { Playground } from "@/components/landing/playground";
-import { Pipeline } from "@/components/landing/pipeline";
-import { DocumentPreview } from "@/components/landing/document-preview";
-import { ProofStrip } from "@/components/landing/proof-strip";
-import styles from "./landing.module.css";
-import { Downloads } from "@/components/landing/downloads";
-import { OutputSchema } from "@/components/landing/output-schema";
-import { OcrShowcase } from "@/components/landing/ocr-showcase";
-import { Architecture } from "@/components/landing/architecture";
-import { RunsAnywhere } from "@/components/landing/runs-anywhere";
-import { FinanceIndustry } from "@/components/landing/finance-industry";
-import { Faq } from "@/components/landing/faq";
+import { Hero } from "@/components/landing/hero";
+import { AgentStart } from "@/components/landing/agent-start";
+import { ScrollStory } from "@/components/landing/scroll-story";
+import { Refusals } from "@/components/landing/refusals";
+import { Trace } from "@/components/landing/trace";
+import { Inputs } from "@/components/landing/inputs";
+import { AskDemo } from "@/components/landing/ask-demo";
+import { FinalCta } from "@/components/landing/final-cta";
 
 const description =
-  "Extract transactions, check balances and trace each amount to its source. Lumeo deploys Open Books for CA and CPA firms in a VPC or on-premises.";
+  "Open Books releases a financial file only when its own arithmetic proves it. Anything else comes back as a typed refusal that says why.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Financial documents to verifiable data | Open Books",
+  title: "Bank statement to verified JSON | Open Books",
   description,
   path: "/",
 });
@@ -33,26 +28,13 @@ export default function LandingPage() {
       <LandingNav />
       <main id="content">
         <Hero />
-        <Playground />
-        <ProofStrip />
-        <Downloads />
-        <section id="how-it-works" className={styles.guide}>
-          <h2 className="t-display t-h2">From statement to checked rows.</h2>
-          <DocumentPreview />
-        </section>
-        <FinanceIndustry />
-        <div className={styles.verification}>
-          <Workflow />
-          <OutputSchema />
-        </div>
-        <OcrShowcase />
-        <Pipeline />
-        <Architecture />
-        <RunsAnywhere />
-        <div className={styles.inset}>
-          <a id="sdk" className="lp-link" href="/docs">Integration docs →</a>
-        </div>
-        <Faq />
+        <AgentStart />
+        <ScrollStory />
+        <Inputs />
+        <Refusals />
+        <Trace />
+        <AskDemo />
+        <FinalCta />
       </main>
       <StructuredData
         data={{
