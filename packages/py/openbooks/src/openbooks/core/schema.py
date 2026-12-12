@@ -7,7 +7,10 @@ from importlib import resources
 from typing import Literal
 
 import jsonschema
-import jsonschema_rs
+try:
+    import jsonschema_rs
+except ImportError:
+    jsonschema_rs = None
 
 from .errors import Refusal
 from .provenance import Provenance
@@ -27,7 +30,12 @@ def _validator(name: Literal["output", "refusal"] = "output"):
     schema = load_schema(name)
     cls = jsonschema.validators.validator_for(schema)
     cls.check_schema(schema)
-    return jsonschema_rs.validator_for(schema)
+    return jsonschema_rs.validator_for(schema) if jsonschema_rs else cls(schema)
+
+
+_ValidationError = (jsonschema.ValidationError,)
+if jsonschema_rs:
+    _ValidationError += (jsonschema_rs.ValidationError,)
 
 
 def _check(instance) -> None:
@@ -37,7 +45,7 @@ def _check(instance) -> None:
 def validate_refusal(doc: dict) -> None:
     try:
         _validator("refusal").validate(doc)
-    except jsonschema_rs.ValidationError as e:
+    except _ValidationError as e:
         raise Refusal("OUTPUT_INVALID", f"refusal schema: {e.message[:200]}") from None
 
 
@@ -58,7 +66,7 @@ def validate_output(doc: dict) -> None:
                 for f in _needs_evidence(rec):
                     if f"{rec['id']}.{f}" not in doc["evidence"]:
                         raise Refusal("OUTPUT_INVALID", f"missing evidence for {rec['id']}.{f}")
-    except jsonschema_rs.ValidationError as e:
+    except _ValidationError as e:
         raise Refusal("OUTPUT_INVALID", f"schema: {e.message[:200]}") from None
     accounts, batches = {a["id"] for a in data["accounts"]}, {b["id"] for b in data["batches"]}
     for t in data["transactions"]:
