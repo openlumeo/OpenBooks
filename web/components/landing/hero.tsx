@@ -9,19 +9,13 @@ export function Hero() {
       <div data-hero-lead className={styles.lead}>
         <div className={styles.leadIn}>
           <h1 id="hero-heading" className={`t-display t-h1 ${styles.title}`}>
-            Turn your financial documents{" "}
-            <span className={styles.outcome}>into{" "}
-              <span className={styles.flip}>
-                <span aria-hidden="true">traceable</span>
-                <span>verifiable</span>
-              </span>{" "}data.
-            </span>
+            Review bank statements <span className={styles.outcome}>without retyping rows.</span>
           </h1>
           <p className={styles.description}>
-            Check the balance. Trace every amount to its source.
+            Open Books turns client statements into transactions for your CA firm. Check the closing balance and trace a disputed amount back to the original page or row.
           </p>
           <Link href="#playground" className={`btn btn-hero-primary ${styles.action}`}>
-            Try a statement
+            Try a sample statement
             <ArrowDown aria-hidden="true" size={16} strokeWidth={1.75} />
           </Link>
         </div>

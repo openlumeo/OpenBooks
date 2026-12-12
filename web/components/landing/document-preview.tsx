@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./document-preview.module.css";
 
 const steps = [
@@ -18,16 +18,8 @@ const pages = [
 
 export function DocumentPreview() {
   const [step, setStep] = useState(0);
-  const [manual, setManual] = useState(false);
 
-  useEffect(() => {
-    if (manual) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const timer = window.setInterval(() => {
-      if (!reduced.matches && !document.hidden) setStep((current) => (current + 1) % steps.length);
-    }, 3800);
-    return () => window.clearInterval(timer);
-  }, [manual]);
+
 
   const activePage = Math.min(2, step);
   const page = pages[activePage]!;
@@ -59,7 +51,7 @@ export function DocumentPreview() {
       <div className={styles.story}>
         <div className={styles.steps} role="group" aria-label="Document processing steps">
           {steps.map((item, index) => (
-            <button key={item.title} type="button" className={index === step ? styles.active : ""} aria-pressed={index === step} onClick={() => { setManual(true); setStep(index); }}>
+            <button key={item.title} type="button" className={index === step ? styles.active : ""} aria-pressed={index === step} onClick={() => { setStep(index); }}>
               <span className={styles.stepNumber}>0{index + 1}</span><span className={styles.stepTitle}>{item.title}</span>
             </button>
           ))}

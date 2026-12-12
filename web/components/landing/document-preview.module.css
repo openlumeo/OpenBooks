@@ -17,6 +17,10 @@
   background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--preview-mint) 10%, transparent), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--surface, #101714) 94%, white), var(--surface, #101714));
 }
 .carousel { position: relative; width: 100%; max-width: 860px; height: 318px; margin: auto; perspective: 1000px; }
+.carousel .page { box-shadow: 0 3px 10px #1739291a; }
+.carousel .page:nth-child(1) { background: #effbf4; }
+.carousel .page:nth-child(2) { background: #f4f0ff; }
+.carousel .page:nth-child(3) { background: #fff7e6; }
 .page {
   position: absolute;
   z-index: 1;

@@ -16,7 +16,7 @@
   pointer-events: none;
 }
 .loop::before {
-  inset: -22% -38%;
+  inset: 0;
   background:
     radial-gradient(var(--grid-dot) 1px, transparent 1px) 0 0 / 8px 8px,
     radial-gradient(ellipse at 47% 43%, var(--mint-soft) 15%, transparent 63%),
@@ -24,7 +24,7 @@
   mask-image: radial-gradient(ellipse, black 40%, transparent 71%);
 }
 .watermark {
-  inset: -9% -14% -2% 4%;
+  inset: 0 0 0 4%;
   background: linear-gradient(145deg, var(--accent), var(--accent-2));
   mask: url("/brand/mark-white.png") center / contain no-repeat;
   opacity: .16;
@@ -41,13 +41,13 @@
   position: absolute;
   inset: 0;
   transform-origin: bottom center;
-  background: #b4cabf;
+  background: #c4bbed;
   transform: rotate(5deg) translate(2px, -15px);
   border: 1px solid #92aea1;
   z-index: -1;
 }
 .stack::after {
-  background: #d9e7df;
+  background: #b2e4d3;
   transform: rotate(2deg) translate(0, -8px);
 }
 .sheet {
@@ -158,17 +158,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .beam { animation: scan 7s var(--ease) infinite; }
-  .sourceBox { animation: boxRead 7s ease-out infinite; }
+  .beam { animation: scan 7s var(--ease) 1; }
+  .sourceBox { animation: boxRead 7s ease-out 1; }
   .row:nth-child(2) .sourceBox, .line:nth-child(2) .jsonPair { animation-delay: 1.05s; }
   .row:nth-child(3) .sourceBox, .line:nth-child(3) .jsonPair { animation-delay: 2.1s; }
   .row:nth-child(4) .sourceBox, .line:nth-child(4) .jsonPair { animation-delay: 3.15s; }
-  .line .jsonPair { animation: read 7s ease-out infinite; }
-  .connectors path { animation: connect 7s ease-out infinite; }
+  .line .jsonPair { animation: read 7s ease-out 1; }
+  .connectors path { animation: connect 7s ease-out 1; }
   .connectors path:nth-child(2) { animation-delay: 1.05s; }
   .connectors path:nth-child(3) { animation-delay: 2.1s; }
   .connectors path:nth-child(4) { animation-delay: 3.15s; }
-  .proof { animation: verify 7s ease-out infinite; }
+  .proof { animation: verify 7s ease-out 1; }
 }
 @keyframes scan {
   0%, 10% { transform: translateY(0); }

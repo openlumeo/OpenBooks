@@ -39,9 +39,11 @@ export function OutputSchema() {
             {changed ? "Restore original credit" : "Add ₹1 to the credit"}
           </button>
         </div>
-        <figure className={styles.figure} key={excerpt.status}>
+        <figure className={styles.figure}>
           <figcaption className="t-mono">JSON preview</figcaption>
-          <pre>{JSON.stringify(excerpt, null, 2)}</pre>
+          <pre>{JSON.stringify(excerpt, null, 2).split(/(0+)/).map((part, index) =>
+            index % 2 ? <strong key={index}>{part}</strong> : part
+          )}</pre>
         </figure>
         <div className={styles.result} role="status">
           {matches ? "Balance verified" : "₹1 mismatch · Export blocked"}

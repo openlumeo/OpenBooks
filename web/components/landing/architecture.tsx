@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, FileText, Columns3, Calculator, Braces } from "lucide-react";
 import { Section } from "./section";
 import styles from "./architecture.module.css";
@@ -15,15 +15,7 @@ const stages = [
 
 export function Architecture() {
   const [active, setActive] = useState(0);
-  const [manual, setManual] = useState(false);
-  useEffect(() => {
-    if (manual) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const timer = window.setInterval(() => {
-      if (!document.hidden && !motion.matches) setActive(i => (i + 1) % stages.length);
-    }, 3400);
-    return () => clearInterval(timer);
-  }, [manual]);
+
 
   return (
     <Section id="architecture" heading="How Open Books verifies a file."
@@ -33,7 +25,7 @@ export function Architecture() {
         {stages.map(({title, icon: Icon, rows}, i) => (
           <div key={title} className={styles.stage} data-active={active === i}>
             <button type="button" aria-expanded={active === i} aria-controls={`detail-${i}`}
-              onClick={() => { setManual(true); setActive(i); }}>
+              onClick={() => { setActive(i); }}>
               {i < active ? <Check size={18} /> : <Icon size={18} />}
               {title}
             </button>

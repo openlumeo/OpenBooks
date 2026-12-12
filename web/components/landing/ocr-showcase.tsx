@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Section } from "./section";
 import styles from "./ocr-showcase.module.css";
 import inboxStyles from "./inbox.module.css";
@@ -82,16 +82,8 @@ function bestIndex(values: readonly string[], lower: boolean) {
 
 export function OcrShowcase() {
   const [index, setIndex] = useState(0);
-  const [manual, setManual] = useState(false);
   const [resultTab, setResultTab] = useState<string>("Overview");
-  useEffect(() => {
-    if (manual) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const timer = window.setInterval(() => {
-      if (!motion.matches && !document.hidden) setIndex((current) => (current + 1) % scripts.length);
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, [manual]);
+
   const sample = scripts[index] ?? scripts[0]!;
   return (
     <Section id="ocr" heading="Different scripts. The same balance check."
@@ -102,12 +94,12 @@ export function OcrShowcase() {
           <p>LiteParse reads embedded PDF text first. For scans, OCRia-nano-1 detects text lines and routes each script to a reader. LayoutNet groups the results into rows and columns.</p>
           <div className={styles.choices} role="group" aria-label="Example script">
             {scripts.map((s, i) => (
-              <button key={s.lang} type="button" aria-pressed={s === sample} onClick={() => { setManual(true); setIndex(i); }}>{s.label}</button>
+              <button key={s.lang} type="button" aria-pressed={s === sample} onClick={() => { setIndex(i); }}>{s.label}</button>
             ))}
           </div>
           <p className="t-body-sm">Illustrative labels for the four script families. Open Books still needs a supported statement layout to verify a file.</p>
         </div>
-        <div className={styles.demo} aria-live={manual ? "polite" : "off"}>
+        <div className={styles.demo} aria-live="polite">
           <div className={inboxStyles.inbox}>
             {scripts.map((entry, i) => (
               <div key={entry.lang} data-current={i === index}>

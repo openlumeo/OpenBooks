@@ -15,18 +15,6 @@
 
 .leadIn { max-width: 1040px; }
 .outcome { display: block; color: var(--accent); }
-.flip { display: inline-grid; overflow: clip; vertical-align: bottom; }
-.flip span { grid-area: 1 / 1; }
-.flip span:first-child { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .flip span { animation: flipIn 560ms 3.2s cubic-bezier(.16,1,.3,1) backwards; }
-  .flip span:first-child { animation-name: flipOut; }
-}
-@keyframes flipIn { from { transform: translateY(100%); opacity: 0; } }
-@keyframes flipOut {
-  from { visibility: visible; transform: translateY(0); opacity: 1; }
-  to { visibility: visible; transform: translateY(-100%); opacity: 0; }
-}
 .hero::before {
   content: "";
   position: absolute;

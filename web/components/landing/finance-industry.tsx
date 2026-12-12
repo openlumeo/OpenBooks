@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ChartNoAxesCombined, FileSearch, ScanLine, Blocks, Files, Languages } from "lucide-react";
 import { Section } from "./section";
@@ -26,28 +27,22 @@ const useCases = [
   { label: "Bookkeeping", title: "Move recurring data entry into review", tasks: ["Parse monthly bank and card statements", "Separate credits, debits and opening balances", "Find missing or duplicate rows before posting"] },
 ];
 
-const ledger = ["01   1000.00   OPEN", "02   4120.00   CR", "03   2737.26   CR", "04   1806.40   DR", "05    950.46   DR", "06   5100.40   CLOSE"];
+
 
 export function FinanceIndustry() {
   const [active, setActive] = useState(0);
   const current = useCases[active] ?? useCases[0]!;
   return (
-    <Section id="finance" heading="Review exceptions faster.">
+    <Section id="finance" heading="What your team checks before sign-off">
       <div className={styles.manifesto}>
         <div className={styles.manifestoCopy}>
-          <p className="t-lede">Find missing rows, check totals and answer client questions with the original statement in hand.</p>
+          <p className="t-lede">If the calculated balance is ₹5,100 but the statement says ₹5,101, Open Books blocks the export. Your reviewer can investigate the ₹1 difference before it reaches the books.</p>
           <div className={styles.problems}>
             {problems.map(([title, body], i) => <article className={styles.problem} key={title}><span className={styles.number} aria-hidden="true">0{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></article>)}
           </div>
         </div>
-        <div className={styles.ledgerArt} role="img" aria-label="Isometric stack of ledger sheets with checked transaction rows">
-          <div className={styles.ledgerGlow} />
-          {[0, 1, 2].map((sheet) => <div className={`${styles.sheet} ${styles[`sheet${sheet}`]}`} key={sheet}>
-            <div className={styles.sheetHead}><b>ACCOUNT ACTIVITY</b><span>APR 2026</span></div>
-            {ledger.slice(sheet, sheet + 4).map((row, i) => <div className={styles.ledgerRow} key={row}><i>{String(i + 1).padStart(2, "0")}</i><span>{row.split("   ")[1]}</span><span>{row.split("   ")[2]}</span><em>{i === 2 ? "✓" : ""}</em></div>)}
-            <div className={styles.sheetFoot}>OPENBOOKS · SOURCE VERIFIED</div>
-          </div>)}
-        </div>
+        <Image className={styles.ledgerArt} src="/examples/review.svg" width={340} height={300}
+          alt="Sample review. Opening 1,000 plus credits of 6,857 less debits of 2,757 gives 5,100. The bank reports 5,101." />
       </div>
       <div className={styles.useCases}>
         <p className={styles.useEyebrow}>Practical use cases</p>
