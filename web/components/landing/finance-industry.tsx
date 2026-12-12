@@ -33,7 +33,7 @@ export function FinanceIndustry() {
   const [active, setActive] = useState(0);
   const current = useCases[active] ?? useCases[0]!;
   return (
-    <Section id="finance" heading="What your team checks before sign-off">
+    <Section id="finance" heading="What if the closing balance is off by one rupee?">
       <div className={styles.manifesto}>
         <div className={styles.manifestoCopy}>
           <p className="t-lede">If the calculated balance is ₹5,100 but the statement says ₹5,101, Open Books blocks the export. Your reviewer can investigate the ₹1 difference before it reaches the books.</p>

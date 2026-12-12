@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata, siteUrl } from "@/lib/site";
+import { pageMetadata, siteUrl, statementSummary } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 import { NavSentinel, LandingNav } from "@/components/landing/landing-nav";
 import { Hero, Workflow } from "@/components/landing/hero";
@@ -16,11 +16,10 @@ import { RunsAnywhere } from "@/components/landing/runs-anywhere";
 import { FinanceIndustry } from "@/components/landing/finance-industry";
 import { Faq } from "@/components/landing/faq";
 
-const description =
-  "Extract transactions, check balances and trace each amount to its source. Lumeo deploys Open Books for CA and CPA firms in a VPC or on-premises.";
+const description = statementSummary;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Financial documents to verifiable data | Open Books",
+  title: "Bank Statement Verification for CA Firms | Open Books",
   description,
   path: "/",
 });
@@ -60,7 +59,7 @@ export default function LandingPage() {
           "@type": "Organization",
           name: "Lumeo",
           url: siteUrl.href,
-          sameAs: ["https://github.com/Sagexd08/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
+          "@id": siteUrl.href + "#organization",
         }}
       />
       <StructuredData
@@ -68,6 +67,8 @@ export default function LandingPage() {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Open Books by Lumeo",
+          "@id": siteUrl.href + "#website",
+          publisher: { "@id": siteUrl.href + "#organization" },
           alternateName: "Open Books",
           url: siteUrl.href,
         }}
@@ -80,6 +81,11 @@ export default function LandingPage() {
           alternateName: "Open Books",
           url: siteUrl.href,
           description,
+          "@id": siteUrl.href + "#software",
+          publisher: { "@id": siteUrl.href + "#organization" },
+          sameAs: ["https://github.com/openlumeo/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
+          audience: { "@type": "BusinessAudience", audienceType: "Accounting and CA firms" },
+          featureList: ["Bank statement extraction", "Closing balance checks", "Source references"],
           applicationCategory: "FinanceApplication",
           operatingSystem: "Web",
         }}

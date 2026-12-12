@@ -3,7 +3,8 @@ import Link from "next/link";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import styles from "@/components/onboard/onboard.module.css";
-import { pageMetadata } from "@/lib/site";
+import { StructuredData } from "@/components/structured-data";
+import { pageMetadata, siteUrl } from "@/lib/site";
 
 const title = "Download the Open Books agent kit";
 const description =
@@ -40,6 +41,14 @@ const steps = [
 export default function DownloadPage() {
   return (
     <main id="content" className={styles.page}>
+      <StructuredData data={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: new URL("/download", siteUrl).href,
+        isPartOf: { "@id": siteUrl.href + "#website" },
+      }} />
       <h1 className={styles.heading}>{title}</h1>
       <p>
         The agent kit is a free folder with MCP client configs, verification skills, sample statements and a local

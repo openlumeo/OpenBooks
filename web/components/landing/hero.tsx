@@ -12,7 +12,7 @@ export function Hero() {
             Review bank statements <span className={styles.outcome}>without retyping rows.</span>
           </h1>
           <p className={styles.description}>
-            Open Books turns client statements into transactions for your CA firm. Check the closing balance and trace a disputed amount back to the original page or row.
+            Before month-end close, give your CA firm a checked set of transactions. Open Books reads client statements, flags balance mismatches and links amounts to the original page or row.
           </p>
           <Link href="#playground" className={`btn btn-hero-primary ${styles.action}`}>
             Try a sample statement
