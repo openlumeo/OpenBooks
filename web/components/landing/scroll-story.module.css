@@ -267,6 +267,6 @@
 }
 
 .checks {
-  margin-top: clamp(40px, 6vw, 64px);
+  margin-top: 0;
   max-width: 980px;
 }

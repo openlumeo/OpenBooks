@@ -12,7 +12,6 @@ import type { Stage } from "@/lib/types";
 import styles from "./scroll-story.module.css";
 
 const STORY_MOTION = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
-const PIN_VIEWPORTS = 3;
 
 const DIRECTION_WORD: Record<"CR" | "DR", string> = { CR: "credit", DR: "debit" };
 
@@ -126,11 +125,9 @@ export function ScrollStory() {
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: root,
-            start: "center center",
-            end: () => `+=${Math.round(window.innerHeight * PIN_VIEWPORTS)}`,
-            pin: true,
-            anticipatePin: 1,
-            scrub: 0.6,
+            start: "top 90%",
+            end: "center 45%",
+            scrub: 0.35,
             invalidateOnRefresh: true,
           },
         });
