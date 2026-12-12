@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: new URL("/", siteUrl).href },
+    { url: new URL("/bank-statement-calculator", siteUrl).href },
     { url: new URL("/get-started", siteUrl).href },
     { url: new URL("/download", siteUrl).href },
     { url: new URL("/benchmark", siteUrl).href },

@@ -18,6 +18,7 @@ export function GET() {
     "",
     "## Quick answers",
     "",
+    "- [Bank statement balance calculator](" + new URL("/bank-statement-calculator", siteUrl).href + "): Compare opening balance plus credits minus debits with the printed closing balance in INR.",
     ...questions.map(({ question, answer, href }) =>
       "- " + question + " " + answer + (href ? " [Guide](" + new URL(href, siteUrl).href + ")" : "")),
     "- What is Open Books? A verification engine: a financial file is released as JSON only when its own arithmetic proves it; otherwise it returns a typed refusal that names the reason.",

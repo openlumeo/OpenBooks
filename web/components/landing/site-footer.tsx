@@ -12,13 +12,14 @@ export function SiteFooter() {
           <div className={styles.brand}>
             <BrandLockup markSize={24} />
             <p className={styles.statement}>
-              Files are processed in memory and not stored on the server. Thread history stays in your browser.
+              Check bank statements and trace amounts back to their source.
             </p>
           </div>
           <nav aria-label="Footer" className={styles.cols}>
             <div className={styles.col}>
               <h2 className={styles.heading}>Product</h2>
               <ul className={styles.list}>
+                <li><Link href="/bank-statement-calculator" className={styles.link}>Balance calculator</Link></li>
                 <li>
                   <Link href="/app" className={styles.link}>
                     Workspace
