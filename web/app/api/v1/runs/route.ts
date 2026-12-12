@@ -1,6 +1,7 @@
 import { jsonError, NO_STORE_HEADERS } from "@/lib/http";
 import { limitOr429 } from "@/lib/server/limiter";
-import { apiError, bearerIdentity, reserveCall, settleCall } from "@/lib/server/api-v1";
+import { createHash, randomBytes } from "node:crypto";
+import { acceptIdempotency, apiError, bearerIdentity, hashIdempotencyKey, releaseIdempotency, reserveCall, reserveIdempotency, settleCall, withApiRequestId } from "@/lib/server/api-v1";
 import { engineDown, engineFetch, relay } from "@/lib/server/engine";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +71,40 @@ async function validateForm(req: Request, bytes: Uint8Array<ArrayBuffer>, conten
   } catch { return null; }
 }
 
-export async function POST(req: Request): Promise<Response> {
+async function multipartFingerprint(form: FormData): Promise<string> {
+  const hash = createHash("sha256");
+  const encoder = new TextEncoder();
+  const add = (bytes: Uint8Array) => {
+    const length = new Uint8Array(4);
+    new DataView(length.buffer).setUint32(0, bytes.byteLength);
+    hash.update(length).update(bytes);
+  };
+  for (const [name, value] of form.entries()) {
+    add(encoder.encode(name));
+    if (typeof value === "string") {
+      add(encoder.encode("text"));
+      add(encoder.encode(value));
+    } else {
+      add(encoder.encode("file"));
+      add(encoder.encode(value.name));
+      add(encoder.encode(value.type));
+      add(new Uint8Array(await value.arrayBuffer()));
+    }
+  }
+  return hash.digest("hex");
+}
+
+function idempotencyError(result: "pending" | "accepted" | "conflict"): Response {
+  const details = {
+    pending: ["idempotency_in_progress", "A request with this Idempotency-Key is still in progress."],
+    accepted: ["idempotency_replayed", "A request with this Idempotency-Key was already accepted."],
+    conflict: ["idempotency_key_reused", "This Idempotency-Key was already used with different request contents."],
+  } as const;
+  const [error, message] = details[result];
+  return apiError(409, error, message);
+}
+
+async function postRun(req: Request, requestId: string): Promise<Response> {
   const limited = await limitOr429(req, "apiV1Runs");
   if (limited) return limited;
   const contentType = req.headers.get("content-type") ?? "";
@@ -85,24 +119,55 @@ export async function POST(req: Request): Promise<Response> {
   const form = await validateForm(req, raw, contentType);
   if (!form) return apiError(400, "invalid_multipart", "Upload one or more files using files, with optional JSON params and file_params.");
 
+  const idempotencyValue = req.headers.get("idempotency-key");
+  let idempotencyKeyHash: string | null = null;
+  let idempotencyReservationId: string | null = null;
+  let fingerprint: string | null = null;
+  if (idempotencyValue !== null) {
+    if (!idempotencyValue.trim() || idempotencyValue.length > 255 || /[\u0000-\u001f\u007f]/.test(idempotencyValue)) {
+      return apiError(400, "invalid_idempotency_key", "Idempotency-Key must be 1 to 255 printable characters.");
+    }
+    try {
+      idempotencyKeyHash = hashIdempotencyKey(idempotencyValue);
+      idempotencyReservationId = randomBytes(16).toString("hex");
+      fingerprint = await multipartFingerprint(form);
+      const result = await reserveIdempotency(identity.ownerId, idempotencyKeyHash, fingerprint, idempotencyReservationId);
+      if (result !== "reserved") return idempotencyError(result);
+    } catch {
+      return apiError(503, "idempotency_unavailable", "Idempotency protection is temporarily unavailable.");
+    }
+  }
+
   let reservation: string | null;
-  try { reservation = await reserveCall(identity.ownerId); } catch { return apiError(503, "usage_unavailable", "Usage limits are temporarily unavailable."); }
-  if (!reservation) return apiError(429, "monthly_quota_exceeded", "The monthly API run quota has been reached.");
+  try { reservation = await reserveCall(identity.ownerId); } catch {
+    if (idempotencyKeyHash && idempotencyReservationId) await releaseIdempotency(identity.ownerId, idempotencyKeyHash, idempotencyReservationId).catch(() => undefined);
+    return apiError(503, "usage_unavailable", "Usage limits are temporarily unavailable.");
+  }
+  if (!reservation) {
+    if (idempotencyKeyHash && idempotencyReservationId) await releaseIdempotency(identity.ownerId, idempotencyKeyHash, idempotencyReservationId).catch(() => undefined);
+    return apiError(429, "monthly_quota_exceeded", "The monthly API run quota has been reached.");
+  }
 
   let upstream: Response;
   try {
-    upstream = await engineFetch("/v1/runs", { method: "POST", body: form, signal: req.signal });
+    upstream = await engineFetch("/v1/runs", { method: "POST", body: form, signal: req.signal, headers: { "x-request-id": requestId } });
   } catch {
-    await settleCall(reservation, identity.keyId, false).catch(() => console.error("api_reservation_release_failed"));
+    await settleCall(reservation, identity.keyId, false).catch(() => undefined);
+    // A transport failure can occur after the engine accepted the request; retain the key during uncertainty.
     if (req.signal.aborted) return new Response(null, { status: 499 });
     return engineDown();
   }
   try {
     await settleCall(reservation, identity.keyId, upstream.ok);
+    if (upstream.ok && idempotencyKeyHash && idempotencyReservationId && fingerprint) await acceptIdempotency(identity.ownerId, idempotencyKeyHash, fingerprint, idempotencyReservationId);
+    if (!upstream.ok && idempotencyKeyHash && idempotencyReservationId) await releaseIdempotency(identity.ownerId, idempotencyKeyHash, idempotencyReservationId);
   } catch {
     await upstream.body?.cancel().catch(() => undefined);
-    console.error("api_metering_failed");
     return apiError(503, "metering_unavailable", "Run status is uncertain. Check usage before retrying.");
   }
   return relay(upstream, { ...NO_STORE_HEADERS, "x-accel-buffering": "no" });
+}
+
+export async function POST(req: Request): Promise<Response> {
+  return withApiRequestId((requestId) => postRun(req, requestId));
 }

@@ -1,10 +1,10 @@
 import { limitOr429 } from "@/lib/server/limiter";
-import { apiDatabase, apiError, sameOrigin, sessionIdentity } from "@/lib/server/api-v1";
+import { apiDatabase, apiError, sameOrigin, sessionIdentity, withApiRequestId } from "@/lib/server/api-v1";
 
 export const dynamic = "force-dynamic";
 const ID = /^[a-f0-9]{32}$/;
 
-export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
+async function revokeKey(req: Request, ctx: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return apiError(403, "invalid_origin", "Request origin is not allowed.");
   const { id } = await ctx.params;
   if (!ID.test(id)) return apiError(404, "not_found", "API key not found.");
@@ -18,4 +18,8 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
     if (!rows.length) return apiError(404, "not_found", "API key not found.");
     return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
   } catch { return apiError(503, "api_unavailable", "API key management is temporarily unavailable."); }
+}
+
+export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  return withApiRequestId(() => revokeKey(req, ctx));
 }

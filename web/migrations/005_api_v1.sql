@@ -39,6 +39,59 @@ create table if not exists public.api_v1_usage (
 
 create index if not exists api_v1_usage_month on public.api_v1_usage (owner_id, month, status, expires_at);
 
+create table if not exists public.api_v1_idempotency (
+  owner_id text not null,
+  key_hash text not null check (key_hash ~ '^[a-f0-9]{64}$'),
+  fingerprint text not null check (fingerprint ~ '^[a-f0-9]{64}$'),
+  reservation_id text not null check (reservation_id ~ '^[a-f0-9]{32}$'),
+  status text not null check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  primary key (owner_id, key_hash)
+);
+
+create index if not exists api_v1_idempotency_expiry on public.api_v1_idempotency (expires_at);
+
+create or replace function public.reserve_api_v1_idempotency(p_owner_id text, p_key_hash text, p_fingerprint text, p_reservation_id text)
+returns text language plpgsql as $$
+declare v_status text; v_fingerprint text;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('api-v1-idempotency:' || p_owner_id || ':' || p_key_hash, 0));
+  with expired_rows as (
+    select ctid from public.api_v1_idempotency where expires_at <= now()
+      order by expires_at limit 100 for update skip locked
+  )
+  delete from public.api_v1_idempotency where ctid in (select ctid from expired_rows);
+  delete from public.api_v1_idempotency where owner_id = p_owner_id and key_hash = p_key_hash and expires_at <= now();
+  select status, fingerprint into v_status, v_fingerprint from public.api_v1_idempotency
+    where owner_id = p_owner_id and key_hash = p_key_hash;
+  if found then
+    if v_fingerprint <> p_fingerprint then return 'conflict'; end if;
+    return v_status;
+  end if;
+  insert into public.api_v1_idempotency (owner_id, key_hash, fingerprint, reservation_id, status)
+    values (p_owner_id, p_key_hash, p_fingerprint, p_reservation_id, 'pending');
+  return 'reserved';
+end;
+$$;
+
+create or replace function public.accept_api_v1_idempotency(p_owner_id text, p_key_hash text, p_fingerprint text, p_reservation_id text)
+returns void language plpgsql as $$
+declare v_updated integer;
+begin
+  update public.api_v1_idempotency set status = 'accepted'
+    where owner_id = p_owner_id and key_hash = p_key_hash and fingerprint = p_fingerprint and reservation_id = p_reservation_id
+      and status = 'pending' and expires_at > now();
+  get diagnostics v_updated = row_count;
+  if v_updated <> 1 then raise exception 'API idempotency reservation could not be accepted'; end if;
+end;
+$$;
+
+create or replace function public.release_api_v1_idempotency(p_owner_id text, p_key_hash text, p_reservation_id text)
+returns void language sql as $$
+  delete from public.api_v1_idempotency where owner_id = p_owner_id and key_hash = p_key_hash and reservation_id = p_reservation_id and status = 'pending';
+$$;
+
 create or replace function public.reserve_api_v1_call(p_owner_id text, p_month date, p_quota integer, p_id text)
 returns boolean language plpgsql as $$
 declare v_count integer;
@@ -71,6 +124,10 @@ end;
 $$;
 
 revoke all on public.api_v1_keys, public.api_v1_usage from public;
+revoke all on public.api_v1_idempotency from public;
 revoke all on function public.create_api_v1_key(text, text, text, text, text) from public;
 revoke all on function public.reserve_api_v1_call(text, date, integer, text) from public;
 revoke all on function public.settle_api_v1_call(text, text, boolean) from public;
+revoke all on function public.reserve_api_v1_idempotency(text, text, text, text) from public;
+revoke all on function public.accept_api_v1_idempotency(text, text, text, text) from public;
+revoke all on function public.release_api_v1_idempotency(text, text, text) from public;

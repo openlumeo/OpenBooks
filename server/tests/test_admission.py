@@ -1,5 +1,6 @@
 """Admission gate: limits at their exact boundaries, queue waits, ticket lifecycle and the OCR page estimate."""
 import asyncio
+import threading
 
 import pytest
 
@@ -150,6 +151,86 @@ def test_waiting_ticket_starts_once_a_slot_is_released():
     outcome = asyncio.run(waiter.wait_turn(never_disconnected))
 
     assert outcome == "ok" and waiter.state == "running"
+    waiter.release()
+
+
+def test_slot_release_from_worker_thread_wakes_a_waiter(monkeypatch):
+    monkeypatch.setattr("openbooks_server.admission.WAITER_FALLBACK_S", 5)
+    gate = Admission(max_inflight=1, max_queue=1, queue_timeout=2)
+    holder, waiter = gate.admit(0, 0), gate.admit(0, 0)
+    gate.try_start(holder)
+
+    async def scenario():
+        checking_disconnect = asyncio.Event()
+
+        async def disconnected() -> bool:
+            checking_disconnect.set()
+            return False
+
+        waiting = asyncio.create_task(waiter.wait_turn(disconnected))
+        await checking_disconnect.wait()
+        releaser = threading.Thread(target=holder.release)
+        releaser.start()
+        await asyncio.to_thread(releaser.join)
+        return await asyncio.wait_for(waiting, timeout=0.5)
+
+    outcome = asyncio.run(scenario())
+
+    assert outcome == "ok" and waiter.state == "running"
+    waiter.release()
+
+
+def test_cancelling_waiter_unregisters_its_wakeup(monkeypatch):
+    monkeypatch.setattr("openbooks_server.admission.WAITER_FALLBACK_S", 5)
+    gate = Admission(max_inflight=1, max_queue=1)
+    holder, waiter = gate.admit(0, 0), gate.admit(0, 0)
+    gate.try_start(holder)
+
+    async def scenario():
+        checking_disconnect = asyncio.Event()
+
+        async def disconnected() -> bool:
+            checking_disconnect.set()
+            return False
+
+        waiting = asyncio.create_task(waiter.wait_turn(disconnected))
+        await checking_disconnect.wait()
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+
+    asyncio.run(scenario())
+
+    assert not gate._waiters
+    waiter.release()
+    holder.release()
+
+
+def test_disconnect_on_wakeup_releases_waiter_without_starting_it(monkeypatch):
+    monkeypatch.setattr("openbooks_server.admission.WAITER_FALLBACK_S", 5)
+    gate = Admission(max_inflight=1, max_queue=1)
+    holder, waiter = gate.admit(0, 0), gate.admit(0, 0)
+    gate.try_start(holder)
+
+    async def scenario():
+        disconnected = False
+        checking_disconnect = asyncio.Event()
+
+        async def is_disconnected() -> bool:
+            checking_disconnect.set()
+            return disconnected
+
+        waiting = asyncio.create_task(waiter.wait_turn(is_disconnected))
+        await checking_disconnect.wait()
+        disconnected = True
+        releaser = threading.Thread(target=holder.release)
+        releaser.start()
+        await asyncio.to_thread(releaser.join)
+        return await asyncio.wait_for(waiting, timeout=0.5)
+
+    outcome = asyncio.run(scenario())
+
+    assert outcome == "disconnected" and waiter.state == "queued"
     waiter.release()
 
 

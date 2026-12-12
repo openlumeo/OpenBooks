@@ -61,6 +61,31 @@ it("isolates owners and meters an authenticated statement through revocation", a
     );
     expect((await reserve(1)).rows[0]?.allowed).toBe(true);
     expect((await reserve(2)).rows[0]?.allowed).toBe(false);
+
+    const keyHash = "c".repeat(64);
+    const fingerprint = "d".repeat(64);
+    const reserveIdempotency = (ownerId: string, bodyFingerprint: string, reservationId: string) => db.query<{ result: string }>(
+      "select public.reserve_api_v1_idempotency($1, $2, $3, $4) as result",
+      [ownerId, keyHash, bodyFingerprint, reservationId],
+    );
+    expect((await reserveIdempotency("firm-a", fingerprint, "1".repeat(32))).rows[0]?.result).toBe("reserved");
+    expect((await reserveIdempotency("firm-a", fingerprint, "2".repeat(32))).rows[0]?.result).toBe("pending");
+    expect((await reserveIdempotency("firm-a", "e".repeat(64), "3".repeat(32))).rows[0]?.result).toBe("conflict");
+    expect((await reserveIdempotency("firm-b", fingerprint, "4".repeat(32))).rows[0]?.result).toBe("reserved");
+    await db.query("select public.accept_api_v1_idempotency($1, $2, $3, $4)", ["firm-a", keyHash, fingerprint, "1".repeat(32)]);
+    expect((await reserveIdempotency("firm-a", fingerprint, "5".repeat(32))).rows[0]?.result).toBe("accepted");
+    await db.query("update public.api_v1_idempotency set expires_at = now() - interval '1 second' where owner_id = 'firm-b'");
+    expect((await reserveIdempotency("firm-b", fingerprint, "6".repeat(32))).rows[0]?.result).toBe("reserved");
+    await db.query("select public.release_api_v1_idempotency($1, $2, $3)", ["firm-b", keyHash, "4".repeat(32)]);
+    expect((await db.query<{ status: string }>("select status from public.api_v1_idempotency where owner_id = 'firm-b'")).rows[0]?.status).toBe("pending");
+    await db.query(`
+      insert into public.api_v1_idempotency (owner_id, key_hash, fingerprint, reservation_id, status, expires_at)
+      select 'expired-unrelated', md5(n::text) || md5('key' || n::text), md5('body' || n::text) || md5('body2' || n::text),
+        md5('reservation' || n::text), 'accepted', now() - interval '1 second'
+      from generate_series(1, 125) n
+    `);
+    expect((await reserveIdempotency("cleanup-trigger", "f".repeat(64), "7".repeat(32))).rows[0]?.result).toBe("reserved");
+    expect((await db.query<{ count: number }>("select count(*)::int as count from public.api_v1_idempotency where owner_id = 'expired-unrelated' and expires_at <= now()")).rows[0]?.count).toBe(25);
   } finally {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();

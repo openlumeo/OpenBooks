@@ -60,3 +60,9 @@
 ## 2026-12-09 scoped review agents
 
 Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-write), GPT-6.2 Sol at low effort. Re-run the six-case reviewer check with python harness/bench/review_smoke.py. Initial run classified 3/3 seeded defects and 3/3 controls correctly. Repository-scale performance remains unmeasured. Risk-coverage candidate selection now streams its input.
+
+## 2026-12-12 v1 HTTP API
+
+- Added shared response request IDs across v1 handlers, including errors and rate limits. Run requests forward the same ID to the engine.
+- Deduplicated usage and billing reads; API settings display actionable server errors with request IDs. HTTP API docs describe IDs and Idempotency-Key behavior (24-hour retention, 409 responses, no response replay).
+- Focused web tests: request ID, v1 run, and key lifecycle suites pass (10 tests); TypeScript typecheck passes.

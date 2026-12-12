@@ -5,12 +5,16 @@ import styles from "./settings.module.css";
 
 type Key = { id: string; name: string; prefix: string; last_used_at: string | null };
 type Billing = { month: string; calls: number; quota: number; remaining: number; resets_at: string };
+type ApiError = Error & { requestId?: string; status?: number };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/v1/" + path, { cache: "no-store", ...init });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new Error(body?.message || "API settings are unavailable. Try again.");
+    const error = new Error(body?.message || "API settings are unavailable. Try again.") as ApiError;
+    error.requestId = response.headers.get("request-id") ?? response.headers.get("x-request-id") ?? undefined;
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 }
@@ -38,8 +42,12 @@ export function ApiSettings() {
       if (signal.aborted) return;
       setKeys(list.keys);
       setBilling(summary);
-    }).catch(() => {
-      if (!signal.aborted) setError("Couldn’t load keys and usage. Check your connection or sign in again.");
+    }).catch((err) => {
+      if (!signal.aborted) {
+        const failure = err as ApiError;
+        const message = failure instanceof Error ? failure.message : "Could not load keys and usage.";
+        setError(failure.requestId ? `${message} (HTTP ${failure.status ?? "error"}; request ID: ${failure.requestId})` : message);
+      }
     }).finally(() => { if (!signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [refresh]);
@@ -65,7 +73,9 @@ export function ApiSettings() {
       }
       setConfirm("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn’t confirm the change. Refresh before retrying.");
+      const failure = err as ApiError;
+      const message = failure instanceof Error ? failure.message : "Could not confirm the change. Refresh before retrying.";
+      setError(failure.requestId ? `${message} (HTTP ${failure.status ?? "error"}; request ID: ${failure.requestId})` : message);
     } finally { setBusy(false); }
   }
 

@@ -1,10 +1,10 @@
 import { readSmallJson } from "@/lib/guards";
 import { limitOr429 } from "@/lib/server/limiter";
-import { apiDatabase, apiError, newApiKey, sameOrigin, sessionIdentity } from "@/lib/server/api-v1";
+import { apiDatabase, apiError, newApiKey, sameOrigin, sessionIdentity, withApiRequestId } from "@/lib/server/api-v1";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+async function listKeys(req: Request) {
   const limited = await limitOr429(req, "apiV1Read");
   if (limited) return limited;
   try {
@@ -16,7 +16,9 @@ export async function GET(req: Request) {
   } catch { return apiError(503, "api_unavailable", "API key management is temporarily unavailable."); }
 }
 
-export async function POST(req: Request) {
+export async function GET(req: Request) { return withApiRequestId(() => listKeys(req)); }
+
+async function createKey(req: Request) {
   if (!sameOrigin(req)) return apiError(403, "invalid_origin", "Request origin is not allowed.");
   const limited = await limitOr429(req, "apiV1Keys");
   if (limited) return limited;
@@ -38,3 +40,5 @@ export async function POST(req: Request) {
     return Response.json({ id: result.id, name: result.name, prefix: result.prefix, created_at: result.created_at, key: key.token }, { status: 201, headers: { "cache-control": "no-store" } });
   } catch { return apiError(503, "api_unavailable", "API key management is temporarily unavailable."); }
 }
+
+export async function POST(req: Request) { return withApiRequestId(() => createKey(req)); }
