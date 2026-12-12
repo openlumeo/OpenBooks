@@ -25,6 +25,7 @@ export function Playground() {
   const [state, setState] = useState<RunState>({ kind: "idle" });
   const [selected, setSelected] = useState<(typeof documents)[number][0]>("ok_bank_csv");
   const active = useRef<AbortController | null>(null);
+  const catalog = useRef<Awaited<ReturnType<typeof getSamples>> | null>(null);
 
   async function runSample([id, name]: typeof documents[number]) {
     active.current?.abort();
@@ -33,7 +34,8 @@ export function Playground() {
     const { signal } = controller;
     setState({ kind: "running", name, stages: [] });
     try {
-      const sample = (await getSamples()).find(item => item.id === id);
+      catalog.current ??= await getSamples();
+      const sample = catalog.current.find(item => item.id === id);
       if (signal.aborted) return;
       if (!sample) throw new Error("Sample unavailable");
       const file = await fetchSampleFile(sample, signal);
@@ -49,7 +51,9 @@ export function Playground() {
       }
       throw new Error("Incomplete run");
     } catch (error) {
-      if (!signal.aborted) setState({ kind: "error", message: error instanceof Error && error.message ? error.message : "Engine unavailable. Try again shortly." });
+      if (signal.aborted) return;
+      catalog.current = null;
+      setState({ kind: "error", message: error instanceof Error && error.message ? error.message : "Engine unavailable. Try again shortly." });
     }
   }
 
@@ -83,7 +87,7 @@ export function Playground() {
             <button type="button" className={`btn btn-primary-landing ${styles.testButton}`}
               disabled={state.kind === "running"}
               onClick={() => { const item = documents.find(document => document[0] === selected); if (item) void runSample(item); }}>
-              <Play size={16} aria-hidden="true" />{state.kind === "running" ? "Processing…" : "Test a file"}
+              <Play size={16} aria-hidden="true" />{state.kind === "running" ? "Processing…" : state.kind === "error" ? "Retry sample" : "Test a file"}
             </button>
           </div>
           <div role="tabpanel" id={tabIds("pg", tab).panel} aria-labelledby={tabIds("pg", tab).tab}

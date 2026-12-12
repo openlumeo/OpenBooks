@@ -1,0 +1,45 @@
+---
+title: HTTP API keys, usage and billing
+description: Create a server API key, submit bank statements as multipart requests, check monthly usage and revoke an integration’s access in Open Books.
+---
+
+This API is in preview. Use the base URL of a deployment where v1 has been enabled. For a self-hosted engine, see the [engine API](/docs/engine-api).
+
+## Create a key
+
+Sign in and open [API keys](/app/settings/api). Name the integration and save the key in your server's secret manager when it appears. You can have up to ten active keys. To rotate one, create a replacement, verify it with a usage query and revoke the old key.
+
+Keep keys out of browser code, URLs and logs. Each key can submit files and read the account’s usage and billing summary. Only a signed-in session can create, list or revoke keys.
+
+## Check usage before submitting a file
+
+Set `OPENBOOKS_BASE_URL` to the HTTPS origin and inject `OPENBOOKS_API_KEY` from your secret manager.
+
+~~~bash
+curl --fail-with-body -H "Authorization: Bearer $OPENBOOKS_API_KEY" \
+  "$OPENBOOKS_BASE_URL/api/v1/usage"
+~~~
+
+The response includes `month`, `calls`, `quota`, `remaining` and `resets_at`. Use `GET /api/v1/billing` for the same fields plus `charges: 0` and `currency: null`. No payment is collected. The preview allows 100 accepted run requests per account per UTC calendar month. Pending runs temporarily reserve capacity.
+
+## Submit a statement
+
+Download the [synthetic CSV](/examples/statement.csv) as `statement.csv`.
+
+~~~bash
+curl --fail-with-body --no-buffer -H "Authorization: Bearer $OPENBOOKS_API_KEY" \
+  -F 'files=@statement.csv' \
+  -F 'params={"currency":"INR","date_order":"dmy","opening":"1000.00"}' \
+  "$OPENBOOKS_BASE_URL/api/v1/runs"
+~~~
+
+Send one to ten files as repeated `files` fields. The entire multipart body must fit within 4 MiB and include Content-Length. Optional `params` applies to all files. Use `file_params` for overrides keyed by zero-based file index.
+
+An upstream 2xx response counts once per request, including a stream that later reports a refusal. Check the final [document status](/docs/output-contract) before using any data. A connection failure after acceptance can still count. Avoid blind retries.
+
+| Response | What to do |
+| --- | --- |
+| 401 | Check the bearer key or replace a revoked key. |
+| 411 or 413 | Supply the length or reduce the total upload size. |
+| 429 | Check monthly usage and respect Retry-After when present. |
+| 502 or 503 | Check service availability and usage before resubmitting. |

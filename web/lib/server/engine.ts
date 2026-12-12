@@ -20,6 +20,7 @@ function failedBeforeSending(error: unknown): boolean {
 
 export async function engineFetch(path: `/v1/${string}`, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
+  headers.set("user-agent", "OpenBooks/1.0");
   if (ENGINE_KEY) headers.set("x-openbooks-key", ENGINE_KEY);
   if (!headers.has("x-request-id")) headers.set("x-request-id", crypto.randomUUID());
   const replayable = !(init.body && typeof (init.body as ReadableStream).getReader === "function");

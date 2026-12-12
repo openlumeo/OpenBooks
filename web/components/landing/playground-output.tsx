@@ -176,6 +176,7 @@ export function PlaygroundOutput({ tab, state }: { tab: PlaygroundTab; state: Ru
   if (state.kind === "running") {
     return (
       <>
+        <p role="status">{state.stages.length ? "Checking " : "Loading "}{state.name}…</p>
         {tab === "model" ? <p>Reading column roles...</p> : <ol className={styles.stages}>
           {STAGES.map((s) => (
             <li key={s} data-done={state.stages.includes(s)}>
