@@ -11,7 +11,6 @@ import { Products } from "@/components/landing/products";
 import { FinanceIndustry } from "@/components/landing/finance-industry";
 import { OcrShowcase } from "@/components/landing/ocr-showcase";
 import { Faq } from "@/components/landing/faq";
-import { FinalCta } from "@/components/landing/final-cta";
 
 const description = statementSummary;
 
@@ -37,7 +36,6 @@ export default function LandingPage() {
         <FinanceIndustry />
         <OcrShowcase />
         <Faq />
-        <FinalCta />
       </main>
       <StructuredData
         data={{
