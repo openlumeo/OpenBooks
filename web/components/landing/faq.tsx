@@ -6,7 +6,7 @@ import styles from "./faq.module.css";
 
 export function Faq() {
   return (
-    <Section id="faq" heading="Bank statement review for CA firms">
+    <Section id="faq" heading="Questions about document processing">
       <div className={styles.list}>
         <StructuredData data={{
           "@context": "https://schema.org",

@@ -15,11 +15,13 @@ import { Architecture } from "@/components/landing/architecture";
 import { RunsAnywhere } from "@/components/landing/runs-anywhere";
 import { FinanceIndustry } from "@/components/landing/finance-industry";
 import { Faq } from "@/components/landing/faq";
+import { Products } from "@/components/landing/products";
+import { FinalCta } from "@/components/landing/final-cta";
 
 const description = statementSummary;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bank Statement Verification for CA Firms | Open Books",
+  title: "Financial Statement Verification | Open Books",
   description,
   path: "/",
 });
@@ -34,12 +36,12 @@ export default function LandingPage() {
         <Hero />
         <Playground />
         <ProofStrip />
-        <Downloads />
+        <Products />
+        <FinanceIndustry />
         <section id="how-it-works" className={styles.guide}>
           <h2 className="t-display t-h2">From statement to checked rows.</h2>
           <DocumentPreview />
         </section>
-        <FinanceIndustry />
         <div className={styles.verification}>
           <Workflow />
           <OutputSchema />
@@ -48,10 +50,12 @@ export default function LandingPage() {
         <Pipeline />
         <Architecture />
         <RunsAnywhere />
+        <Downloads />
         <div className={styles.inset}>
           <a id="sdk" className="lp-link" href="/docs">Integration docs →</a>
         </div>
         <Faq />
+        <FinalCta />
       </main>
       <StructuredData
         data={{
@@ -84,8 +88,8 @@ export default function LandingPage() {
           "@id": siteUrl.href + "#software",
           publisher: { "@id": siteUrl.href + "#organization" },
           sameAs: ["https://github.com/openlumeo/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
-          audience: { "@type": "BusinessAudience", audienceType: "Accounting and CA firms" },
-          featureList: ["Bank statement extraction", "Closing balance checks", "Source references"],
+          audience: { "@type": "BusinessAudience", audienceType: "People and teams reviewing financial statements" },
+          featureList: ["Financial statement verification", "Source tracing", "Misplaced value detection", "Arithmetic checks"],
           applicationCategory: "FinanceApplication",
           operatingSystem: "Web",
         }}

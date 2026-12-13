@@ -1,4 +1,4 @@
-.preview {
+﻿.preview {
   --preview-mint: var(--accent, #8df2c2);
   --preview-ink: var(--text, #e8eee9);
   --preview-muted: var(--text-muted, #88948f);
@@ -64,7 +64,7 @@
 .lumeoTag { position: absolute; z-index: 4; top: 52px; right: 15px; display: flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #72cbaa66; border-radius: 2px; color: #31715b; background: #f4fff8ed; box-shadow: 0 4px 12px #203a2b18; font-size: 6px; letter-spacing: .1em; }
 .lumeoTag i, .readStatus i { width: 6px; height: 6px; border-radius: 50%; background: #48c899; }
 .paperFoot { position: absolute; right: 23px; bottom: 13px; left: 23px; padding-top: 7px; border-top: 1px solid #e0e2dc; font-size: 6px; }
-.readStatus { position: absolute; bottom: 22px; left: 50%; display: flex; align-items: center; gap: 8px; color: #a9b7ae; font: 9px var(--font-mono, monospace); letter-spacing: .04em; transform: translateX(-50%); white-space: nowrap; }
+.readStatus { position: absolute; bottom: 12px; left: 50%; display: flex; align-items: center; gap: 8px; color: var(--preview-ink); font: 14px var(--font-mono, monospace); letter-spacing: .04em; transform: translateX(-50%); white-space: nowrap; }
 .readStatus span { margin-left: 7px; color: var(--preview-mint); }
 .story { display: grid; grid-template-columns: 1fr minmax(180px, .65fr); align-items: center; gap: 28px; padding: 21px clamp(18px, 4vw, 46px) 24px; border-top: 1px solid var(--preview-line); }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -72,12 +72,12 @@
 .steps button:hover, .steps button:focus-visible { color: var(--preview-ink); }
 .steps button:focus-visible { outline: 2px solid var(--preview-mint); outline-offset: 3px; }
 .steps button.active { color: var(--preview-ink); }
-.stepNumber { color: var(--preview-muted); font: 9px var(--font-mono, monospace); }
+.stepNumber { color: var(--preview-muted); font: 14px var(--font-mono, monospace); }
 .active .stepNumber { color: var(--preview-mint); }
-.stepTitle { font: 500 12px/1.25 var(--font-body, sans-serif); }
-.description { min-height: 36px; max-width: 310px; margin: 0; color: var(--preview-muted); font: 11px/1.6 var(--font-body, sans-serif); }
+.stepTitle { font: 600 15px/1.25 var(--font-body, sans-serif); }
+.description { min-height: 4.5em; max-width: 36ch; margin: 0; color: var(--preview-muted); font: 15px/1.5 var(--font-body, sans-serif); }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-@keyframes scan { from { top: 42px; } to { top: 245px; } }
+@keyframes scan { from { transform:translateY(0); } to { transform:translateY(203px); } }
 @media (max-width: 680px) {
   .stage { min-height: 350px; padding: 24px 8px 58px; }
   .carousel { height: 260px; }
@@ -91,17 +91,38 @@
   .row { min-height: 19px; }
   .paperFoot { right: 17px; left: 17px; }
   .story { grid-template-columns: 1fr; gap: 17px; padding: 17px 14px 20px; }
-  .steps { gap: 1px; }
+  .steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
   .steps button { padding: 0 5px; min-height: 43px; gap: 7px; }
-  .stepTitle { font-size: 10px; }
-  .description { min-height: 36px; max-width: none; }
+
+  .description { min-height: 6em; max-width: none; }
 }
 @media (max-width: 380px) {
-  .stepTitle { font-size: 9px; }
+
   .steps button { padding-inline: 3px; }
   .tableHead, .row { grid-template-columns: 39px minmax(0, 1fr) 66px; column-gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page { transition: none; }
   .scanBeam { animation: none; top: 145px; }
+}
+.readStatus button {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border:1px solid var(--preview-line);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--preview-ink);
+  cursor:pointer;
+}
+.readStatus button:hover { color:var(--preview-mint); }
+.steps button.active { border-color:var(--preview-mint); }
+@media(max-width:980px) {
+  .story { grid-template-columns:1fr; gap:18px; }
+  .description { max-width:none; }
+}
+@media(max-width:380px) {
+  .readStatus { gap:4px; letter-spacing:0; }
+  .readStatus span { margin-left:0; }
 }

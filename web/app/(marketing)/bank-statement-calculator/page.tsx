@@ -6,7 +6,7 @@ import { BalanceCheck } from "./balance-check";
 import styles from "./page.module.css";
 
 const title = "Bank Statement Balance Calculator";
-const description = "Check a bank statement’s closing balance from opening balance, credits and debits. Try a ₹1 mismatch example or enter your own totals without uploading a file.";
+const description = "Check a bank statement’s closing balance from opening balance, credits and debits. Enter your own totals without uploading a file.";
 const path = "/bank-statement-calculator";
 export const metadata = pageMetadata({ title, description, path });
 
@@ -19,12 +19,12 @@ export default function CalculatorPage() {
       <BalanceCheck />
       <section className={styles.example}>
         <div>
-          <h2>Why is my closing balance off by ₹1?</h2>
-          <p>In this example, ₹1,000 + ₹6,857 − ₹2,757 gives ₹5,100. The bank reports ₹5,101. The calculated balance is ₹1 lower.</p>
-          <p>Check that the dates cover the same period. Compare each row with the original, starting where the running balance first differs. Look for an omitted credit, a duplicate debit or a misread decimal.</p>
+          <h2>What can cause a balance mismatch?</h2>
+          <p>A misplaced value, omitted entry, duplicate entry or misread decimal can change the calculated balance.</p>
+          <p>Check that the dates cover the same period. Compare each row with the original, starting where the running balance first differs. Trace the value to its source before exporting.</p>
           <Link href="/docs/quickstart">Trace a sample transaction to its source</Link>
         </div>
-        <Image src="/examples/review.svg" width={340} height={300} alt="Open Books holds the sample export because the calculated and printed balances differ by one rupee." />
+        <Image src="/examples/review.svg" width={340} height={300} alt="Statement review showing a value shifted into the wrong column and flagged for a source check." />
       </section>
       <section>
         <h2>Is this a full bank reconciliation?</h2>

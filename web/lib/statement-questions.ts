@@ -1,12 +1,12 @@
 export const questions: readonly { question: string; answer: string; href?: string }[] = [
   {
-    question: "How can a CA firm check a bank statement before month-end close?",
-    answer: "Open Books extracts transactions and compares the opening balance plus credits minus debits with the printed closing balance. If the figures disagree, it blocks the export. For a verified statement, reviewers can trace individual amounts to a source page or row.",
+    question: "How can a team review a bank statement before close?",
+    answer: "Run the statement through Open Books to extract transactions, compare the statement arithmetic and trace values to their source page or row. If the figures disagree, export is blocked. Review the cited rows, investigate the difference, then rerun before posting.",
     href: "/docs/quickstart",
   },
   {
     question: "Does a matching balance prove every entry is correct?",
-    answer: "No. Two errors can cancel each other out. A balance check tests the arithmetic within a statement. Your team still needs to compare the entries with the client ledger and review unusual transactions.",
+    answer: "No. Errors can cancel each other out, and a value in the wrong column may not be caught by arithmetic checks. Compare entries with the relevant ledger and review unusual transactions against their source.",
     href: "/docs/output-contract",
   },
   {
@@ -15,11 +15,12 @@ export const questions: readonly { question: string; answer: string; href?: stri
   },
   {
     question: "What happens when a file does not tie out?",
-    answer: "You get a typed refusal, such as BALANCE_MISMATCH, with the reason. No data is released.",
+    answer: "Open Books returns a typed refusal such as BALANCE_MISMATCH and blocks export. Check the cited rows against the statement, correct any extraction issue, and rerun. If the source itself is unclear, resolve it before posting.",
   },
   {
     question: "Which files can I use?",
-    answer: "CSV, OFX, QFX, MT940, camt.053 XML, PDF, scans and Excel. Word files are not supported yet.",
+    answer: "Supported inputs include CSV, OFX, QFX, STA, MT940, TXT, CAMT.053 XML, PDF (including scans via OCR), PNG, JPG and XLSX. Size limits depend on input type and hosting setup; check the supported formats and limits guide before processing a large file. Word files are not supported.",
+    href: "/docs/supported-formats-and-limits",
   },
   {
     question: "Can I run it myself?",
@@ -35,7 +36,7 @@ export const questions: readonly { question: string; answer: string; href?: stri
     href: "/docs/data-handling",
   },
   {
-    question: "Can you deploy Open Books for our firm?",
-    answer: "Yes. Lumeo engineers work with your team to understand your files and review process, then deploy Open Books in your VPC or on your own servers.",
+    question: "Can Open Books be deployed for our team?",
+    answer: "Yes. Book a deployment call with Lumeo to discuss your files and review process, then plan a deployment in your VPC or on-premises with your team.",
   },
 ];

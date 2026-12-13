@@ -7,11 +7,11 @@ export function Pipeline() {
   return (
     <Section
       id="pipeline"
-      heading="One workflow for PDFs and spreadsheets."
+      heading="PDF or CSV in. Checked records out."
       aside={<a className="lp-link" href="/docs/engine-api">Read the API guide →</a>}
     >
       <p className="t-lede">
-        Check the balance before exporting your records.
+        Open Books extracts statement data, classifies and splits records, then checks the balance before producing source-linked JSON.
       </p>
       <figure className={`lp-glass ${styles.figure}`}>
         <div className={styles.diagram}>
@@ -42,15 +42,14 @@ export function Pipeline() {
           </div>
           <div className={styles.outputs}>
             <div className={`${styles.output} ${styles.primary}`}>
-              <p className={styles.label}>STRUCTURED OUTPUT</p>
-              <strong>Ready to use</strong>
-              <span className={styles.json}>{'{'}&nbsp; "date": …, "amount": …&nbsp; {'}'}</span>
-              <span className={styles.outputTag}>JSON</span>
+              <span className={styles.badge}>Available now</span>
+              <strong>Structured JSON</strong>
+              <p>Date and amount records, linked to their source.</p>
             </div>
-            <div className={styles.output}>
-              <p className={styles.label}>DIRECT EXPORT · IN DEVELOPMENT</p>
+            <div className={`${styles.output} ${styles.planned}`}>
+              <span className={styles.badge}>In development</span>
               <strong>Tally and SAP</strong>
-              <span className={styles.outputNote}>Accounting and ERP integrations</span>
+              <p>Direct export to accounting and ERP tools.</p>
             </div>
           </div>
         </div>

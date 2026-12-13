@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -44,9 +44,6 @@ export function LandingNav() {
           <BrandLockup markSize={26} />
         </Link>
         <div className={styles.links}>
-          <Link href="#playground" className={styles.link}>Playground</Link>
-          <Link href="#finance" className={`${styles.link} ${styles.firms}`}>For firms</Link>
-          <Link href="#how-it-works" className={styles.link}>How it works</Link>
           <Link href="/docs" className={styles.link}>Docs</Link>
         </div>
         <div className={styles.right}>

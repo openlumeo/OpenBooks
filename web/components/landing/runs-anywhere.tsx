@@ -51,7 +51,7 @@ export function RunsAnywhere() {
   return (
     <Section id="runs-anywhere" heading="Choose where your files are processed.">
       <p className={`t-lede ${sectionStyles.lede}`}>
-        CA firms, CPA firms and fintech teams can book a walkthrough with Lumeo. Bring a sample document and we’ll plan deployment in your VPC or on-premises.
+        Choose a hosted workspace, run Open Books in your own environment, or book a deployment call to plan a VPC or on-premises setup for your team.
       </p>
       <FirmCall className="btn btn-primary-landing" />
       <ul className={styles.grid}>

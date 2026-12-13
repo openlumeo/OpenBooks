@@ -26,6 +26,7 @@
     "@neon/env": "^2.1.8",
     "@neondatabase/serverless": "^1.2.1",
     "@types/mdx": "^2.0.14",
+    "animejs": "^4.5.0",
     "decimal.js": "^10.6.0",
     "fumadocs-core": "16.19.5",
     "fumadocs-mdx": "15.6.4",

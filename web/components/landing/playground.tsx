@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fetchSampleFile, getSamples, runFiles } from "@/lib/engine-client";
-import { FileSearch, Play } from "lucide-react";
+import { ArrowRight, Upload } from "lucide-react";
 import { TabList, tabIds } from "./tab-list";
-import { TABS, type PlaygroundTab, type RunState } from "./playground-data";
+import { isAccepted, TABS, type PlaygroundTab, type RunState } from "./playground-data";
 import { PlaygroundOutput } from "./playground-output";
-import { ProductSuite } from "./product-suite";
 import art from "./playground-stage.module.css";
 import styles from "./playground.module.css";
 
-const tools = TABS.filter(item => item.id !== "model");
+type Tool = Exclude<PlaygroundTab, "model">;
+const tools = TABS.filter((item): item is { id: Tool; label: string } => item.id !== "model");
 const documents = [
   ["ok_bank_csv", "Bank statement", "CSV"],
   ["ok_pdf_text", "Bank statement", "PDF"],
@@ -20,27 +20,66 @@ const documents = [
   ["bad_bank_balance_break", "Balance mismatch", "CSV"],
 ] as const;
 
+const allowed = [".pdf", ".csv", ".xlsx"];
+const instructions = {
+  extract: "Trace extracted values to their source",
+  classify: "Identify the document type and layout",
+  split: "Group rows by the size you choose",
+  parse: "Parse dates and values into rows",
+};
+
+type SampleChoice = typeof documents[number];
+
 export function Playground() {
-  const [tab, setTab] = useState<PlaygroundTab>("extract");
+  const [tab, setTab] = useState<Tool>("extract");
   const [state, setState] = useState<RunState>({ kind: "idle" });
-  const [selected, setSelected] = useState<(typeof documents)[number][0]>("ok_bank_csv");
+  const [selected, setSelected] = useState<SampleChoice | File>(documents[0]);
+  const [dragging, setDragging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const sample = selected instanceof File ? null : selected;
   const active = useRef<AbortController | null>(null);
   const catalog = useRef<Awaited<ReturnType<typeof getSamples>> | null>(null);
 
-  async function runSample([id, name]: typeof documents[number]) {
+  function choose(choice: SampleChoice | File) {
+    active.current?.abort();
+    setSelected(choice);
+    setState({ kind: "idle" });
+  }
+
+  function chooseFile(files: FileList | null) {
+    if (!files?.length) return;
+    const file = files[0];
+    if (files.length !== 1 || !file || !isAccepted(file.name, allowed) || !file.size || file.size > 20 * 1024 * 1024) {
+      active.current?.abort();
+      setState({ kind: "error", message: "Choose one non-empty PDF, CSV or XLSX file up to 20 MB. Your previous selection is still active." });
+      return;
+    }
+    choose(file);
+  }
+
+  async function run() {
+    const name = selected instanceof File ? selected.name : selected[1];
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
     setState({ kind: "running", name, stages: [] });
     try {
-      catalog.current ??= await getSamples();
-      const sample = catalog.current.find(item => item.id === id);
-      if (signal.aborted) return;
-      if (!sample) throw new Error("Sample unavailable");
-      const file = await fetchSampleFile(sample, signal);
-      for await (const event of runFiles([file], sample.params, {}, signal)) {
+      let file: File;
+      let params = {};
+      if (selected instanceof File) {
+        file = selected;
+      } else {
+        catalog.current ??= await getSamples();
         if (signal.aborted) return;
+        const entry = catalog.current.find(item => item.id === selected[0]);
+        if (!entry) throw new Error("Sample unavailable. Choose another sample or upload a file.");
+        file = await fetchSampleFile(entry, signal);
+        params = entry.params;
+      }
+      for await (const event of runFiles([file], params, {}, signal)) {
+        if (signal.aborted) return;
+        if (event.type === "error") throw new Error(event.message);
         if (event.type === "stage") {
           setState(previous => previous.kind === "running"
             ? { ...previous, stages: [...previous.stages, event.stage] } : previous);
@@ -49,7 +88,7 @@ export function Playground() {
           return;
         }
       }
-      throw new Error("Incomplete run");
+      throw new Error("No result was returned. Please try again.");
     } catch (error) {
       if (signal.aborted) return;
       catalog.current = null;
@@ -67,35 +106,45 @@ export function Playground() {
           <div className={art.halftone} />
           <div className={art.vignette} />
         </div>
-        <div className={styles.bar}>
-          <TabList items={tools} value={tab} onChange={setTab} label="Try Open Books on a sample" idBase="pg" />
-        </div>
-        <div className={styles.body}>
-          <div className={styles.input}>
-            <div className={styles.sampleHeading}>
-              <FileSearch className={styles.dropIcon} aria-hidden="true" />
-              <div><strong>Choose a sample</strong><span>See how the engine reads a document.</span></div>
+        <div className={styles.console}>
+          <div className={styles.bar}>
+            <TabList items={tools} value={tab} onChange={setTab} label="Document tools" idBase="pg" />
+          </div>
+          <div className={styles.body}>
+            <div className={styles.command}>
+              <span>{instructions[tab]}</span>
+              <button type="button" disabled={state.kind === "running"} onClick={run}>
+                {state.kind === "running" ? "Running…" : "Run"} <ArrowRight size={18} aria-hidden="true" />
+              </button>
             </div>
-            <div className={styles.sampleGrid} role="group" aria-label="Sample documents">
+            <input hidden type="file" ref={picker} accept={allowed.join(",")} onChange={event => {
+              chooseFile(event.target.files);
+              event.target.value = "";
+            }} />
+            <button type="button" className={styles.drop} data-drag={dragging}
+              onClick={() => picker.current?.click()}
+              onDragOver={event => { event.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={event => { event.preventDefault(); setDragging(false); chooseFile(event.dataTransfer.files); }}>
+              <Upload size={24} aria-hidden="true" />
+              <strong>{selected instanceof File ? selected.name : "Drop a document here or click to browse"}</strong>
+              <span>{selected instanceof File ? "Your file is ready · Run to process it" : "Upload one PDF, CSV or XLSX · Up to 20 MB"}</span>
+            </button>
+            <div className={styles.samples} role="group" aria-label="Sample documents">
+              <span>Select a sample, then Run</span>
               {documents.map(item => (
-                <button key={item[0]} type="button" className={styles.document}
-                  aria-pressed={selected === item[0]} onClick={() => { active.current?.abort(); setSelected(item[0]); setState({ kind: "idle" }); }}>
-                  {item[1]} <small>{item[2]}</small>
+                <button type="button" key={item[0]} aria-pressed={sample === item} onClick={() => choose(item)}>
+                  {item[1]} <span>{item[2]}</span>
                 </button>
               ))}
             </div>
-            <button type="button" className={`btn btn-primary-landing ${styles.testButton}`}
-              disabled={state.kind === "running"}
-              onClick={() => { const item = documents.find(document => document[0] === selected); if (item) void runSample(item); }}>
-              <Play size={16} aria-hidden="true" />{state.kind === "running" ? "Processing…" : state.kind === "error" ? "Retry sample" : "Test a file"}
-            </button>
-          </div>
-          <div role="tabpanel" id={tabIds("pg", tab).panel} aria-labelledby={tabIds("pg", tab).tab}
-            tabIndex={0} className={`${styles.output} ${styles.pane}`} aria-busy={state.kind === "running"}>
-            <PlaygroundOutput tab={tab} state={state} />
+            <div role="tabpanel" id={tabIds("pg", tab).panel} aria-labelledby={tabIds("pg", tab).tab}
+              tabIndex={0} className={state.kind === "idle" ? styles.idle : styles.pane} aria-busy={state.kind === "running"}>
+              {state.kind === "idle" ? <span role="status">Ready to run · {selected instanceof File ? selected.name : selected[1] + " " + selected[2]}</span>
+                : <PlaygroundOutput tab={tab} state={state} />}
+            </div>
           </div>
         </div>
-        <ProductSuite id={tab as Exclude<PlaygroundTab, "model">} onSelect={setTab} />
       </div>
     </section>
   );

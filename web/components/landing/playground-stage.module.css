@@ -1,6 +1,20 @@
-.backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
-.glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 18% 22%,var(--mint-soft),transparent 70%),radial-gradient(50% 45% at 86% 78%,var(--lav-soft),transparent 70%),radial-gradient(40% 36% at 55% 12%,var(--mint-soft),transparent 72%)}
-.halftone{position:absolute;inset:-12%;opacity:.23;background:radial-gradient(36% 32% at 22% 30%,var(--accent),transparent 72%),radial-gradient(40% 36% at 80% 70%,var(--accent-2),transparent 74%),radial-gradient(28% 24% at 64% 16%,var(--accent),transparent 70%),radial-gradient(32% 28% at 12% 86%,var(--accent-2),transparent 70%),conic-gradient(from 200deg at 50% 55%,var(--accent) 0deg,transparent 70deg,var(--accent-2) 150deg,transparent 230deg,var(--accent) 360deg);-webkit-mask-image:radial-gradient(circle,var(--text) 1.1px,transparent 1.5px);mask-image:radial-gradient(circle,var(--text) 1.1px,transparent 1.5px);-webkit-mask-size:6px 6px;mask-size:6px 6px;animation:pg-drift 48s ease-in-out infinite alternate;will-change:transform}
-.vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,color-mix(in srgb,var(--bg) 88%,transparent) 100%)}
-@keyframes pg-drift{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,-3%,0) scale(1.05)}}
-@media (prefers-reduced-motion: reduce){.halftone{animation:none;will-change:auto}}
+﻿.backdrop { position:absolute; inset:0; z-index:-1; pointer-events:none; background:var(--bg); }
+.glow, .halftone, .vignette { position:absolute; inset:0; }
+.glow {
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 12%,var(--mint-soft),transparent),
+    radial-gradient(ellipse 55% 60% at 92% 82%,var(--lav-soft),transparent);
+}
+.halftone {
+  background:
+    radial-gradient(ellipse 48% 24% at 12% 60%,var(--accent),transparent),
+    radial-gradient(ellipse 44% 27% at 78% 0%,var(--accent-2),transparent),
+    radial-gradient(ellipse 42% 25% at 95% 67%,var(--accent),transparent),
+    radial-gradient(ellipse 42% 25% at 25% 100%,var(--accent-2),transparent);
+  mask-image:radial-gradient(circle,#000 1px,transparent 1.7px);
+  mask-size:4px 4px;
+  opacity:.8;
+}
+.vignette {
+  background:linear-gradient(115deg,var(--mint-soft),transparent 42%,var(--lav-soft));
+}

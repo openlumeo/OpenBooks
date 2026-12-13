@@ -7,9 +7,9 @@ import { Section } from "./section";
 import styles from "./architecture.module.css";
 
 const stages = [
-  { title: "Read", icon: FileText, rows: [["Source", "January.pdf"], ["Page", "01"], ["Closing balance", "₹5,100.40"]] },
-  { title: "Map", icon: Columns3, rows: [["Opening", "1,000.00"], ["Credits", "+6,857.26"], ["Debits", "−2,756.86"]] },
-  { title: "Verify", icon: Calculator, rows: [["Calculated", "5,100.40"], ["Printed", "5,100.40"], ["Difference", "₹0.00"]] },
+  { title: "Read", icon: FileText, rows: [["Source", "sample.pdf"], ["Page", "01"], ["Final value", "5,100"]] },
+  { title: "Map", icon: Columns3, rows: [["Starting value", "1,000"], ["Added values", "+6,857"], ["Removed values", "−2,757"]] },
+  { title: "Verify", icon: Calculator, rows: [["Calculated", "5,100"], ["Printed", "5,100"], ["Difference", "0"]] },
   { title: "Release", icon: Braces, rows: [] },
 ];
 
@@ -18,9 +18,9 @@ export function Architecture() {
 
 
   return (
-    <Section id="architecture" heading="How Open Books verifies a file."
+    <Section id="architecture" heading="From statement page to checked JSON."
       aside={<Link className="lp-link" href="/docs/architecture">Architecture guide →</Link>}>
-      <p className="t-lede">Follow a statement from the first page to verified JSON. If the totals disagree, Open Books returns a refusal code.</p>
+      <p className="t-lede">Extract fields, map values, and check starting value + added values − removed values against the printed result. A mismatch returns a refusal code.</p>
       <div className={styles.flow} role="group" aria-label="Sample verification stages">
         {stages.map(({title, icon: Icon, rows}, i) => (
           <div key={title} className={styles.stage} data-active={active === i}>
@@ -33,7 +33,7 @@ export function Architecture() {
               <div>
                 {rows.length ? <dl>{rows.map(([key,value]) =>
                   <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
-                )}</dl> : <pre>{JSON.stringify({ status: "ok", closing: "5100.40", currency: "INR" }, null, 2)}</pre>}
+                )}</dl> : <pre>{JSON.stringify({ status: "ok", result: 5100 }, null, 2)}</pre>}
               </div>
             </div>
           </div>

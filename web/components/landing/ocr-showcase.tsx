@@ -86,18 +86,18 @@ export function OcrShowcase() {
 
   const sample = scripts[index] ?? scripts[0]!;
   return (
-    <Section id="ocr" heading="Different scripts. The same balance check."
+    <Section id="ocr" heading="Scanned PDFs: OCR, then verify."
       aside={<a href="https://arxiv.org/html/2611.38018v1" target="_blank" rel="noopener noreferrer">OCRia research ↗</a>}>
       <div className={styles.stage}>
         <div className={styles.copy}>
-          <h3 className="t-card-title">Read the page, then rebuild the table.</h3>
-          <p>LiteParse reads embedded PDF text first. For scans, OCRia-nano-1 detects text lines and routes each script to a reader. LayoutNet groups the results into rows and columns.</p>
+          <h3 className="t-card-title">OCR extracts text and page positions.</h3>
+          <p>LiteParse reads embedded PDF text first. For scans, OCRia-nano-1 detects text lines and routes each script to a reader. LayoutNet groups results into rows and columns. OCR can misread text; verification requires a supported statement layout.</p>
           <div className={styles.choices} role="group" aria-label="Example script">
             {scripts.map((s, i) => (
               <button key={s.lang} type="button" aria-pressed={s === sample} onClick={() => { setIndex(i); }}>{s.label}</button>
             ))}
           </div>
-          <p className="t-body-sm">Illustrative labels for the four script families. Open Books still needs a supported statement layout to verify a file.</p>
+          <p className="t-body-sm">Script samples illustrate OCR input. They do not guarantee recognition or statement support.</p>
         </div>
         <div className={styles.demo} aria-live="polite">
           <div className={inboxStyles.inbox}>
@@ -105,7 +105,7 @@ export function OcrShowcase() {
               <div key={entry.lang} data-current={i === index}>
                 <small>{entry.lang}.pdf</small>
                 <bdi lang={entry.lang}>{entry.text}</bdi>
-                <span>{i === index ? "→ 5,100.40" : "—"}</span>
+                <span>{i === index ? "→ 5,100" : "—"}</span>
               </div>
             ))}
           </div>
@@ -113,13 +113,13 @@ export function OcrShowcase() {
             <span>01 / SCAN</span>
             <div className={styles.field}>
               <bdi lang={sample.lang}>{sample.text}</bdi>
-              <span>5,100.40</span>
+              <span>5,100</span>
             </div>
             <div className={styles.route} aria-hidden="true">+----[ OCR ]----+----[ x, y ]----&gt;</div>
             <span>02 / TEXT &amp; POSITION</span>
-            <code dir="ltr"><bdi lang={sample.lang}>{sample.text}</bdi> → 5,100.40</code>
+            <code dir="ltr"><bdi lang={sample.lang}>{sample.text}</bdi> → 5,100</code>
             <span>03 / SUPPORTED LAYOUT</span>
-            <code>closing.amount = &quot;5100.40&quot;</code>
+            <code>result.value = 5100</code>
           </div>
         </div>
       </div>

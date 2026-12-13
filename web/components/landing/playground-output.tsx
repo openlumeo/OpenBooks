@@ -1,8 +1,39 @@
 import { Groups, ParsedRows, ExampleRows } from "./playground-records";
 import Link from "next/link";
-import { isReleased, type EngineDoc, type ReleasedDoc, type RolesDoc } from "@/lib/types";
+import { isReleased, type EngineDoc, type ReleasedDoc, type RolesDoc, type Stage } from "@/lib/types";
 import { STAGES, STAGE_LABEL, classifyRows, extractRows, modelRows, tokenRows, transactionRows, type PlaygroundTab, type RunState } from "./playground-data";
 import styles from "./playground.module.css";
+
+const STAGE_BLURB: Record<Stage, string> = {
+  detect: "Identifies the file format and layout.",
+  parse: "Reads rows and fields from the file.",
+  normalise: "Standardises amounts, dates and currency.",
+  balance: "Checks the file's totals against its rows.",
+  validate: "Checks the result against the output schema.",
+};
+
+const STEP_LABEL = { done: "Done", active: "Running", pending: "Waiting" } as const;
+
+function Stepper({ done }: { done: readonly Stage[] }) {
+  const current = STAGES.find((s) => !done.includes(s));
+  return (
+    <ol className={styles.stages} aria-label="Pipeline stages">
+      {STAGES.map((s, i) => {
+        const step = done.includes(s) ? "done" : s === current ? "active" : "pending";
+        return (
+          <li key={s} data-state={step} aria-current={step === "active" ? "step" : undefined}>
+            <span className={styles.marker} aria-hidden="true">{i + 1}</span>
+            <div className={styles.stageHead}>
+              <strong>{STAGE_LABEL[s]}</strong>
+              <span>{STEP_LABEL[step]}</span>
+            </div>
+            <p>{STAGE_BLURB[s]}</p>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 type Pair = { label: string; value: string; tone?: "released" | "refused" };
 
@@ -116,7 +147,7 @@ function ExtractView({ doc }: { doc: ReleasedDoc }) {
           </li>
         ))}
       </ul>
-      <p className="t-body-sm">Each check compares a figure stated in the file with the same figure computed from its rows.</p>
+      <p className="t-body-sm">Balance checks compare opening balance plus credits minus debits with the printed closing balance. A match verifies statement arithmetic, not each transaction.</p>
       <Details value={doc} />
     </>
   );
@@ -155,7 +186,7 @@ function RolesView({ doc }: { doc: RolesDoc }) {
           </li>
         ))}
       </ul>
-      <p className="t-body-sm">The model checks which column each word belongs to. It abstains when unsure, and a file is still released only by its arithmetic.</p>
+      <p className="t-body-sm">Column roles show how the model reads each word. It abstains when unsure; release still depends on the arithmetic checks.</p>
       <Details value={doc} />
     </>
   );
@@ -163,9 +194,7 @@ function RolesView({ doc }: { doc: RolesDoc }) {
 
 export function PlaygroundOutput({ tab, state }: { tab: PlaygroundTab; state: RunState }) {
   if (state.kind === "preview") return <ExampleRows preview={state.preview} tab={tab} />;
-  if (state.kind === "idle") {
-    return <p className="t-body-sm">Choose a sample and select Test a file to see the engine output here.</p>;
-  }
+  if (state.kind === "idle") return null;
   if (state.kind === "error") {
     return (
       <p className={styles.error} role="alert">
@@ -176,15 +205,11 @@ export function PlaygroundOutput({ tab, state }: { tab: PlaygroundTab; state: Ru
   if (state.kind === "running") {
     return (
       <>
-        <p role="status">{state.stages.length ? "Checking " : "Loading "}{state.name}…</p>
-        {tab === "model" ? <p>Reading column roles...</p> : <ol className={styles.stages}>
-          {STAGES.map((s) => (
-            <li key={s} data-done={state.stages.includes(s)}>
-              {STAGE_LABEL[s]}
-            </li>
-          ))}
-        </ol>}
-        <span className={styles.scan} aria-hidden="true" />
+        <p className={styles.running} role="status">
+          {state.stages.length ? "Checking " : "Loading "}{state.name}…
+          {tab !== "model" && <span className="sr-only"> {state.stages.length} of {STAGES.length} stages done.</span>}
+        </p>
+        {tab === "model" ? <p>Reading column roles...</p> : <Stepper done={state.stages} />}
       </>
     );
   }

@@ -12,7 +12,7 @@ export function SiteFooter() {
           <div className={styles.brand}>
             <BrandLockup markSize={24} />
             <p className={styles.statement}>
-              Check bank statements and trace amounts back to their source.
+              Review bank statements, trace values to their source and investigate inconsistencies.
             </p>
           </div>
           <nav aria-label="Footer" className={styles.cols}>
