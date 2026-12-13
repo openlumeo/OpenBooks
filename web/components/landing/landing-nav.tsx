@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -43,11 +43,19 @@ export function LandingNav() {
         <Link href="/" className={styles.brand} aria-label="Open Books by Lumeo, home">
           <BrandLockup markSize={26} />
         </Link>
-        <div className={styles.links}>
-          <Link href="/docs" className={styles.link}>Docs</Link>
-        </div>
         <div className={styles.right}>
-          <Link href="/app" className={styles.link}>Workspace</Link>
+          <div className={styles.actions} aria-hidden={scrolled ? true : undefined} inert={scrolled}>
+            <Link href="/docs" className={styles.link} tabIndex={scrolled ? -1 : undefined}>Docs</Link>
+            <Link
+              href="/app"
+              className={styles.cta}
+              aria-label="Open workspace"
+              tabIndex={scrolled ? -1 : undefined}
+            >
+              <span className={styles.ctaWide} aria-hidden="true">Open workspace</span>
+              <span className={styles.ctaCompact} aria-hidden="true">Workspace</span>
+            </Link>
+          </div>
           <ThemeToggle className={styles.toggle} />
         </div>
       </div>
