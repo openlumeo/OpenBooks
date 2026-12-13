@@ -19,6 +19,9 @@ export function SiteFooter() {
             <div className={styles.col}>
               <h2 className={styles.heading}>Product</h2>
               <ul className={styles.list}>
+                <li><Link href="/tools" className={styles.link}>Tools</Link></li>
+                <li><Link href="/about" className={styles.link}>About</Link></li>
+                <li><Link href="/contact" className={styles.link}>Contact</Link></li>
                 <li><Link href="/bank-statement-calculator" className={styles.link}>Balance calculator</Link></li>
                 <li>
                   <Link href="/app" className={styles.link}>
@@ -45,6 +48,7 @@ export function SiteFooter() {
                     Docs
                   </Link>
                 </li>
+                <li><Link href="/docs/data-handling" className={styles.link}>Data handling</Link></li>
                 <li>
                   <Link href="/docs/model" className={styles.link}>
                     Model and limits
