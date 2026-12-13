@@ -6,8 +6,8 @@ import { FinanceIllustration, type IllustrationKind } from "./finance-illustrati
 import styles from "./finance-industry.module.css";
 
 const tools = [
-  { title: "Financial tables", illustration: "table", href: "#output", body: "Extract transaction rows and compare their sum with the balance printed on the statement.", detail: "statement rows to checked total" },
-  { title: "Source citations", illustration: "citation", href: "#output", body: "Follow a value back to the page, row and raw text that support it.", detail: "value to source page and row" },
+  { title: "Financial tables", illustration: "table", href: "#op-parse", body: "Extract transaction rows and compare their sum with the balance printed on the statement.", detail: "statement rows to checked total" },
+  { title: "Source citations", illustration: "citation", href: "#op-extract", body: "Follow a value back to the page, row and raw text that support it.", detail: "value to source page and row" },
   { title: "OCR for scans", illustration: "scan", href: "#ocr", body: "Read text from scanned statements and recover the position of each amount.", detail: "scan → text → coordinates" },
   { title: "Sections for retrieval", illustration: "groups", href: "#playground", body: "Split parsed rows into JSON sections with source references for a search index or RAG pipeline.", detail: "rows to cited sections" },
   { title: "One financial schema", illustration: "schema", href: "/docs/supported-formats-and-limits", body: "Bring supported bank exports, tax forms and settlement reports into openbooks.v1.", detail: "CSV + PDF + XLSX → JSON" },

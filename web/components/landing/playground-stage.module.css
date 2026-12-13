@@ -1,8 +1,13 @@
-﻿.backdrop { position:absolute; inset:0; z-index:-1; pointer-events:none; background:var(--bg); }
-.video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; filter:saturate(.65); }
-.backdrop::after { content:""; position:absolute; inset:0; background:color-mix(in srgb,var(--bg) 20%,transparent); }
-.vignette { position:absolute; inset:0; }
-.vignette {
-  background:linear-gradient(115deg,color-mix(in srgb,var(--mint-soft) 56%,transparent),transparent 42%,color-mix(in srgb,var(--lav-soft) 48%,transparent));
+﻿.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+  background-size: 88px 32px;
+  background-position: center;
+  mask-image: linear-gradient(110deg, #0009, #0002 45%, #0007);
 }
-@media (prefers-reduced-motion: reduce) { .video { display:none; } }

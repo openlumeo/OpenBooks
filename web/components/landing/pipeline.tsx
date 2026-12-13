@@ -47,9 +47,8 @@ export function Pipeline() {
               <p>Date and amount records, linked to their source.</p>
             </div>
             <div className={`${styles.output} ${styles.planned}`}>
-              <span className={styles.badge}>In development</span>
               <strong>Tally and SAP</strong>
-              <p>Direct export to accounting and ERP tools.</p>
+              <p>Map checked JSON fields to your import template.</p>
             </div>
           </div>
         </div>
