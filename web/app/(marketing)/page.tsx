@@ -5,18 +5,15 @@ import { NavSentinel, LandingNav } from "@/components/landing/landing-nav";
 import { Hero, Workflow } from "@/components/landing/hero";
 import { Playground } from "@/components/landing/playground";
 import { Pipeline } from "@/components/landing/pipeline";
-import { DocumentPreview } from "@/components/landing/document-preview";
 import { ProofStrip } from "@/components/landing/proof-strip";
-import styles from "./landing.module.css";
 import { Downloads } from "@/components/landing/downloads";
+import { Products } from "@/components/landing/products";
+import { FinanceIndustry } from "@/components/landing/finance-industry";
 import { OutputSchema } from "@/components/landing/output-schema";
 import { OcrShowcase } from "@/components/landing/ocr-showcase";
-import { Architecture } from "@/components/landing/architecture";
-import { RunsAnywhere } from "@/components/landing/runs-anywhere";
-import { FinanceIndustry } from "@/components/landing/finance-industry";
 import { Faq } from "@/components/landing/faq";
-import { Products } from "@/components/landing/products";
 import { FinalCta } from "@/components/landing/final-cta";
+import styles from "./landing.module.css";
 
 const description = statementSummary;
 
@@ -35,25 +32,21 @@ export default function LandingPage() {
       <main id="content">
         <Hero />
         <Playground />
+        <Pipeline />
         <ProofStrip />
+        <Downloads />
+        <div className={styles.inset}>
+          <nav id="sdk" aria-label="Developer documentation" className="lp-link">
+            Developer docs: <a href="/docs/http-api">HTTP API</a> · <a href="/docs/mcp">MCP</a> · <a href="/docs/node">Node.js</a>
+          </nav>
+        </div>
         <Products />
         <FinanceIndustry />
-        <section id="how-it-works" className={styles.guide}>
-          <h2 className="t-display t-h2">From statement to checked rows.</h2>
-          <DocumentPreview />
-        </section>
-        <div className={styles.verification}>
+        <div className={styles.guide}>
           <Workflow />
           <OutputSchema />
         </div>
         <OcrShowcase />
-        <Pipeline />
-        <Architecture />
-        <RunsAnywhere />
-        <Downloads />
-        <div className={styles.inset}>
-          <a id="sdk" className="lp-link" href="/docs">Integration docs →</a>
-        </div>
         <Faq />
         <FinalCta />
       </main>

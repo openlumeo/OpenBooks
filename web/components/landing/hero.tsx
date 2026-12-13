@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { ParseLoop } from "./parse-loop";
 import styles from "./hero.module.css";
+import { FirmCall } from "./firm-call";
 
 export function Hero() {
   return (
@@ -14,11 +15,10 @@ export function Hero() {
           <p className={styles.description}>
             A number can be read correctly and still land in the wrong column. Open Books links values to their source and checks the arithmetic before you export.
           </p>
-          <Link href="#playground" className={`btn btn-hero-primary ${styles.action}`}>
-            Try a sample statement
-            <ArrowDown aria-hidden="true" size={16} strokeWidth={1.75} />
+          <FirmCall className={`btn btn-hero-primary ${styles.action}`} />
+          <Link href="#playground" className={styles.secondary}>
+            Try a sample statement <ArrowDown aria-hidden="true" size={14} strokeWidth={1.75} />
           </Link>
-          <Link href="/docs" className={styles.secondary}>Read the docs →</Link>
         </div>
       </div>
     </section>
@@ -27,7 +27,7 @@ export function Hero() {
 
 export function Workflow() {
   return (
-    <section className={styles.workflow} aria-labelledby="workflow-heading">
+    <section id="how-it-works" className={styles.workflow} aria-labelledby="workflow-heading">
       <h2 id="workflow-heading" className={styles.workflowTitle}>
         Trace a number back to the statement.
       </h2>

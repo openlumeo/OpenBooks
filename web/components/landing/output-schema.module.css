@@ -24,3 +24,9 @@
 @media (prefers-reduced-motion: reduce) {
   .source dl div, .credit, .result, .figure strong { transition: none; }
 }
+@media (max-width: 380px) {
+  .source, .figure { padding: 14px 12px; }
+  .source h3 { font-size: 21px; overflow-wrap: anywhere; }
+  .source dl div { font-size: 13px; }
+  .figure pre { font-size: 13px; line-height: 1.5; }
+}

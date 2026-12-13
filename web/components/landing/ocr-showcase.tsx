@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { Section } from "./section";
 import styles from "./ocr-showcase.module.css";
-import inboxStyles from "./inbox.module.css";
 
 const scripts = [
   { label: "Latin", lang: "es", text: "Saldo final" },
-  { label: "CJK", lang: "ja", text: "期末残高" },
-  { label: "Right to left", lang: "ar", text: "الرصيد الختامي" },
-  { label: "World", lang: "hi", text: "अंतिम शेष" },
+  { label: "CJK", lang: "ja", text: "æœŸæœ«æ®‹é«˜" },
+  { label: "Right to left", lang: "ar", text: "Ø§Ù„Ø±ØµÙŠØ¯ Ø§Ù„Ø®ØªØ§Ù…ÙŠ" },
+  { label: "World", lang: "hi", text: "à¤…à¤‚à¤¤à¤¿à¤® à¤¶à¥‡à¤·" },
 ];
 
 // OCRia-nano-1 paper, tables 3 and 4. CPU configurations only.
@@ -71,7 +70,7 @@ function RadarComparison() {
             <i style={{background: parserColors[i]}} />{name}
           </button>
         ))}
-        <small>0–100 · Higher is better · 25 points per ring</small>
+        <small>0â€“100 Â· Higher is better Â· 25 points per ring</small>
       </div>
     </div>
   );
@@ -86,12 +85,12 @@ export function OcrShowcase() {
 
   const sample = scripts[index] ?? scripts[0]!;
   return (
-    <Section id="ocr" heading="Scanned PDFs: OCR, then verify."
-      aside={<a href="https://arxiv.org/html/2611.38018v1" target="_blank" rel="noopener noreferrer">OCRia research ↗</a>}>
+    <Section id="ocr" heading="Read numbers from scanned statements."
+      aside={<a href="https://arxiv.org/html/2611.38018v1" target="_blank" rel="noopener noreferrer">OCRia research â†—</a>}>
       <div className={styles.stage}>
         <div className={styles.copy}>
-          <h3 className="t-card-title">OCR extracts text and page positions.</h3>
-          <p>LiteParse reads embedded PDF text first. For scans, OCRia-nano-1 detects text lines and routes each script to a reader. LayoutNet groups results into rows and columns. OCR can misread text; verification requires a supported statement layout.</p>
+          <h3 className="t-card-title">Keep every number in its column.</h3>
+          <p>5,100 is read with its page position. LiteParse uses embedded PDF text first; scanned pages go through OCRia-nano-1, then LayoutNet groups lines into rows and columns. OCR can misread text. Verification requires a supported statement layout.</p>
           <div className={styles.choices} role="group" aria-label="Example script">
             {scripts.map((s, i) => (
               <button key={s.lang} type="button" aria-pressed={s === sample} onClick={() => { setIndex(i); }}>{s.label}</button>
@@ -100,32 +99,16 @@ export function OcrShowcase() {
           <p className="t-body-sm">Script samples illustrate OCR input. They do not guarantee recognition or statement support.</p>
         </div>
         <div className={styles.demo} aria-live="polite">
-          <div className={inboxStyles.inbox}>
-            {scripts.map((entry, i) => (
-              <div key={entry.lang} data-current={i === index}>
-                <small>{entry.lang}.pdf</small>
-                <bdi lang={entry.lang}>{entry.text}</bdi>
-                <span>{i === index ? "→ 5,100" : "—"}</span>
-              </div>
-            ))}
-          </div>
           <div className={styles.document} key={sample.lang}>
-            <span>01 / SCAN</span>
-            <div className={styles.field}>
-              <bdi lang={sample.lang}>{sample.text}</bdi>
-              <span>5,100</span>
-            </div>
-            <div className={styles.route} aria-hidden="true">+----[ OCR ]----+----[ x, y ]----&gt;</div>
-            <span>02 / TEXT &amp; POSITION</span>
-            <code dir="ltr"><bdi lang={sample.lang}>{sample.text}</bdi> → 5,100</code>
-            <span>03 / SUPPORTED LAYOUT</span>
-            <code>result.value = 5100</code>
+            <div className={styles.scanPane}><span>01 / SCAN</span><div className={styles.field}><bdi lang={sample.lang}>{sample.text}</bdi><span>5,100</span></div></div>
+            <div className={styles.route} aria-hidden="true">OCR + page position →</div>
+            <div className={styles.textPane}><span>02 / TEXT &amp; POSITION</span><code dir="ltr"><bdi lang={sample.lang}>{sample.text}</bdi> → 5,100</code><span>03 / SUPPORTED LAYOUT</span><code>result.value = 5100</code></div>
           </div>
         </div>
       </div>
       <section className={styles.results} aria-labelledby="ocr-results-title">
         <h3 id="ocr-results-title" className="t-card-title">Ledger-1 Nano benchmarks</h3>
-        <p>Published CPU results for LiteParse + OCRia-nano-1, the parser behind Ledger-1 Nano.</p>
+        <p>CPU results · LiteParse + OCRia-nano-1 · 16 vCPUs where measured</p>
         <div className={styles.resultTabs} role="tablist" aria-label="Benchmark views">{resultTabs.map((tab) => <button key={tab} type="button" role="tab" aria-selected={resultTab === tab} onClick={() => setResultTab(tab)}>{tab}</button>)}</div>
         {resultTab === "Overview" ? (
           <div className={styles.scroller} role="region" aria-label="OCR benchmark comparison" tabIndex={0}>

@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Section } from "./section";
 import { FinanceIllustration, type IllustrationKind } from "./finance-illustration";
-import { FinanceScanner } from "./finance-scanner";
 import styles from "./finance-industry.module.css";
 
 const tools = [
@@ -22,17 +21,22 @@ const problems = [
   ["Figures you must defend", "A reviewer asks where a number came from. Without a page and row, the answer means searching the file again."],
 ];
 
-const useCases = [
-  { label: "Review", title: "Trace rows to their sources", tasks: ["Compare each extracted row with the source text", "Check that values land in the right columns", "Record the cited source in review notes"] },
-  { label: "Audit", title: "Check document consistency", tasks: ["Compare extracted fields with the expected columns", "Review missing, repeated or out-of-period rows", "Use arithmetic checks to flag possible inconsistencies"] },
-  { label: "Build", title: "Add source-linked extraction", tasks: ["Call the Python package or self-hosted API", "Keep each extracted row linked to its source", "Handle typed refusals before downstream processing"] },
-];
-
-
-
 export function FinanceIndustry() {
-  const [active, setActive] = useState(0);
-  const current = useCases[active] ?? useCases[0]!;
+  const cards = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = cards.current;
+    if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let animation: { cancel: () => void } | undefined;
+    let disposed = false;
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry?.isIntersecting || animation || disposed) return;
+      const { animate } = await import("animejs");
+      if (disposed) return;
+      animation = animate(host.querySelectorAll("[data-finance-card]"), { opacity: [0, 1], translateY: [12, 0], delay: (_el: unknown, i = 0) => i * 75, duration: 480, ease: "out(3)" });
+    }, { threshold: .15 });
+    observer.observe(host);
+    return () => { disposed = true; observer.disconnect(); animation?.cancel(); };
+  }, []);
   return (
     <Section id="finance" heading="Problems we solve for finance teams." className={styles.section}>
       <div className={styles.manifesto}>
@@ -49,27 +53,20 @@ export function FinanceIndustry() {
               <tr><th scope="row">Extracted</th><td>Travel</td><td /><td className={styles.wrong}>120</td></tr>
             </tbody>
           </table>
-          <FinanceScanner />
-          <figcaption><strong>Column mismatch.</strong> Check the cited source row.</figcaption>
+          <div className={styles.comparison} aria-label="Debit to credit column mismatch">
+            <span>Source row</span><strong>Debit <b>120</b></strong><i aria-hidden="true">→</i><span>Extracted row</span><strong className={styles.mismatch}>Credit <b>120</b></strong>
+          </div>
+          <figcaption><strong>120 moved from debit to credit.</strong> Trace the extracted value to its cited source row.</figcaption>
         </figure>
-      </div>
-      <div className={styles.useCases}>
-        <p className={styles.useEyebrow}>Practical use cases</p>
-        <div className={styles.tabList} role="tablist" aria-label="Document review, audit and build use cases">
-          {useCases.map((item, i) => <button key={item.label} id={`finance-tab-${i}`} role="tab" aria-selected={active === i} aria-controls="finance-panel" tabIndex={active === i ? 0 : -1} onClick={() => setActive(i)} onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const next = (active + (e.key === "ArrowRight" ? 1 : 2)) % 3; setActive(next); document.getElementById(`finance-tab-${next}`)?.focus(); } }}>{item.label}</button>)}
-        </div>
-        <div className={styles.tabPanel} role="tabpanel" id="finance-panel" aria-labelledby={`finance-tab-${active}`}>
-          <h3>{current.title}</h3><ul>{current.tasks.map(task => <li key={task}>{task}</li>)}</ul>
-        </div>
       </div>
       <div className={styles.approach}>
         <div className={styles.approachIntro}>
           <h3>Your financial document workflow</h3>
           <p>Turn statements and reports into structured rows you can trace, compare, and review.</p>
         </div>
-        <div className={styles.grid}>
+        <div className={styles.grid} ref={cards}>
           {tools.map(({ title, href, illustration, body }) => (
-            <a key={title} href={href} className={styles.tile}>
+            <a key={title} href={href} className={styles.tile} data-finance-card>
               <div className={styles.visual} aria-hidden="true"><FinanceIllustration kind={illustration as IllustrationKind} className={styles.diagram} /></div>
               <h3 className="t-card-title">{title} <span aria-hidden="true">↗</span></h3>
               <p className="t-body-sm">{body}</p>

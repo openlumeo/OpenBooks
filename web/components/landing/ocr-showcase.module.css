@@ -97,3 +97,12 @@
 }
 @keyframes readLine { 0%, 100% { clip-path: inset(0 85% 0 0); } 65% { clip-path: inset(0); } }
 @keyframes resolve { from { opacity: .3; transform: translateY(4px); } }
+.scanPane, .textPane { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--hairline); background: var(--bg); }
+.textPane { background: var(--surface); }
+.document { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: stretch; }
+.document > span { display: none; }
+.route { align-self: center; max-width: 110px; white-space: normal; text-align: center; line-height: 1.4; }
+.results h3 { font-size: clamp(20px, 2.8vw, 28px); line-height: 1.2; }
+.results table { font-size: clamp(11px, .9vw, 12px); }
+.results :is(th, td) { padding: clamp(7px, 1vw, 12px); }
+@media (max-width: 800px) { .document { grid-template-columns: minmax(0, 1fr); } .route { max-width: none; } }

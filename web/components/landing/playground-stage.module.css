@@ -1,20 +1,8 @@
 ﻿.backdrop { position:absolute; inset:0; z-index:-1; pointer-events:none; background:var(--bg); }
-.glow, .halftone, .vignette { position:absolute; inset:0; }
-.glow {
-  background:
-    radial-gradient(ellipse 60% 50% at 10% 12%,var(--mint-soft),transparent),
-    radial-gradient(ellipse 55% 60% at 92% 82%,var(--lav-soft),transparent);
-}
-.halftone {
-  background:
-    radial-gradient(ellipse 48% 24% at 12% 60%,var(--accent),transparent),
-    radial-gradient(ellipse 44% 27% at 78% 0%,var(--accent-2),transparent),
-    radial-gradient(ellipse 42% 25% at 95% 67%,var(--accent),transparent),
-    radial-gradient(ellipse 42% 25% at 25% 100%,var(--accent-2),transparent);
-  mask-image:radial-gradient(circle,#000 1px,transparent 1.7px);
-  mask-size:4px 4px;
-  opacity:.8;
-}
+.video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; filter:saturate(.65); }
+.backdrop::after { content:""; position:absolute; inset:0; background:color-mix(in srgb,var(--bg) 20%,transparent); }
+.vignette { position:absolute; inset:0; }
 .vignette {
-  background:linear-gradient(115deg,var(--mint-soft),transparent 42%,var(--lav-soft));
+  background:linear-gradient(115deg,color-mix(in srgb,var(--mint-soft) 56%,transparent),transparent 42%,color-mix(in srgb,var(--lav-soft) 48%,transparent));
 }
+@media (prefers-reduced-motion: reduce) { .video { display:none; } }

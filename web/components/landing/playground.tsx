@@ -39,6 +39,21 @@ export function Playground() {
   const sample = selected instanceof File ? null : selected;
   const active = useRef<AbortController | null>(null);
   const catalog = useRef<Awaited<ReturnType<typeof getSamples>> | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const stage = stageRef.current;
+    if (!video || !stage || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (entry.isIntersecting && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) void video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.05 });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
   function choose(choice: SampleChoice | File) {
     active.current?.abort();
@@ -100,10 +115,12 @@ export function Playground() {
 
   return (
     <section id="playground" aria-label="Statement playground" className={styles.band}>
-      <div className={styles.stage} id="products">
+      <div className={styles.stage} id="products" ref={stageRef}>
         <div className={art.backdrop} aria-hidden="true">
-          <div className={art.glow} />
-          <div className={art.halftone} />
+          <video ref={videoRef} className={art.video} muted playsInline loop preload="metadata" aria-hidden="true">
+            <source src="/motion/hero-loop.webm" type="video/webm" />
+            <source src="/motion/hero-loop.mp4" type="video/mp4" />
+          </video>
           <div className={art.vignette} />
         </div>
         <div className={styles.console}>
@@ -114,7 +131,7 @@ export function Playground() {
             <div className={styles.command}>
               <span>{instructions[tab]}</span>
               <button type="button" disabled={state.kind === "running"} onClick={run}>
-                {state.kind === "running" ? "Running…" : "Run"} <ArrowRight size={18} aria-hidden="true" />
+                {state.kind === "running" ? "Running…" : state.kind === "error" ? "Retry" : "Run"} <ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
             <input hidden type="file" ref={picker} accept={allowed.join(",")} onChange={event => {
