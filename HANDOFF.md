@@ -85,3 +85,8 @@ Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-writ
 - [Two-cohort benchmark](docs/v3-cohorts.md). Frozen synthetic positives released 20/20 with zero wrong, 590/590 rows. Original 20 refused as required with 54 blind rereads.
 - Run scripts/v3_positive.py before scripts/v3_benchmark.py --cohort positive. Use --cohort refusal for Agami. No changes to recognizer, gate thresholds or production.
 - Positive controls cover two known layouts. Independent real-document validation remains open.
+
+## 2026-12-14 • frozen challenge v1
+
+- [Paired benchmark](docs/v3-challenge.md). 24/40 valid renderings released exactly, 0 wrong. All ten integrity negatives refused. 4/4 eligible OCR refusals recovered, three corrected rows and one confirmation.
+- Four unseen families failed column mapping on all 16 renderings. Keep this snapshot frozen. Use new template families for validation after layout work.
