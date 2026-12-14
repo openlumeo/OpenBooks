@@ -30,3 +30,4 @@
 !server/openbooks_server/**
 **/__pycache__
 **/*.pyc
+!scripts/v3_smoke.py

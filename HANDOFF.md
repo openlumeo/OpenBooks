@@ -66,3 +66,9 @@ Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-writ
 - Added shared response request IDs across v1 handlers, including errors and rate limits. Run requests forward the same ID to the engine.
 - Deduplicated usage and billing reads; API settings display actionable server errors with request IDs. HTTP API docs describe IDs and Idempotency-Key behavior (24-hour retention, 409 responses, no response replay).
 - Focused web tests: request ID, v1 run, and key lifecycle suites pass (10 tests); TypeScript typecheck passes.
+
+## 2026-12-14 • opt-in chain experiment
+
+- See [audit, evidence and release gates](docs/v3-chain.md). Root pytest 262 passed, 9 skipped, 1 expected failure. Local synthetic Tesseract retry passed.
+- Frozen 20-scan native and Tesseract baselines both refused all. No v3 document coverage claim. No deployment or training.
+- Reconcile the separate feat/v3-closed-loop worktree before integration. Next build independently checked page-to-cell extraction and PDF quarantine. Keep the flag off.
