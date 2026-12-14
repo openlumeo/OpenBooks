@@ -15,6 +15,7 @@ license-files = ["LICENSE"]
 dependencies = ["jsonschema>=4.18", "jsonschema-rs>=0.64,<0.65", "openpyxl", "pypdfium2>=4.30"]
 
 [project.optional-dependencies]
+v3-scan = ["numpy", "pillow", "opencv-python-headless>=4.8"]
 scan = ["easyocr", "torch>=2.6", "pillow", "numpy", "onnxruntime==1.31.1"]  # OCR and typed heads
 ocria = ["liteparse==2.21.5"]  # Preserve the production-qualified OCRia-nano-1 runtime
 
