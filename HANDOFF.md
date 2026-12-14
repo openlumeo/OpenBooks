@@ -79,3 +79,9 @@ Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-writ
 - Both research PDFs reviewed. Image-only preflight, two INR layouts, blind retries and per-row scoring implemented. Python suite 284 passed, 9 skipped, 1 expected failure.
 - 19/20 exact financial projections and 3,246/3,254 exact rows. All 20 refused. All 20 label sets have nonzero net residuals, with 448 broken transitions.
 - Preserve this negative corpus. Obtain separately reconciled positive statements before measuring safe coverage. Keep v3 offline and disabled by default.
+
+## 2026-12-14 • independent positive and refusal controls
+
+- [Two-cohort benchmark](docs/v3-cohorts.md). Frozen synthetic positives released 20/20 with zero wrong, 590/590 rows. Original 20 refused as required with 54 blind rereads.
+- Run scripts/v3_positive.py before scripts/v3_benchmark.py --cohort positive. Use --cohort refusal for Agami. No changes to recognizer, gate thresholds or production.
+- Positive controls cover two known layouts. Independent real-document validation remains open.

@@ -1,6 +1,6 @@
 # V3 scan verification • 14 December 2026
 
-**Local development only. The 16/20 release gate failed.** Every frozen label set has contradictory arithmetic. No consistent assignment can reproduce all labeled amounts, directions and anchors on any of these 20 statements.
+**Historical single-cohort run.** See [separate release and refusal gates](v3-cohorts.md) for current results. The original 16/20 release gate failed on this set. Every frozen label set has contradictory arithmetic. No consistent assignment can reproduce all labeled amounts, directions and anchors on any of these 20 statements.
 
 ## Results
 
@@ -48,7 +48,7 @@ python -m pytest -q tests/test_v3_document.py tests/test_v3_pdf_guard.py tests/t
 Remove-Item Env:OPENBOOKS_V3
 ```
 
-The benchmark explicitly opts into v3. It verifies hashes before and after extraction and checks the bytes actually processed. Transaction labels are parsed only after workers finish. Its JSON contains row counts, the first affected evidence IDs, all labeled conflict indices and aggregate residuals. Exit 1 means the release gate failed. The file CLI returns 1 on refusal. Disable by unsetting OPENBOOKS_V3. No server, MCP or public CLI migration is needed.
+The benchmark explicitly opts into v3. It verifies hashes before and after extraction and checks the bytes actually processed. Transaction labels are parsed only after workers finish. Its JSON contains row counts, the first affected evidence IDs, all labeled conflict indices and aggregate residuals. The current default scores these files as refusal fixtures. Exit 1 means the selected gate failed. The file CLI returns 1 on refusal. Disable by unsetting OPENBOOKS_V3. No server, MCP or public CLI migration is needed.
 
 ## Reconciliation and research scope
 
@@ -60,4 +60,4 @@ Only the two tested INR grid families are supported. PDF preflight accepts a nar
 
 ## Verification record
 
-The root Python suite passed 284 tests with 9 skips, 1 expected failure and the existing fitz deprecation warning. Ruff passed on the v3 packages, scripts and tests. The scan benchmark intentionally returned exit 1 for insufficient releases. A second decimal summation directly over the raw label fields confirmed all 20 residuals. The active worktree contains the reconciled code. No commits were made in the other worktree.
+The root Python suite passed 284 tests with 9 skips, 1 expected failure and the existing fitz deprecation warning. Ruff passed on the v3 packages, scripts and tests. The original scan benchmark returned exit 1 for insufficient releases. A second decimal summation directly over the raw label fields confirmed all 20 residuals. The active worktree contains the reconciled code. No commits were made in the other worktree.

@@ -1,6 +1,12 @@
 """Run isolated PDF extraction before reading any transaction labels."""
 
+import argparse
+import hashlib
 import json
+from importlib.resources import files
+
+import jsonschema
+import v3_positive as positive
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -10,16 +16,17 @@ from decimal import Decimal
 from v3_eval import MANIFEST, ROOT, snapshot
 
 
-def extract(name):
+def extract(job):
+    root, name, digest = job
     import cv2
 
     from openbooks.perception.document import verify_pdf
 
     cv2.setNumThreads(1)
-    source = (ROOT / name).with_suffix(".pdf").read_bytes()
+    source = (root / name).with_suffix(".pdf").read_bytes()
     start = time.perf_counter()
     result = verify_pdf(source, enabled=True)
-    if result["document_hash"] != json.loads(MANIFEST.read_text())[name][".pdf"]:
+    if result["document_hash"] != digest:
         raise ValueError("extracted source hash mismatch")
     secs = time.perf_counter() - start
     return name, secs, result
@@ -152,8 +159,7 @@ def compare_evidence(truth, result):
     )
 
 
-def evaluate(name, secs, result):
-    truth = expected(name)
+def evaluate(name, secs, result, truth):
     info = dict(
         name=name,
         document_hash=result["document_hash"],
@@ -186,22 +192,82 @@ def evaluate(name, secs, result):
     return info
 
 
+def positive_snapshot():
+    return {
+        name: {
+            ext: hashlib.sha256(
+                (positive.ROOT / name).with_suffix(ext).read_bytes()
+            ).hexdigest()
+            for ext in (".pdf", ".json")
+        }
+        for name in positive.IDS
+    }
+
+
+def gate(positive_set, observations):
+    if len(observations) != 20 or len({r["name"] for r in observations}) != 20:
+        return False
+    if positive_set:
+        releases = [r for r in observations if r["status"] == "verified"]
+        return len(releases) >= 16 and all(r["exact"] for r in releases)
+    return all(
+        r["status"] == "refused"
+        and r["code"] in {"BALANCE_MISMATCH", "AMBIGUOUS_VALUE"}
+        and r["closing_minus_net_minor"]
+        and r["retries"]
+        for r in observations
+    )
+
+
 def main():
-    roster = json.loads(MANIFEST.read_text())
-    if snapshot() != roster:
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--cohort", choices=("positive", "refusal"), default="refusal")
+    cohort = cli.parse_args().cohort
+    pos = cohort == "positive"
+    root, manifest, check = (
+        (positive.ROOT, positive.MANIFEST, positive_snapshot)
+        if pos
+        else (ROOT, MANIFEST, snapshot)
+    )
+    roster = json.loads(manifest.read_text())
+    if check() != roster:
         raise ValueError("holdout drift")
     with ProcessPoolExecutor(max_workers=3) as pool:
-        results = list(pool.map(extract, roster))
-    if snapshot() != roster:
+        results = list(
+            pool.map(
+                extract, [(root, name, entry[".pdf"]) for name, entry in roster.items()]
+            )
+        )
+    if check() != roster:
         raise ValueError("holdout drift")
-    observations = [evaluate(*r) for r in results]
+    validator = jsonschema.Draft202012Validator(
+        json.loads(
+            files("openbooks.perception")
+            .joinpath("statement.v3.schema.json")
+            .read_text()
+        )
+    )
+    observations = []
+    for name, seconds, result in results:
+        validator.validate(result)
+        if pos:
+            truth = json.loads((root / name).with_suffix(".json").read_bytes())
+            positive.reconcile(truth)
+        else:
+            truth = expected(name)
+        observations.append(evaluate(name, seconds, result, truth))
+    passed = gate(pos, observations)
     released = [r for r in observations if r["status"] == "verified"]
     wrong = sum(not r["exact"] for r in released)
     times = sorted(r["seconds"] for r in observations)
     print(
         json.dumps(
             dict(
-                population="development diagnostics on fixed synthetic scans; not a blind holdout",
+                cohort=cohort,
+                passed=passed,
+                population="generated synthetic controls"
+                if pos
+                else "fixed synthetic refusal fixtures",
                 scoring="ordered posting dates, signed amounts, failed markers, balances and INR anchors",
                 exact_projections=sum(r["projection_exact"] for r in observations),
                 exact_rows=sum(r["matching_rows"] for r in observations),
@@ -223,7 +289,7 @@ def main():
             indent=2,
         )
     )
-    if wrong or len(released) < 16:
+    if not passed:
         raise SystemExit(1)
 
 
