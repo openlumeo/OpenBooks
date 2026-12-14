@@ -1,6 +1,6 @@
 # Closed-loop verification • 14 December 2026
 
-**Local experiment only. Release blocked.** The separately referenced blueprint was unavailable. The pasted brief is the scope. No changes to production, v1, Ledger-1, public endpoints, CLI or MCP. No financial content sent off-host.
+**Historical raster-only checkpoint.** See [the subsequent full-scan benchmark and gate decision](v3-scans.md) for the current state. The separately referenced blueprint was unavailable at this checkpoint. The pasted brief is the scope. No changes to production, v1, Ledger-1, public endpoints, CLI or MCP. No financial content sent off-host.
 
 ## Inventory and sequence
 

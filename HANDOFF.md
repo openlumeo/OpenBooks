@@ -72,3 +72,10 @@ Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-writ
 - See [audit, evidence and release gates](docs/v3-chain.md). Root pytest 262 passed, 9 skipped, 1 expected failure. Local synthetic Tesseract retry passed.
 - Frozen 20-scan native and Tesseract baselines both refused all. No v3 document coverage claim. No deployment or training.
 - Reconcile the separate feat/v3-closed-loop worktree before integration. Next build independently checked page-to-cell extraction and PDF quarantine. Keep the flag off.
+
+## 2026-12-14 • full-scan development benchmark
+
+- [Results and usage](docs/v3-scans.md). Ported the other worktree's CSV and command behavior into the active checked solver. Left its files intact.
+- Both research PDFs reviewed. Image-only preflight, two INR layouts, blind retries and per-row scoring implemented. Python suite 284 passed, 9 skipped, 1 expected failure.
+- 19/20 exact financial projections and 3,246/3,254 exact rows. All 20 refused. All 20 label sets have nonzero net residuals, with 448 broken transitions.
+- Preserve this negative corpus. Obtain separately reconciled positive statements before measuring safe coverage. Keep v3 offline and disabled by default.
