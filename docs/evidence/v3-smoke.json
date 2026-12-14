@@ -1,0 +1,129 @@
+{
+  "retry": {
+    "version": "openbooks.chain.v3",
+    "status": "verified",
+    "affected": [],
+    "document_hash": "3f2732ff3dd3e92da5b7fd17fbbd180681812280d3dd3ab4519b763e6e13898e",
+    "currency": "INR",
+    "scale": 2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "evidence": [
+      {
+        "id": "0",
+        "page": 1,
+        "box": [
+          100,
+          30,
+          500,
+          170
+        ],
+        "role": "balance",
+        "observations": [
+          {
+            "raw": "10.00",
+            "minor": "1000",
+            "provider": "synthetic",
+            "checkpoint": "fixture-v1",
+            "score": null
+          },
+          {
+            "raw": "10.00",
+            "minor": "1000",
+            "provider": "tesseract",
+            "checkpoint": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+            "score": null
+          }
+        ]
+      },
+      {
+        "id": "1",
+        "page": 1,
+        "box": [
+          100,
+          230,
+          500,
+          370
+        ],
+        "role": "delta",
+        "observations": [
+          {
+            "raw": "1.00",
+            "minor": "100",
+            "provider": "synthetic",
+            "checkpoint": "fixture-v1",
+            "score": null
+          },
+          {
+            "raw": "2.00",
+            "minor": "200",
+            "provider": "tesseract",
+            "checkpoint": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+            "score": null
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "page": 1,
+        "box": [
+          100,
+          430,
+          500,
+          570
+        ],
+        "role": "balance",
+        "observations": [
+          {
+            "raw": "12.00",
+            "minor": "1200",
+            "provider": "synthetic",
+            "checkpoint": "fixture-v1",
+            "score": null
+          },
+          {
+            "raw": "12.00",
+            "minor": "1200",
+            "provider": "tesseract",
+            "checkpoint": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+            "score": null
+          }
+        ]
+      }
+    ],
+    "minor_units": [
+      "1000",
+      "200",
+      "1200"
+    ]
+  },
+  "solver_ms": [
+    8.295899999211542,
+    6.522899988340214,
+    6.594499995117076,
+    7.966699995449744,
+    7.5846999970963225,
+    6.903400004375726,
+    7.944800003315322,
+    8.925500005716458,
+    8.383199994568713,
+    7.9600000026402995,
+    7.8148000029614195,
+    7.488999995985068,
+    8.333599995239638,
+    8.261599999968894,
+    8.421000005910173,
+    7.87700001092162,
+    7.949999999254942,
+    7.646700003533624,
+    7.47469998896122,
+    7.372299995040521,
+    6.817300003604032
+  ]
+}

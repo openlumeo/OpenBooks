@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenBooks printed chain assessment v3",
+  "type": "object",
+  "required": [
+    "version",
+    "status",
+    "affected"
+  ],
+  "properties": {
+    "version": {
+      "const": "openbooks.chain.v3"
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "refused"
+      ]
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "code": {
+      "enum": [
+        "DISABLED",
+        "FORENSIC_TAMPER_DETECTED",
+        "RENDER_TEXT_DIVERGENCE",
+        "MISSING_ATTESTATION",
+        "INTEGER_OVERFLOW",
+        "INVALID_EVIDENCE",
+        "RESOURCE_LIMIT",
+        "BALANCE_MISMATCH",
+        "INDEPENDENT_READER_REQUIRED",
+        "RETRY_UNAVAILABLE",
+        "AMBIGUOUS_VALUE"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "document_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "currency": {
+      "enum": [
+        "INR",
+        "USD",
+        "EUR"
+      ]
+    },
+    "scale": {
+      "const": 2
+    },
+    "transform": {
+      "const": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "minor_units": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/minor"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "page",
+          "box",
+          "role",
+          "observations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "const": 1
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "role": {
+            "enum": [
+              "delta",
+              "balance"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": [
+                "raw",
+                "minor",
+                "provider",
+                "checkpoint",
+                "score"
+              ],
+              "properties": {
+                "raw": {
+                  "type": "string"
+                },
+                "minor": {
+                  "$ref": "#/$defs/minor"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "checkpoint": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "null"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "minor": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,19}$"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "verified"
+        },
+        "affected": {
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "minor_units",
+        "document_hash",
+        "currency",
+        "scale",
+        "transform",
+        "evidence"
+      ],
+      "not": {
+        "required": [
+          "code"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "refused"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "not": {
+        "required": [
+          "minor_units"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}
