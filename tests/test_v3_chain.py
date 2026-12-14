@@ -43,3 +43,21 @@ def test_refusals(balances, deltas, code):
 def test_long_chain_is_iterative():
     result = solve([[i] for i in range(5001)], [[1]] * 5000)
     assert result["balances"] == list(range(5001))
+
+
+def test_two_rows_match_exhaustive_oracle():
+    from itertools import product
+
+    options = [[-1], [0], [1], [-1, 0], [-1, 1], [0, 1], [-1, 0, 1]]
+    for opening, closing in product(range(-1, 2), repeat=2):
+        for mid, left, right in product(options, repeat=3):
+            paths = [(x, d, e) for x, d, e in product(mid, left, right)
+                     if opening + d == x and x + e == closing]
+            result = solve([[opening], mid, [closing]], [left, right])
+            if len(paths) == 1:
+                x, d, e = paths[0]
+                assert result == {"status": "verified", "balances": [opening, x, closing],
+                                  "deltas": [d, e]}
+            else:
+                assert result["status"] == "refused"
+                assert result["code"] == ("AMBIGUOUS_VALUE" if paths else "BALANCE_MISMATCH")
