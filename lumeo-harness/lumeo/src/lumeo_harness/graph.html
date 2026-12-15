@@ -1,0 +1,320 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LUMEO · Company lab</title>
+<style>
+:root {
+  --bg: #0b0f08;
+  --surface: #1e2820;
+  --surface-2: #2d3f31;
+  --fg: #eef0f3;
+  --muted: rgba(238,240,243,.64);
+  --faint: rgba(238,240,243,.62);
+  --line: rgba(238,240,243,.08);
+  --line-strong: rgba(238,240,243,.22);
+  --verified: #ade6c4;
+  --accent-2: #ad8fd5;
+  --refused: #e6adad;
+  --pending: #ad8fd5;
+  --on-accent: #0b0f08;
+  --verified-soft: rgba(173,230,196,.12);
+  --refused-soft: rgba(230,173,173,.12);
+  --plum: #231d29;
+  --plum-2: #352c41;
+  --font-display: Geist, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: Geist Mono, ui-monospace, monospace;
+  --max: 1280px;
+  --gutter: max(20px, env(safe-area-inset-left));
+  --nav-height: 68px;
+  --section-padding: clamp(88px,13vw,160px);
+  --glass-radius: 20px;
+  --ease: cubic-bezier(0.16,1,0.3,1);
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f9f6;
+  --surface: #ffffff;
+  --surface-2: #eef2ed;
+  --fg: #0b0f08;
+  --muted: #52605a;
+  --faint: #5e6b65;
+  --line: rgba(11,15,8,.1);
+  --line-strong: rgba(11,15,8,.3);
+  --verified: #0e6a47;
+  --accent-2: #6e4fa6;
+  --refused: #ae453d;
+  --on-accent: #ffffff;
+  --verified-soft: rgba(14,106,71,.1);
+  --refused-soft: rgba(174,69,61,.1);
+}
+
+html {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.6;
+  text-transform: none;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(40px,6.4vw,80px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: normal;
+  text-transform: none;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(30px,4.2vw,48px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: normal;
+  text-transform: none;
+}
+h3 {
+  font-family: var(--font-body);
+  font-size: clamp(20px,2.2vw,24px);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: normal;
+  text-transform: none;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.sub {
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+:root:not([data-theme="light"]) body::before {
+  content: "";
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 60vw;
+  height: 60vh;
+  background: radial-gradient(closest-side, var(--plum-2), var(--plum) 70%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.section {
+  padding-block: var(--section-padding);
+}
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  z-index: 10;
+  transition: background-color .3s var(--ease), border-color .3s var(--ease);
+}
+.nav.solid {
+  background: var(--bg);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
+}
+.nav a {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.nav a:hover {
+  color: var(--fg);
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  border-color: var(--line-strong);
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 24px;
+}
+.panel.glass {
+  border-radius: var(--glass-radius);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .3s var(--ease);
+}
+.btn::after {
+  content: "\2197";
+  transition: transform .3s var(--ease);
+}
+.btn:hover::after {
+  transform: translate(2px,-2px);
+}
+.btn-ink {
+  background: var(--fg);
+  color: var(--on-accent);
+  border-color: var(--fg);
+}
+.btn-line {
+  background: transparent;
+  color: var(--fg);
+}
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--muted);
+}
+.chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  clip-path: circle(50%);
+}
+.chip.ok {
+  color: var(--verified);
+}
+.chip.no {
+  color: var(--refused);
+}
+.verdict {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--fg);
+}
+.verdict.ok {
+  border-color: var(--verified);
+  background: var(--verified-soft);
+}
+.verdict.no {
+  border-color: var(--refused);
+  background: var(--refused-soft);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table th, .table td {
+  padding: 12px 8px 12px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.table th {
+  color: var(--faint);
+  font-weight: 500;
+}
+.table .num {
+  text-align: right;
+}
+.table tr.refused td {
+  color: var(--refused);
+}
+:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.graph{padding-block:clamp(48px,8vw,96px)}
+.graph h1{margin:16px 0 40px;overflow-wrap:anywhere}
+.search{width:100%;margin:0 0 24px;padding:12px 16px;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:0;font:inherit}
+.search::placeholder{color:var(--muted);opacity:1}
+.split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+#list{display:grid;min-width:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row::before{content:"";width:6px;height:6px;background:var(--line-strong);clip-path:circle(50%)}
+.step{padding:6px 10px;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:0;font-family:var(--font-mono);font-size:12px;cursor:pointer}
+.step:hover{border-color:var(--line-strong)}
+#detail{margin:0;position:sticky;top:24px;min-width:0;padding:24px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-family:var(--font-mono);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}#detail{position:static}}
+</style>
+<main class="wrap graph">
+<p class="label">LUMEO / COMPANY LAB</p>
+<h1></h1>
+<input id="q" class="search" placeholder="Find a source, actor, action or hash" aria-label="Search audit chain">
+<section class="split"><div id="list" class="panel"></div><pre id="detail">Choose a record to inspect its links.</pre></section>
+</main>
+<script>
+const events=__EVENTS__,q=document.getElementById("q"),list=document.getElementById("list"),detail=document.getElementById("detail");
+document.querySelector("h1").textContent=(events[0]?.company||"Company")+" · "+events.length+" events";
+function draw(){
+ list.replaceChildren();
+ for(const e of events.filter(e=>JSON.stringify(e).toLowerCase().includes(q.value.toLowerCase())).reverse().slice(0,100)){
+ const row=document.createElement("div");row.className="row";
+ for(const label of [e.actor,e.action,e.source||"local",e.status||e.hash.slice(0,8)]){
+ if(row.children.length)row.append(" → ");
+ const b=document.createElement("button");b.className="step";b.textContent=label;b.onclick=()=>{detail.textContent=JSON.stringify(e,null,2)};row.append(b)}
+ list.append(row)}if(!list.children.length){const empty=document.createElement("p");empty.className="sub";empty.textContent="No records match this search.";list.append(empty)}}
+q.oninput=draw;draw()
+</script>
