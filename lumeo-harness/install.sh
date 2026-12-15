@@ -47,30 +47,35 @@ if [[ -n ${LUMEO_SOURCE_DIR:-} ]]; then
   source_pkg=$LUMEO_SOURCE_DIR/lumeo
   source_desc="local checkout $LUMEO_SOURCE_DIR"
 else
-  ref=${LUMEO_REF:-feat/ca-statement-review}
-  if [[ ! $ref =~ ^[A-Za-z0-9._/-]+$ ]]; then
-    echo "LUMEO_REF contains unsupported characters" >&2
+  ref=${LUMEO_REF:-}
+  if [[ -z $ref ]]; then
+    echo "LUMEO_REF is required: set it to a release tag starting with v, or a full 40-character commit SHA" >&2
     exit 1
   fi
-  if [[ $ref == v* ]]; then
-    ref_path=tags/$ref
+  if [[ $ref =~ ^[0-9a-f]{40}$ ]]; then
+    ref_path=$ref
+  elif [[ $ref =~ ^v[0-9][0-9A-Za-z.-]*$ && $ref != *..* ]]; then
+    ref_path=refs/tags/$ref
   else
-    ref_path=heads/$ref
+    echo "LUMEO_REF must be a release tag starting with v, or a full 40-character lowercase commit SHA" >&2
+    exit 1
   fi
-  url=https://github.com/openlumeo/OpenBooks/archive/refs/$ref_path.tar.gz
+  if [[ -z ${LUMEO_SHA256:-} ]]; then
+    echo "LUMEO_SHA256 is required: set it to the SHA-256 of the archive for LUMEO_REF" >&2
+    exit 1
+  fi
+  if [[ ! $LUMEO_SHA256 =~ ^[0-9a-f]{64}$ ]]; then
+    echo "LUMEO_SHA256 must be 64 lowercase hex characters" >&2
+    exit 1
+  fi
+  url=https://github.com/openlumeo/OpenBooks/archive/$ref_path.tar.gz
   work=$(mktemp -d)
   archive=$work/source.tar.gz
   curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$archive"
-  if [[ -n ${LUMEO_SHA256:-} ]]; then
-    if [[ ! $LUMEO_SHA256 =~ ^[0-9a-f]{64}$ ]]; then
-      echo "LUMEO_SHA256 must be 64 lowercase hex characters" >&2
-      exit 1
-    fi
-    actual=$(sha256sum "$archive" | cut -d' ' -f1)
-    if [[ $actual != "$LUMEO_SHA256" ]]; then
-      echo "SHA-256 mismatch for $url" >&2
-      exit 1
-    fi
+  actual=$(sha256sum "$archive" | cut -d' ' -f1)
+  if [[ $actual != "$LUMEO_SHA256" ]]; then
+    echo "LUMEO_SHA256 does not match the downloaded archive for $url" >&2
+    exit 1
   fi
   mkdir -p "$work/src"
   tar -xzf "$archive" -C "$work/src" --strip-components=1

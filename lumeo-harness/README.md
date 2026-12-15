@@ -23,18 +23,41 @@ Install from a local checkout of this repository, run from its root:
 LUMEO_SOURCE_DIR="$PWD" bash install.sh
 ```
 
-Install from GitHub:
+Install from GitHub. The installer does not run from a branch tip. It refuses to
+start unless both `LUMEO_REF` and `LUMEO_SHA256` are set, and it fetches only the
+ref you name.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/openlumeo/OpenBooks/feat/ca-statement-review/lumeo-harness/install.sh | bash
-```
+Verify, then run:
+
+1. Choose the ref: a release tag starting with `v`, or a full 40-character commit
+   SHA. Copy the tag name from the repository's tags page, or the SHA from the
+   commit page.
+2. Download the archive and compute its SHA-256. For a tag, the archive URL is
+   `https://github.com/openlumeo/OpenBooks/archive/refs/tags/<tag>.tar.gz`. For a
+   commit, it is `https://github.com/openlumeo/OpenBooks/archive/<sha>.tar.gz`.
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -fsSL -o lumeo.tar.gz "<archive URL>"
+   sha256sum lumeo.tar.gz
+   ```
+
+3. Compare the printed hash with a SHA-256 you trust for that ref, such as one the
+   maintainer publishes with the release. A hash you computed from the download
+   proves nothing on its own.
+4. Download the installer from the same ref, read it, then run it with both
+   variables set:
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -fsSL -o install.sh "https://raw.githubusercontent.com/openlumeo/OpenBooks/<ref>/lumeo-harness/install.sh"
+   LUMEO_REF=<ref> LUMEO_SHA256=<sha256> bash install.sh
+   ```
 
 Installer variables:
 
 - `PYTHON`: interpreter to use. Defaults to `python3`, then `python`.
 - `LUMEO_HOME`: directory for the virtual environment. Defaults to `~/.local/share/lumeo`.
-- `LUMEO_REF`: branch name, or a tag starting with `v`. Defaults to `main`. Remote installs only.
-- `LUMEO_SHA256`: expected SHA-256 of the downloaded archive. Remote installs only.
+- `LUMEO_REF`: required for remote installs. A release tag starting with `v`, or a full 40-character commit SHA. Not used with `LUMEO_SOURCE_DIR`.
+- `LUMEO_SHA256`: required for remote installs. Expected SHA-256 of the archive for `LUMEO_REF`. Checked before the archive is extracted.
 
 Quick usage, after `~/.local/bin` is on your `PATH` or using the full path:
 

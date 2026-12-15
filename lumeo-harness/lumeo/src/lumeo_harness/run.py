@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import uuid
@@ -119,6 +120,7 @@ def _execute(db: sqlite3.Connection, company: str, prompt: str, model: Model) ->
 
 
 def main(argv: list[str] | None = None) -> int:
+    os.umask(0o077)
     args = _parse(argv)
     try:
         model = _build_model(args.script)
