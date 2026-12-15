@@ -16,7 +16,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from . import __version__
-from .errors import EngineFault
+from .errors import EngineFault, Refusal
+from .export import export_document
 from .guard import MAX_BYTES, MAX_LOCAL_BYTES
 from .grade import run_eval
 from .output import write_atomic
@@ -152,7 +153,35 @@ def _build_parser() -> tuple[argparse.ArgumentParser, dict]:
     rp.add_argument("--out", default="out")
     _add_params(rp)
     sub.add_parser("engine-info", help="print the engine version, contract version and installed layouts as JSON")
+    ex = sub.add_parser("export", help="write a released openbooks.v1 JSON as md, csv or xlsx after re-verifying it")
+    ex.add_argument("doc", help="an openbooks.v1 JSON document written by `run`")
+    ex.add_argument("--format", choices=("md", "csv", "xlsx"), required=True)
+    ex.add_argument("--out", required=True)
+    ex.add_argument("--source", help="the original statement; export only if it reproduces the document exactly")
+    ex.add_argument("--trust-document", action="store_true", help="export without checking the original statement")
+    _add_params(ex)
     return ap, _plugin_commands(sub)
+
+
+def _export(ap: argparse.ArgumentParser, a: argparse.Namespace) -> int:
+    if problems := _missing_files([a.doc]):
+        return _unreadable(problems)
+    if a.source and (problems := _missing_files([a.source])):
+        return _unreadable(problems)
+    out = Path(a.out).resolve()
+    if out in {Path(p).resolve() for p in (a.doc, a.source) if p}:
+        return _usage("export: --out must not be the document or the source")
+    try:
+        doc = json.loads(Path(a.doc).read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, RecursionError) as e:
+        return _usage(f"input file is malformed ({type(e).__name__})")
+    try:
+        export_document(doc, a.format, out, source=Path(a.source) if a.source else None, params=_params(ap, a),
+                        trust_document=a.trust_document)
+    except Refusal as r:
+        sys.stderr.write(f"openbooks: export refused {r.code}: {r.message}\n")
+        return EXIT_REFUSED
+    return EXIT_OK
 
 
 def _link(a: argparse.Namespace) -> int:
@@ -186,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_report(Path(a.folder), Path(a.out), _params(ap, a))
         if a.cmd == "link":
             return _link(a)
+        if a.cmd == "export":
+            return _export(ap, a)
         return _run(ap, a)
     except (json.JSONDecodeError, InvalidOperation) as e:
         return _usage(f"input file is malformed ({type(e).__name__}: {e})")

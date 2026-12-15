@@ -6,8 +6,10 @@ Providers contribute gates per batch kind: gate(batch, transactions) -> iterable
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
-from decimal import Decimal
+import functools
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import contextmanager
+from decimal import Decimal, DecimalException, Inexact, InvalidOperation, Overflow, Rounded, localcontext
 
 from .builders import D
 from .errors import Refusal
@@ -22,6 +24,28 @@ OPENING_NOT_EVIDENCE = ("a supplied or derived opening balance is checked but is
                         "to release, use a statement that prints its opening balance")
 
 
+@contextmanager
+def _exact() -> Iterator[None]:
+    try:
+        with localcontext() as ctx:
+            ctx.prec = 80
+            ctx.traps[Inexact] = True
+            ctx.traps[Rounded] = True
+            ctx.traps[InvalidOperation] = True
+            ctx.traps[Overflow] = True
+            yield
+    except DecimalException as e:
+        raise Refusal("OUTPUT_INVALID", "an amount is outside the exact range the gates can verify") from e
+
+
+def _exact_gate(gate: Callable) -> Callable:
+    @functools.wraps(gate)
+    def exact(*args, **kwargs):
+        with _exact():
+            return gate(*args, **kwargs)
+    return exact
+
+
 def release_eligible(data: dict, assertions: list[dict]) -> bool:
     """The single release criterion: every statement transaction is covered by an independent assertion, and at least
     one assertion in the document is independent. Caller-supplied or derived openings never satisfy it."""
@@ -29,6 +53,7 @@ def release_eligible(data: dict, assertions: list[dict]) -> bool:
     return counts["independent_covered"] == counts["transactions"] and any(a["independent"] for a in assertions)
 
 
+@_exact_gate
 def require_balance(data: dict, assertions: list[dict]) -> str:
     failed = [a for a in assertions if not a["passed"]]
     if failed:
@@ -148,6 +173,7 @@ def _settlement_rules(data: dict, add: Add) -> None:
             add(f"{b['id']}: sum(net) = payout", amount_str(D(b["payout"]), cur), amount_str(n, cur), True)
 
 
+@_exact_gate
 def coverage(data: dict) -> dict:
     """Per-document transaction coverage over statement batches. A transaction is covered when the batch's sum
     assertion covers it (every row) and it is independent when that assertion is, or when its own running-balance
@@ -192,6 +218,7 @@ def _refuse_independent_circularity(data: dict) -> None:
             raise Refusal("OUTPUT_INVALID", f"{b['id']}: independent opening is part of a circular verification dependency")
 
 
+@_exact_gate
 def run_gate(data: dict, provider_gates: Sequence[tuple[str, Gate]] = ()) -> list[dict]:
     """Run core and provider gates over a document. Returns numbered assertions (A1, A2, ...) in a fixed order.
     Identical assertions are kept once, so duplicated gate output cannot inflate the independent count.

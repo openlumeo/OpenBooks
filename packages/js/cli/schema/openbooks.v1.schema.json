@@ -293,7 +293,7 @@
       "properties": {
         "amount": {
           "type": "string",
-          "pattern": "^-?\\d+(\\.\\d+)?$"
+          "pattern": "^-?[0-9]{1,18}(\\.[0-9]{1,8})?$"
         },
         "currency": {
           "type": "string",
