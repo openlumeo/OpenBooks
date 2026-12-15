@@ -145,7 +145,7 @@ def export_document(doc: dict, fmt: str, out: Path, *, source: Path | None = Non
         if fmt in EXTENSIONS:
             write_atomic(out, handoff(doc, fmt, mapping))
         elif fmt in ("docx", "pptx", "ods") or office_engine == "lumeo":
-            from .lumeo_office import export_office
+            from .office_export import export_office
 
             export_office(doc, fmt, out, source_checked=checked)
         elif fmt == "md":

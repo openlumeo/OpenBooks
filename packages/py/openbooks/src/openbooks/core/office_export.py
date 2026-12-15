@@ -82,7 +82,7 @@ def export_office(doc: dict, fmt: str, out: Path, source_checked: bool = False) 
                 raise Refusal("OUTPUT_INVALID", "OpenDocument verification failed")
             write_atomic(out, data)
             return
-        engine = importlib.import_module(f"lumeo_{fmt}")
+        engine = importlib.import_module({"docx": "lumeo_docx", "xlsx": "lumeo_xlsx", "pptx": "lumeo_pptx"}[fmt])
         with TemporaryDirectory(prefix="openbooks-office-") as temp:
             path = Path(temp) / f"report.{fmt}"
             if fmt == "pptx":
