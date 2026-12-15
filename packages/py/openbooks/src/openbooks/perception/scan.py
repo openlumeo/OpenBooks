@@ -44,6 +44,39 @@ def label(a, text, sz=29.17, bold=True):
     return score(255 - a, glyph(text, sz, bold))
 
 
+def detect_columns(a, y, layout):
+    """Validate semantic headers in known column bands and retain their fixed spans."""
+    head = a[y - 124 + 6 : y - 9]
+    if layout == 1:
+        specs = (("Debit",), ("Credit",), ("Balance",))
+        bands = ((1570, 1820), (1840, 2080), (2120, 2360))
+        spans = {
+            "debit": (1569, 1827),
+            "credit": (1840, 2094),
+            "balance": (2109, 2367),
+        }
+        size = 27.5
+    else:
+        specs = (("Cr/Dr",), ("Amount",), ("Balance",))
+        bands = ((1806, 1904), (1913, 2128), (2140, 2360))
+        spans = {
+            "direction": (1808, 1903),
+            "amount": (1915, 2127),
+            "balance": (2140, 2367),
+        }
+        size = 29.17
+    for phrases, (left, right) in zip(specs, bands):
+        confidence = max(
+            score(head[:, left:right], glyph(phrase, size, True))
+            if layout == 1
+            else label(head[:, left:right], phrase, size, True)
+            for phrase in phrases
+        )
+        if confidence < 0.52:
+            raise ValueError("COLUMN_ROLES")
+    return spans
+
+
 def grid(a, first, layout):
     m = a[:, 130:2350].reshape(3508, 20, 111).mean(2)
     contrast = (np.roll(m, 5, axis=0) + np.roll(m, -5, axis=0)) / 2 - m
@@ -54,29 +87,7 @@ def grid(a, first, layout):
         y = 2149 if layout == 1 else 1891
     else:
         y = 275
-    top = y - 124
-    if layout == 1:
-        head = a[top + 6 : y - 9]
-        confidence = min(
-            score(head[:, left:r], glyph(s, 27.5, True))
-            for s, left, r in [
-                ("Debit", 1570, 1820),
-                ("Credit", 1840, 2080),
-                ("Balance", 2120, 2360),
-            ]
-        )
-    else:
-        head = a[top + 6 : y - 9]
-        confidence = min(
-            label(head[:, left:r], s)
-            for s, left, r in [
-                ("Cr/Dr", 1806, 1904),
-                ("Amount", 1913, 2128),
-                ("Balance", 2140, 2360),
-            ]
-        )
-    if confidence < 0.52:
-        raise ValueError("COLUMN_ROLES")
+    columns = detect_columns(a, y, layout)
     if first:
         offset = 1791 if layout == 1 else 1566
         if (
@@ -104,7 +115,7 @@ def grid(a, first, layout):
         rules.append(y)
     if len(rules) < 2:
         raise ValueError("NO_ROWS")
-    return layout, rules
+    return layout, rules, columns
 
 
 def number(raw):
@@ -112,7 +123,7 @@ def number(raw):
 
 
 def page_data(a, page, layout):
-    layout, rules = grid(a, page == 1, layout)
+    layout, rules, columns = grid(a, page == 1, layout)
     rs = layout == 1
     kind = "rs" if rs else "num"
     sz = 27.5 if rs else 29.17
@@ -134,9 +145,9 @@ def page_data(a, page, layout):
         end = y + 49 if rs else b - 7
         if rs:
             cell("date", 114, y + 7, 264, end, "date")
-            cell("debit", 1569, y + 7, 1827, end)
-            cell("credit", 1840, y + 7, 2094, end)
-            cell("balance", 2109, y + 7, 2367, end)
+            for role in ("debit", "credit", "balance"):
+                left, right = columns[role]
+                cell(role, left, y + 7, right, end)
         else:
             cell("date", 610, y + 7, 765, end, "date")
             direction = a[y + 6 : b - 6, 1808:1903]

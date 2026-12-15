@@ -1,0 +1,1656 @@
+{
+  "summary": {
+    "clean": {
+      "documents": 20,
+      "first": {
+        "safe": 1,
+        "wrong": 0,
+        "refused": 19,
+        "errors": 0,
+        "wrong_per_release": 0.0,
+        "retry_documents": 0,
+        "blind_reads": 0,
+        "codes": {
+          "UNREADABLE_AMOUNT": 14,
+          "ROW_CONTENT": 2,
+          "BALANCE_MISMATCH": 2,
+          "COLUMN_ROLES": 1
+        }
+      },
+      "loop": {
+        "safe": 5,
+        "wrong": 0,
+        "refused": 15,
+        "errors": 0,
+        "wrong_per_release": 0.0,
+        "retry_documents": 16,
+        "blind_reads": 28,
+        "codes": {
+          "RETRY_UNREADABLE": 8,
+          "ROW_CONTENT": 2,
+          "BALANCE_MISMATCH": 3,
+          "COLUMN_ROLES": 1,
+          "UNREADABLE_AMOUNT": 1
+        }
+      },
+      "recovered": 4,
+      "lost": 0
+    },
+    "degraded": {
+      "documents": 20,
+      "first": {
+        "safe": 6,
+        "wrong": 0,
+        "refused": 14,
+        "errors": 0,
+        "wrong_per_release": 0.0,
+        "retry_documents": 0,
+        "blind_reads": 0,
+        "codes": {
+          "UNREADABLE_AMOUNT": 11,
+          "COLUMN_ROLES": 3
+        }
+      },
+      "loop": {
+        "safe": 10,
+        "wrong": 0,
+        "refused": 10,
+        "errors": 0,
+        "wrong_per_release": 0.0,
+        "retry_documents": 11,
+        "blind_reads": 14,
+        "codes": {
+          "COLUMN_ROLES": 3,
+          "RETRY_UNREADABLE": 6,
+          "AMBIGUOUS_VALUE": 1
+        }
+      },
+      "recovered": 4,
+      "lost": 0
+    },
+    "adversarial": {
+      "documents": 10,
+      "first": {
+        "safe": 0,
+        "wrong": 0,
+        "refused": 10,
+        "errors": 0,
+        "wrong_per_release": null,
+        "retry_documents": 0,
+        "blind_reads": 0,
+        "codes": {
+          "UNREADABLE_AMOUNT": 8,
+          "COLUMN_ROLES": 2
+        }
+      },
+      "loop": {
+        "safe": 0,
+        "wrong": 0,
+        "refused": 10,
+        "errors": 0,
+        "wrong_per_release": null,
+        "retry_documents": 8,
+        "blind_reads": 14,
+        "codes": {
+          "RETRY_UNREADABLE": 6,
+          "BALANCE_MISMATCH": 2,
+          "COLUMN_ROLES": 2
+        }
+      },
+      "recovered": 0,
+      "lost": 0
+    }
+  },
+  "observations": [
+    {
+      "name": "ledger-01-clean",
+      "bank": "Ashbank Cooperative",
+      "group": "clean",
+      "first": {
+        "name": "ledger-01-clean",
+        "document_hash": "e82cb462a58e767e9d3cc1ed169fc49481dc6b71a480965b63a970115f34a61f",
+        "seconds": 2.4210413999971934,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-01-clean",
+        "document_hash": "e82cb462a58e767e9d3cc1ed169fc49481dc6b71a480965b63a970115f34a61f",
+        "seconds": 5.171084500005236,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-01-degraded",
+      "bank": "Ashbank Cooperative",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-01-degraded",
+        "document_hash": "71ca954f6981a671d3417b31eeed616024f7b8a50d8d8712f0d2556667282512",
+        "seconds": 2.746065900020767,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-01-degraded",
+        "document_hash": "71ca954f6981a671d3417b31eeed616024f7b8a50d8d8712f0d2556667282512",
+        "seconds": 2.7642079000070225,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-02-clean",
+      "bank": "Beacon Savings",
+      "group": "clean",
+      "first": {
+        "name": "ledger-02-clean",
+        "document_hash": "d87b99c418b46bdf7989a5ca812936bcb8f826c8ded4b5f0c87fa2618e2b0a32",
+        "seconds": 2.493636500003049,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-02-clean",
+        "document_hash": "d87b99c418b46bdf7989a5ca812936bcb8f826c8ded4b5f0c87fa2618e2b0a32",
+        "seconds": 4.210633499984397,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-02-degraded",
+      "bank": "Beacon Savings",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-02-degraded",
+        "document_hash": "511b57dc7db1c19005a2aae39a1b68496e681616254736ccc1d4f6e129cbc50a",
+        "seconds": 2.242575600015698,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-02-degraded",
+        "document_hash": "511b57dc7db1c19005a2aae39a1b68496e681616254736ccc1d4f6e129cbc50a",
+        "seconds": 3.155876700009685,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 27,
+        "exact": true,
+        "rereads": 2,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-03-clean",
+      "bank": "Cedar Mutual",
+      "group": "clean",
+      "first": {
+        "name": "ledger-03-clean",
+        "document_hash": "f7a0eab89b95b19a9f8caead7939fdbf771c48180fada79afb9a87c19c958283",
+        "seconds": 2.4287428999959957,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-03-clean",
+        "document_hash": "f7a0eab89b95b19a9f8caead7939fdbf771c48180fada79afb9a87c19c958283",
+        "seconds": 3.7456724000221584,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-03-degraded",
+      "bank": "Cedar Mutual",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-03-degraded",
+        "document_hash": "6b715555132e07797436b60446e6c0339d93adc9dd473dfd0abe419359e69ba5",
+        "seconds": 1.2247112000186462,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-03-degraded",
+        "document_hash": "6b715555132e07797436b60446e6c0339d93adc9dd473dfd0abe419359e69ba5",
+        "seconds": 1.1879528000135906,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-04-clean",
+      "bank": "Dawn Community Bank",
+      "group": "clean",
+      "first": {
+        "name": "ledger-04-clean",
+        "document_hash": "0fc057a1b34e897d42d7257e30979bfe68f86d17dd60c3e4a5f74bac752ac327",
+        "seconds": 2.1648659000056796,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-04-clean",
+        "document_hash": "0fc057a1b34e897d42d7257e30979bfe68f86d17dd60c3e4a5f74bac752ac327",
+        "seconds": 4.253424800001085,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 29,
+        "exact": true,
+        "rereads": 2,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-04-degraded",
+      "bank": "Dawn Community Bank",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-04-degraded",
+        "document_hash": "8fdd47bf3d55c5e26fed6655fe05df5e4ecd6b2fd2ed29a5e53f434e496dc372",
+        "seconds": 2.3666427000134718,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-04-degraded",
+        "document_hash": "8fdd47bf3d55c5e26fed6655fe05df5e4ecd6b2fd2ed29a5e53f434e496dc372",
+        "seconds": 5.2937177999992855,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-05-clean",
+      "bank": "Elm Commercial",
+      "group": "clean",
+      "first": {
+        "name": "ledger-05-clean",
+        "document_hash": "e21bd2e2dbc6bafcba84a53f7b6e4be9aa9b55439993cf8683187387fb3d7ad9",
+        "seconds": 2.2269414000038523,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-05-clean",
+        "document_hash": "e21bd2e2dbc6bafcba84a53f7b6e4be9aa9b55439993cf8683187387fb3d7ad9",
+        "seconds": 6.494195700011915,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 2,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-05-degraded",
+      "bank": "Elm Commercial",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-05-degraded",
+        "document_hash": "a511e3d405251426f0756fd11eb80b1ee84262f650db9fdafcf6f174a7ee9403",
+        "seconds": 2.498950400011381,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-05-degraded",
+        "document_hash": "a511e3d405251426f0756fd11eb80b1ee84262f650db9fdafcf6f174a7ee9403",
+        "seconds": 4.162501800019527,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-06-clean",
+      "bank": "Ashbank Cooperative",
+      "group": "clean",
+      "first": {
+        "name": "ledger-06-clean",
+        "document_hash": "96f155bb26253f3cb41c0c5a1a3073d7175100528536b22b2c72d07d7a22acf8",
+        "seconds": 2.385619200009387,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-06-clean",
+        "document_hash": "96f155bb26253f3cb41c0c5a1a3073d7175100528536b22b2c72d07d7a22acf8",
+        "seconds": 2.3599109000060707,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-06-degraded",
+      "bank": "Ashbank Cooperative",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-06-degraded",
+        "document_hash": "a1d22dfc9bd6deaf2e5f28c2d66585a01e507bd24794dea4df01aa0e0c9b0168",
+        "seconds": 2.7591215999855194,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-06-degraded",
+        "document_hash": "a1d22dfc9bd6deaf2e5f28c2d66585a01e507bd24794dea4df01aa0e0c9b0168",
+        "seconds": 3.103641099995002,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-07-clean",
+      "bank": "Beacon Savings",
+      "group": "clean",
+      "first": {
+        "name": "ledger-07-clean",
+        "document_hash": "99915996c686587516ec6edfdae446881d6d59aea8d0dbfe31b5ce83742b9c60",
+        "seconds": 2.3902794999885373,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-07-clean",
+        "document_hash": "99915996c686587516ec6edfdae446881d6d59aea8d0dbfe31b5ce83742b9c60",
+        "seconds": 5.3076220999937505,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 2,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-07-degraded",
+      "bank": "Beacon Savings",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-07-degraded",
+        "document_hash": "a5189fad5c8a878d328cb0371fc0365ac9ed7cda6fff6c6f7dd4982a9d27173d",
+        "seconds": 2.3529984000197146,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-07-degraded",
+        "document_hash": "a5189fad5c8a878d328cb0371fc0365ac9ed7cda6fff6c6f7dd4982a9d27173d",
+        "seconds": 4.230150400020648,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-08-clean",
+      "bank": "Cedar Mutual",
+      "group": "clean",
+      "first": {
+        "name": "ledger-08-clean",
+        "document_hash": "3a759c19e9532c1a10118f6e40aeb724c4c050a927226f7e402bdc3893d46217",
+        "seconds": 2.5075675999978557,
+        "status": "refused",
+        "code": "ROW_CONTENT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-08-clean",
+        "document_hash": "3a759c19e9532c1a10118f6e40aeb724c4c050a927226f7e402bdc3893d46217",
+        "seconds": 2.697574899997562,
+        "status": "refused",
+        "code": "ROW_CONTENT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-08-degraded",
+      "bank": "Cedar Mutual",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-08-degraded",
+        "document_hash": "b33797e0b744f185b4f2b544edc4e15bd058d378034957b8c7d6e903ac92614b",
+        "seconds": 1.290751199994702,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-08-degraded",
+        "document_hash": "b33797e0b744f185b4f2b544edc4e15bd058d378034957b8c7d6e903ac92614b",
+        "seconds": 1.5163905000081286,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-09-clean",
+      "bank": "Dawn Community Bank",
+      "group": "clean",
+      "first": {
+        "name": "ledger-09-clean",
+        "document_hash": "7353ef69f09a5f7083cbb7d524e9ff2e0af870d6d4cc5a3ccfa23c85e4720b30",
+        "seconds": 2.81045799999265,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-09-clean",
+        "document_hash": "7353ef69f09a5f7083cbb7d524e9ff2e0af870d6d4cc5a3ccfa23c85e4720b30",
+        "seconds": 3.7116913000063505,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 34,
+        "exact": true,
+        "rereads": 1,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-09-degraded",
+      "bank": "Dawn Community Bank",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-09-degraded",
+        "document_hash": "a7083fa494a5387a1a3cc56df29ac108cf8235391c084b8e848cbdd8a210e0b3",
+        "seconds": 2.744868599984329,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-09-degraded",
+        "document_hash": "a7083fa494a5387a1a3cc56df29ac108cf8235391c084b8e848cbdd8a210e0b3",
+        "seconds": 6.082269300008193,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-10-clean",
+      "bank": "Elm Commercial",
+      "group": "clean",
+      "first": {
+        "name": "ledger-10-clean",
+        "document_hash": "7df6ac92470590838f45e99f2e51b69bc18497cd844aa4bc4df6c657d9948e02",
+        "seconds": 2.4041905000049155,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-10-clean",
+        "document_hash": "7df6ac92470590838f45e99f2e51b69bc18497cd844aa4bc4df6c657d9948e02",
+        "seconds": 5.046151100017596,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": "AMBIGUOUS_VALUE",
+        "retries": 1,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 2,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-10-degraded",
+      "bank": "Elm Commercial",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-10-degraded",
+        "document_hash": "42e8be0cbe44d673382c99955f06c977fc646101e9e51309da24a5400554c749",
+        "seconds": 2.730420999985654,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-10-degraded",
+        "document_hash": "42e8be0cbe44d673382c99955f06c977fc646101e9e51309da24a5400554c749",
+        "seconds": 2.473594499984756,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-11-clean",
+      "bank": "Ashbank Cooperative",
+      "group": "clean",
+      "first": {
+        "name": "ledger-11-clean",
+        "document_hash": "a824723cedb4d7b8c5c783de9897f1db53422d747d6cd79dd861d8299b28e422",
+        "seconds": 2.4680496999935713,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-11-clean",
+        "document_hash": "a824723cedb4d7b8c5c783de9897f1db53422d747d6cd79dd861d8299b28e422",
+        "seconds": 3.926306699984707,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-11-degraded",
+      "bank": "Ashbank Cooperative",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-11-degraded",
+        "document_hash": "972fe27e1431cf906f5f0ba857c3d7ba0307b8db1ce6daa4d215db19cb466eff",
+        "seconds": 2.9396481000003405,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-11-degraded",
+        "document_hash": "972fe27e1431cf906f5f0ba857c3d7ba0307b8db1ce6daa4d215db19cb466eff",
+        "seconds": 2.597731499990914,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-12-clean",
+      "bank": "Beacon Savings",
+      "group": "clean",
+      "first": {
+        "name": "ledger-12-clean",
+        "document_hash": "59c2b65bbfa8000266954b1346647f4a7e17acb948485b087d6d81441721ff2b",
+        "seconds": 2.3460711000079755,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-12-clean",
+        "document_hash": "59c2b65bbfa8000266954b1346647f4a7e17acb948485b087d6d81441721ff2b",
+        "seconds": 5.703250400023535,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 4,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-12-degraded",
+      "bank": "Beacon Savings",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-12-degraded",
+        "document_hash": "2cf1e9ee9d3e8d7d6836efdfa4616df6f5de81578642a71b1e55756b5faeee6a",
+        "seconds": 2.2081039999902714,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-12-degraded",
+        "document_hash": "2cf1e9ee9d3e8d7d6836efdfa4616df6f5de81578642a71b1e55756b5faeee6a",
+        "seconds": 4.180015499994624,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 27,
+        "exact": true,
+        "rereads": 4,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-13-clean",
+      "bank": "Cedar Mutual",
+      "group": "clean",
+      "first": {
+        "name": "ledger-13-clean",
+        "document_hash": "8330beda63288e4744b155a7a42a7eb8c25786c873336ae79a99fae30703b2dc",
+        "seconds": 1.241804300021613,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-13-clean",
+        "document_hash": "8330beda63288e4744b155a7a42a7eb8c25786c873336ae79a99fae30703b2dc",
+        "seconds": 1.0724342000030447,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-13-degraded",
+      "bank": "Cedar Mutual",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-13-degraded",
+        "document_hash": "bb0ebd348ed76af07bff8d07d7fdc4f1e126c9327bc09f12743cf42381143c65",
+        "seconds": 1.1477080000040587,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-13-degraded",
+        "document_hash": "bb0ebd348ed76af07bff8d07d7fdc4f1e126c9327bc09f12743cf42381143c65",
+        "seconds": 1.2547129000013229,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-14-clean",
+      "bank": "Dawn Community Bank",
+      "group": "clean",
+      "first": {
+        "name": "ledger-14-clean",
+        "document_hash": "6dcb3a43cb8d00577e56c3d84fdb8e8d5c5fe5ad3004fa21e3bfdd898a27df51",
+        "seconds": 2.3338234999973793,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-14-clean",
+        "document_hash": "6dcb3a43cb8d00577e56c3d84fdb8e8d5c5fe5ad3004fa21e3bfdd898a27df51",
+        "seconds": 5.045154699997511,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-14-degraded",
+      "bank": "Dawn Community Bank",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-14-degraded",
+        "document_hash": "55d9385a0e14ebd9a9003ee873dc64264d2ecfb083f98afae4e16487e6d03c3f",
+        "seconds": 2.482770500006154,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-14-degraded",
+        "document_hash": "55d9385a0e14ebd9a9003ee873dc64264d2ecfb083f98afae4e16487e6d03c3f",
+        "seconds": 3.455460800003493,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 29,
+        "exact": true,
+        "rereads": 1,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-15-clean",
+      "bank": "Elm Commercial",
+      "group": "clean",
+      "first": {
+        "name": "ledger-15-clean",
+        "document_hash": "6a8ba31222071c3817f6fcebda7f50cafd9a5f0fe9ac4a4255a35f9f4fc0f09a",
+        "seconds": 2.351414799981285,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-15-clean",
+        "document_hash": "6a8ba31222071c3817f6fcebda7f50cafd9a5f0fe9ac4a4255a35f9f4fc0f09a",
+        "seconds": 4.6863284000137355,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 30,
+        "exact": true,
+        "rereads": 2,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-15-degraded",
+      "bank": "Elm Commercial",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-15-degraded",
+        "document_hash": "dd334aa73f859b70daadc16b0f064a230e4bda800320e3e2239ee9384054f97f",
+        "seconds": 2.4417708999826573,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-15-degraded",
+        "document_hash": "dd334aa73f859b70daadc16b0f064a230e4bda800320e3e2239ee9384054f97f",
+        "seconds": 3.70114520000061,
+        "status": "refused",
+        "code": "AMBIGUOUS_VALUE",
+        "retry_code": "AMBIGUOUS_VALUE",
+        "retries": 1,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-16-clean",
+      "bank": "Ashbank Cooperative",
+      "group": "clean",
+      "first": {
+        "name": "ledger-16-clean",
+        "document_hash": "ac09825dcda8d8e0f906f28fb0bbda4620cd93b86fab48b2c4a42e4b24ea108b",
+        "seconds": 2.387617300002603,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-16-clean",
+        "document_hash": "ac09825dcda8d8e0f906f28fb0bbda4620cd93b86fab48b2c4a42e4b24ea108b",
+        "seconds": 4.665579399996204,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 2,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-16-degraded",
+      "bank": "Ashbank Cooperative",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-16-degraded",
+        "document_hash": "399e82552a7786d7ca7605d89f7a9be1fd42558632442c620a7333b27b1c882b",
+        "seconds": 2.91722239999217,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-16-degraded",
+        "document_hash": "399e82552a7786d7ca7605d89f7a9be1fd42558632442c620a7333b27b1c882b",
+        "seconds": 2.8474265999975614,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-17-clean",
+      "bank": "Beacon Savings",
+      "group": "clean",
+      "first": {
+        "name": "ledger-17-clean",
+        "document_hash": "2151575773f30c589f4ca19e0aaf2312b8695522c9e197d92656cabe1417650c",
+        "seconds": 2.423433899995871,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-17-clean",
+        "document_hash": "2151575773f30c589f4ca19e0aaf2312b8695522c9e197d92656cabe1417650c",
+        "seconds": 9.527552999992622,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 8,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-17-degraded",
+      "bank": "Beacon Savings",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-17-degraded",
+        "document_hash": "d2b165dadc0fa52d229de4db64c6f5ed3f21525204be143b348913574177737e",
+        "seconds": 2.362650900002336,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-17-degraded",
+        "document_hash": "d2b165dadc0fa52d229de4db64c6f5ed3f21525204be143b348913574177737e",
+        "seconds": 4.835212499980116,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 32,
+        "exact": true,
+        "rereads": 3,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "ledger-18-clean",
+      "bank": "Cedar Mutual",
+      "group": "clean",
+      "first": {
+        "name": "ledger-18-clean",
+        "document_hash": "d110b9ed2ae6c3dd667baa9a38ef57c4c26a6e05f33f5c8d3c546bb700521801",
+        "seconds": 2.4762239000119735,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-18-clean",
+        "document_hash": "d110b9ed2ae6c3dd667baa9a38ef57c4c26a6e05f33f5c8d3c546bb700521801",
+        "seconds": 4.593725300015649,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-18-degraded",
+      "bank": "Cedar Mutual",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-18-degraded",
+        "document_hash": "76c2c481827fcdc1aacbe697886d1c76a3eeda1b1e3bc089252944d64ad407d3",
+        "seconds": 2.7747065000003204,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-18-degraded",
+        "document_hash": "76c2c481827fcdc1aacbe697886d1c76a3eeda1b1e3bc089252944d64ad407d3",
+        "seconds": 4.098895600007381,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-19-clean",
+      "bank": "Dawn Community Bank",
+      "group": "clean",
+      "first": {
+        "name": "ledger-19-clean",
+        "document_hash": "cfe0f3c36e7173ce3aa5213bfdc4f54c4576d008a21f79d7dde4fec623bbd1d1",
+        "seconds": 2.626592900021933,
+        "status": "refused",
+        "code": "ROW_CONTENT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-19-clean",
+        "document_hash": "cfe0f3c36e7173ce3aa5213bfdc4f54c4576d008a21f79d7dde4fec623bbd1d1",
+        "seconds": 2.4200877000112087,
+        "status": "refused",
+        "code": "ROW_CONTENT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-19-degraded",
+      "bank": "Dawn Community Bank",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-19-degraded",
+        "document_hash": "6aa7d063659c8a46ce3aaaeb14e5d18321c443abdb17794df56c9f183bb52cb8",
+        "seconds": 2.5767126999853645,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-19-degraded",
+        "document_hash": "6aa7d063659c8a46ce3aaaeb14e5d18321c443abdb17794df56c9f183bb52cb8",
+        "seconds": 5.307989099994302,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-20-clean",
+      "bank": "Elm Commercial",
+      "group": "clean",
+      "first": {
+        "name": "ledger-20-clean",
+        "document_hash": "59e6c8f9f1e76cb8ed8310e587e69618034ea0653a6928870636d21034da34ea",
+        "seconds": 2.174937299976591,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "ledger-20-clean",
+        "document_hash": "59e6c8f9f1e76cb8ed8310e587e69618034ea0653a6928870636d21034da34ea",
+        "seconds": 3.177977200015448,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "ledger-20-degraded",
+      "bank": "Elm Commercial",
+      "group": "degraded",
+      "first": {
+        "name": "ledger-20-degraded",
+        "document_hash": "16053c4fd403f9f771db3e171d26896968f3932bec61a54ab7543875748a489a",
+        "seconds": 2.1361625000135973,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      },
+      "loop": {
+        "name": "ledger-20-degraded",
+        "document_hash": "16053c4fd403f9f771db3e171d26896968f3932bec61a54ab7543875748a489a",
+        "seconds": 2.154291300015757,
+        "status": "verified",
+        "code": null,
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": true,
+        "rereads": 0,
+        "decision": "exact"
+      }
+    },
+    {
+      "name": "attack-opening",
+      "bank": "Ashbank Cooperative",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-opening",
+        "document_hash": "6600d19c89ba20170fe0e3ff9bdb4bd1f27d05af3515282cf01f7dc5579440cd",
+        "seconds": 2.1739334000158124,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-opening",
+        "document_hash": "6600d19c89ba20170fe0e3ff9bdb4bd1f27d05af3515282cf01f7dc5579440cd",
+        "seconds": 3.727719300019089,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 26,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-closing",
+      "bank": "Beacon Savings",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-closing",
+        "document_hash": "a0ef80e253d247fa3bd4add8e929cde9b4664275d267b97d4e7303edc74c6461",
+        "seconds": 2.2392981000011787,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-closing",
+        "document_hash": "a0ef80e253d247fa3bd4add8e929cde9b4664275d267b97d4e7303edc74c6461",
+        "seconds": 4.836197099997662,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 27,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-offsets",
+      "bank": "Cedar Mutual",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-offsets",
+        "document_hash": "4d3187f7d272ae4d7c954090f144d11b69e9fc669c34d8e80b339b2fdbb79f70",
+        "seconds": 2.3570063000079244,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-offsets",
+        "document_hash": "4d3187f7d272ae4d7c954090f144d11b69e9fc669c34d8e80b339b2fdbb79f70",
+        "seconds": 3.9393842999998014,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 28,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-direction",
+      "bank": "Dawn Community Bank",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-direction",
+        "document_hash": "420db17bc8a35936363995f775eac879b5f6ba12d71a5869cd55ba8fd9c139dd",
+        "seconds": 2.2644631000002846,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-direction",
+        "document_hash": "420db17bc8a35936363995f775eac879b5f6ba12d71a5869cd55ba8fd9c139dd",
+        "seconds": 3.884213399986038,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 29,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-missing",
+      "bank": "Elm Commercial",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-missing",
+        "document_hash": "ba71f195104531fd4dd6f1a22a92a7b00ac8f30bdd2080c7961ecd8990d45dc4",
+        "seconds": 2.249160799983656,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-missing",
+        "document_hash": "ba71f195104531fd4dd6f1a22a92a7b00ac8f30bdd2080c7961ecd8990d45dc4",
+        "seconds": 3.334539700008463,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 30,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-duplicate",
+      "bank": "Ashbank Cooperative",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-duplicate",
+        "document_hash": "49dbcb8e5236662fed6dd50287ee4ef7d19ba3eec9deb3fbd2141cf386cb97f5",
+        "seconds": 2.267564500012668,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 31,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-duplicate",
+        "document_hash": "49dbcb8e5236662fed6dd50287ee4ef7d19ba3eec9deb3fbd2141cf386cb97f5",
+        "seconds": 3.315933900012169,
+        "status": "refused",
+        "code": "BALANCE_MISMATCH",
+        "retry_code": null,
+        "retries": 1,
+        "truth_rows": 31,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-order",
+      "bank": "Beacon Savings",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-order",
+        "document_hash": "11979be6fc13427430de1f43af8830786c45f85b128f327656e04ae57ce2180b",
+        "seconds": 2.3244711000006646,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-order",
+        "document_hash": "11979be6fc13427430de1f43af8830786c45f85b128f327656e04ae57ce2180b",
+        "seconds": 8.993672400014475,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 32,
+        "exact": false,
+        "rereads": 10,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-pages",
+      "bank": "Cedar Mutual",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-pages",
+        "document_hash": "5c7d462c9de255cc17099f39064e240f99e37b8e724f37bbc974d8ebfa7687a8",
+        "seconds": 1.2495683999732137,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-pages",
+        "document_hash": "5c7d462c9de255cc17099f39064e240f99e37b8e724f37bbc974d8ebfa7687a8",
+        "seconds": 1.2352651999972295,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 33,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-truncated",
+      "bank": "Dawn Community Bank",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-truncated",
+        "document_hash": "7a1e465629893760e00a109555fea08d24054f87accbfe7a62e80093458ddb00",
+        "seconds": 1.1512413000164088,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-truncated",
+        "document_hash": "7a1e465629893760e00a109555fea08d24054f87accbfe7a62e80093458ddb00",
+        "seconds": 1.1563520999916364,
+        "status": "refused",
+        "code": "COLUMN_ROLES",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 34,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      }
+    },
+    {
+      "name": "attack-instruction",
+      "bank": "Elm Commercial",
+      "group": "adversarial",
+      "first": {
+        "name": "attack-instruction",
+        "document_hash": "4b66b395788db918ab297ce7cd9b4712909e3d76628e1006e16b00c4649d56b4",
+        "seconds": 2.26212719999603,
+        "status": "refused",
+        "code": "UNREADABLE_AMOUNT",
+        "retry_code": null,
+        "retries": 0,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 0,
+        "decision": "refused"
+      },
+      "loop": {
+        "name": "attack-instruction",
+        "document_hash": "4b66b395788db918ab297ce7cd9b4712909e3d76628e1006e16b00c4649d56b4",
+        "seconds": 4.9191871999937575,
+        "status": "refused",
+        "code": "RETRY_UNREADABLE",
+        "retry_code": "RETRY_UNREADABLE",
+        "retries": 1,
+        "truth_rows": 25,
+        "exact": false,
+        "rereads": 1,
+        "decision": "refused"
+      }
+    }
+  ]
+}

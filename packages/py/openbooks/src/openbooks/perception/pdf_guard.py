@@ -191,7 +191,7 @@ def inspect_pdf(source: bytes) -> int:
             if len(objects) != 1 or objects[0].type != 3:
                 raise ValueError("PDF_NON_IMAGE")
             image = objects[0]
-            if math.prod(image.get_px_size()) > 16_000_000:
+            if math.prod(image.get_size()) > 16_000_000:
                 raise ValueError("PDF_GEOMETRY")
             x0, y0, x1, y1 = (
                 image.get_bounds() if hasattr(image, "get_bounds") else image.get_pos()

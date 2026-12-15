@@ -1,4 +1,22 @@
-# Held-out synthetic challenge • 14 December 2026
+# Synthetic verification challenges
+
+## Current results, 15 December 2026
+
+The v1 challenge is a **development set**, not a blind estimate. Its first blind run, [recorded at ea491f6](evidence/v3-challenge-results.json), released **24/40** positive renderings exactly and **0/16** on unseen layouts, with **0 wrong releases** and **10/10** adversarial refusals. After the verifier was changed with that set in view, a rerun on the uncommitted working tree released **40/40** ([dev-set rerun](evidence/v3-challenge-results-dev-rerun.json)). That score measures fit to the development set, not generalization. The rerun file records no code commit, thresholds or Tesseract version; it was produced on top of ea491f6 with the cell confidence limit 0.62. The 40 renderings represent 20 independent ledgers.
+
+A second synthetic holdout (v2) used 20 new ledgers, five new header layouts and clean and degraded renderings. It is now **a burned development set**: its failure codes were published, it shares the ledger generator, footers, page layout and header vocabulary with v1, and its generator and manifest were not committed before the first run. On v2 the full loop released **5/20 clean (25%)** and **10/20 degraded (50%)** exactly, with **0 wrong releases** and **0 errors**, and refused the rest. First-pass results were 1/20 (5%) and 6/20 (30%). Zero wrong in 15 releases is not a rate: its 95% upper bound is about 18%. Degraded scoring higher than clean is unexplained and open. Only 2 of the 10 adversarial refusals (a missing and a duplicated row) reached their intended balance check; the other 8 were refused earlier by unreadable amounts or column-role failures, so "10/10" does not show the integrity checks worked on v2. Dates are checked only by OCR confidence and monotonic order, with no arithmetic cross-check, so a consistently misread day or month can be released with a passing balance chain. See the [manifest](evidence/v3-holdout-v2.json) and [observations](evidence/v3-holdout-v2-results.json). These results do not establish accuracy on bank-issued documents.
+
+Reproduce with English Tesseract and the recorded Segoe UI font files. Set `OPENBOOKS_HOLDOUT_FONT` and `OPENBOOKS_HOLDOUT_BOLD_FONT` to their paths if needed. The generator rejects byte drift against the frozen manifest.
+
+```powershell
+python scripts/v3_challenge.py
+python scripts/v3_challenge_bench.py
+python scripts/v3_holdout_v2.py
+python scripts/v3_holdout_v2_bench.py
+python -m pytest -q tests/test_v3_challenge.py tests/test_v3_holdout_v2.py
+```
+
+## Historical v1 baseline, 14 December 2026
 
 The verifier at c4b4632 was unchanged. The generator and [manifest](evidence/v3-challenge-v1.json) were committed at 79117f2 before the first evaluation. [Raw paired observations](evidence/v3-challenge-results.json) include elapsed seconds, release decisions, refusal codes, affected IDs and ordered row counts.
 

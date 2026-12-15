@@ -1,6 +1,7 @@
 """Offline, opt-in projection of all dated financial rows in a supported scan."""
 
 import re
+from contextlib import closing
 from datetime import datetime
 from hashlib import sha256
 from time import monotonic
@@ -12,6 +13,7 @@ from ..verify.viterbi_chain import solve
 from .pdf_guard import _ERROR_CODES, inspect_pdf
 from .printed import bounds, ink
 from .scan import number, page_data, render
+from .table import parse_date as parse_table_date, recognize_cell, table_page
 from .tesseract import recognize
 
 MONEY = re.compile(r"(?:Rs\. )?-?(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)\.[0-9]{2}")
@@ -41,7 +43,7 @@ def assess(cells, layout):
     for i in range(2, len(cells), 4):
         date, left, right, after = cells[i : i + 4]
         try:
-            when = (
+            when = date.get("iso") or (
                 datetime.strptime(
                     date["raw"], "%d-%m-%Y" if layout == 1 else "%d/%m/%Y"
                 )
@@ -62,7 +64,8 @@ def assess(cells, layout):
             direction = "debit" if left["raw"] else "credit"
             amount = left if left["raw"] else right
         else:
-            if left["quality"] < 0.72 or left["raw"] not in ("DR", "CR"):
+            sides = ("DR", "CR") if right["raw"] else ("DR", "CR", "FAILED")
+            if left["quality"] < 0.72 or left["raw"] not in sides:
                 raise Block("COLUMN_CONFLICT", left)
             direction = "debit" if left["raw"] == "DR" else "credit"
             amount = right
@@ -106,7 +109,45 @@ def assess(cells, layout):
     )
 
 
-def retry(doc, affected):
+def update_signed_cell(cell, raw, confidence, cells, evidence=None):
+    """Apply a reread to both projections of the same printed signed column."""
+    siblings = [
+        other
+        for other in cells
+        if other is not cell
+        and other.get("signed")
+        and other["page"] == cell["page"]
+        and other["box"] == cell["box"]
+    ]
+    if len(siblings) != 1 or siblings[0]["raw"]:
+        raise Block("AMBIGUOUS_VALUE", cell)
+    if cell["quality"] >= LIMIT:
+        if not MONEY.fullmatch(cell["raw"]):
+            raise Block("AMBIGUOUS_VALUE", cell)
+        original = number(cell["raw"]) * (-1 if cell["role"] == "debit" else 1)
+        if original != number(raw):
+            raise Block("AMBIGUOUS_VALUE", cell)
+        return
+
+    role = "debit" if raw.startswith("-") else "credit"
+    magnitude = raw.removeprefix("-")
+    for target in (cell, siblings[0]):
+        target["initial"] = dict(raw=target["raw"], quality=target["quality"])
+        target["reread"] = dict(
+            **(evidence or {"provider": "tesseract-crop-consensus-v1"}),
+            raw=raw,
+            score=round(confidence, 4),
+        )
+        target.pop("sign", None)
+        if target["role"] == role:
+            target.update(raw=magnitude, quality=round(confidence, 4))
+            if role == "debit":
+                target["sign"] = "-"
+        else:
+            target.update(raw="", quality=1.0)
+
+
+def retry(doc, affected, *, adaptive=False, cells=()):
     # Once, image only. A second recognizer can resolve illegibility, never
     # silently override a conflicting high-quality reading.
     start = monotonic()
@@ -121,11 +162,43 @@ def retry(doc, affected):
             "balance",
             "opening",
             "closing",
+            "date",
         }:
             raise Block("REVIEW_REQUIRED", c)
         a, _ = render(doc, c["page"] - 1)
         left, t, r, b = c["box"]
         region = a[t:b, left:r]
+        if adaptive:
+            pixels += region.size
+            if pixels > 4_000_000 or monotonic() - start > 8:
+                raise Block("RETRY_LIMIT", c)
+            try:
+                raw, confidence, evidence = recognize_cell(
+                    region, c["role"], deadline=start + 8
+                )
+            except ValueError as err:
+                code = str(err)
+                if code == "EXTRACTION_ERROR":
+                    code = "RETRY_UNAVAILABLE"
+                elif code != "RETRY_LIMIT":
+                    code = "RETRY_UNREADABLE"
+                raise Block(code, c) from None
+            if c.get("signed"):
+                update_signed_cell(c, raw, confidence, cells, evidence)
+                continue
+            c["reread"] = dict(
+                **evidence,
+                raw=raw,
+                score=round(confidence, 4),
+            )
+            if c["quality"] >= LIMIT and c["raw"] != raw:
+                raise Block("AMBIGUOUS_VALUE", c)
+            if c["quality"] < LIMIT:
+                c["initial"] = dict(raw=c["raw"], quality=c["quality"])
+                c.update(raw=raw, quality=round(confidence, 4))
+                if c["role"] == "date":
+                    c["iso"] = parse_table_date(raw)
+            continue
         rect = bounds(ink(region))
         if not rect:
             raise Block("RETRY_UNREADABLE", c)
@@ -140,6 +213,10 @@ def retry(doc, affected):
         except Exception:
             raise Block("RETRY_UNAVAILABLE", c) from None
         c["reread"] = dict(provider="tesseract", raw=raw, score=None)
+        if c.get("sign"):
+            if not raw.startswith(c["sign"]):
+                raise Block("AMBIGUOUS_VALUE", c)
+            raw = raw.removeprefix(c["sign"])
         if not MONEY.fullmatch(raw):
             raise Block("RETRY_UNREADABLE", c)
         if c["quality"] >= LIMIT and number(c["raw"]) != number(raw):
@@ -147,6 +224,43 @@ def retry(doc, affected):
         if c["quality"] < LIMIT:
             c["initial"] = dict(raw=c["raw"], quality=c["quality"])
             c.update(raw=raw, quality=None)
+
+
+def grid_page(a, i, count, layout):
+    layout, part, _ = page_data(a, i + 1, layout)
+    last = part[-1]
+    if last["page_match"] != i + 1 or last["page_score"] < 0.70:
+        raise Block("PAGE_ORDER")
+    if i == count - 1:
+        if last["end_score"] < 0.70:
+            raise Block("MISSING_END")
+    elif last["bottom"] < 3180 or last["end_score"] > 0.70:
+        raise Block("INCOMPLETE_PAGE")
+    return layout, part
+
+
+def read_pages(doc, count, transforms, cells):
+    layout = shape = roles = None
+    adaptive = False
+    for i in range(count):
+        a, mat = render(doc, i)
+        transforms.append(mat)
+        if i == 0:
+            try:
+                shape, part, roles = table_page(a, i + 1, count, None)
+                layout = 3
+                adaptive = True
+            except ValueError:
+                layout, part = grid_page(a, i, count, None)
+                shape = layout
+        elif adaptive:
+            shape, part, roles = table_page(a, i + 1, count, roles)
+        else:
+            layout, part = grid_page(a, i, count, layout)
+        for c in part:
+            c["id"] = f"p{i + 1}-c{len(cells) + 1}"
+            cells.append(c)
+    return layout, shape
 
 
 def verify_pdf(source: bytes, *, enabled=False, retries=True):
@@ -163,49 +277,67 @@ def verify_pdf(source: bytes, *, enabled=False, retries=True):
         count = inspect_pdf(source)
         transforms = []
         cells = []
-        layout = None
-        with pdfium.PdfDocument(source) as doc:
-            for i in range(count):
-                a, mat = render(doc, i)
-                transforms.append(mat)
-                layout, part, rules = page_data(a, i + 1, layout)
-                last = part[-1]
-                if last["page_match"] != i + 1 or last["page_score"] < 0.70:
-                    raise Block("PAGE_ORDER")
-                if i == count - 1:
-                    if last["end_score"] < 0.70:
-                        raise Block("MISSING_END")
-                elif last["bottom"] < 3180 or last["end_score"] > 0.70:
-                    raise Block("INCOMPLETE_PAGE")
-                for c in part:
-                    c["id"] = f"p{i + 1}-c{len(cells) + 1}"
-                    cells.append(c)
+        with closing(pdfium.PdfDocument(source)) as doc:
+            layout, shape = read_pages(doc, count, transforms, cells)
             result.update(
                 pages=count,
                 layout=layout,
                 transforms=transforms,
-                provider="arial-template-v1",
-                score_kind="uncalibrated optical similarity",
+                provider="tesseract-header-table-v1"
+                if layout == 3
+                else "arial-template-v1",
+                score_kind="tesseract confidence"
+                if layout == 3
+                else "uncalibrated optical similarity",
                 evidence=cells,
             )
             try:
-                data = assess(cells, layout)
+                data = assess(cells, shape)
             except Block as err:
-                if not retries or str(err) not in (
-                    "BALANCE_MISMATCH",
-                    "UNREADABLE_AMOUNT",
-                ):
+                adaptive_date_retry = (
+                    layout == 3
+                    and str(err) == "DATE_ORDER"
+                    and all(
+                        c["role"] == "date" and c["quality"] < LIMIT for c in err.cells
+                    )
+                )
+                retryable = (
+                    str(err) in ("BALANCE_MISMATCH", "UNREADABLE_AMOUNT")
+                    or adaptive_date_retry
+                )
+                if not retries or not retryable:
                     raise
                 result["retry_count"] = 1
                 result["initial_code"] = str(err)
                 try:
-                    retry(doc, err.cells)
+                    retry_cells = err.cells
+                    if layout == 3:
+                        eligible = {
+                            "date",
+                            "debit",
+                            "credit",
+                            "amount",
+                            "balance",
+                            "opening",
+                            "closing",
+                        }
+                        retry_cells = [
+                            cell
+                            for cell in cells
+                            if cell["role"] in eligible and cell["quality"] < LIMIT
+                        ]
+                        retry_cells = sorted(
+                            retry_cells, key=lambda cell: cell["quality"]
+                        )[:15]
+                        if not retry_cells:
+                            retry_cells = err.cells
+                    retry(doc, retry_cells, adaptive=layout == 3, cells=cells)
                 except Block as retry_err:
                     result["retry_code"] = str(retry_err)
                     if str(err) == "BALANCE_MISMATCH":
                         raise err from None
                     raise
-                data = assess(cells, layout)
+                data = assess(cells, shape)
             return dict(result, status="verified", **data)
     except Block as err:
         return dict(result, code=str(err), affected=[c["id"] for c in err.cells])
@@ -218,6 +350,11 @@ def verify_pdf(source: bytes, *, enabled=False, retries=True):
             "COLUMN_ROLES",
             "ANCHOR_LABELS",
             "NO_ROWS",
+            "ROW_CONTENT",
+            "PAGE_ORDER",
+            "MISSING_END",
+            "INCOMPLETE_PAGE",
+            "EXTRACTION_ERROR",
         }
         return dict(
             result, code=str(err) if str(err) in allowed else "INVALID_EVIDENCE"
