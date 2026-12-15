@@ -58,3 +58,14 @@ def test_page_order_error_is_not_hidden_by_grid(monkeypatch):
     )
     with pytest.raises(ValueError, match="PAGE_ORDER"):
         document.read_pages(None, 1, [], [])
+
+
+def test_invalid_adaptive_date_cannot_be_reinterpreted_as_grid_date():
+    cells = [
+        {"raw": "100.00", "quality": 1.0},
+        {"raw": "100.00", "quality": 1.0},
+        {"raw": "01-02-2026", "quality": 0.9, "role": "date", "iso": None},
+        {}, {}, {},
+    ]
+    with pytest.raises(document.Block, match="INVALID_DATE"):
+        document.assess(cells, 1)

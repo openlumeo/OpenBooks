@@ -391,7 +391,11 @@ def row(page, line, columns, shape):
                 raise ValueError("COLUMN_ROLES")
         cells[role] = cell(page, role, [left, top, right, bottom], words)
     date = cells["date"]
-    date["iso"] = parse_date(date["raw"])
+    try:
+        date["iso"] = parse_date(date["raw"])
+    except ValueError:
+        # Keep the column geometry for the bounded date reread.
+        date["iso"] = None
     if "signed" in cells:
         cells["debit"], cells["credit"] = split_signed(cells.pop("signed"))
     if shape == 2:

@@ -42,6 +42,8 @@ def assess(cells, layout):
     failures = []
     for i in range(2, len(cells), 4):
         date, left, right, after = cells[i : i + 4]
+        if "iso" in date and date["iso"] is None:
+            raise Block("INVALID_DATE", date)
         try:
             when = date.get("iso") or (
                 datetime.strptime(
@@ -298,7 +300,7 @@ def verify_pdf(source: bytes, *, enabled=False, retries=True):
             except Block as err:
                 adaptive_date_retry = (
                     layout == 3
-                    and str(err) == "DATE_ORDER"
+                    and str(err) in ("DATE_ORDER", "INVALID_DATE")
                     and all(
                         c["role"] == "date" and c["quality"] < LIMIT for c in err.cells
                     )
