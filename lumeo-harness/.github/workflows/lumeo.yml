@@ -16,7 +16,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
       - run: uv sync --all-packages
+        working-directory: lumeo-harness
       - run: uv run ruff check lumeo/src lumeo/tests
+        working-directory: lumeo-harness
 
   tests:
     runs-on: ubuntu-latest
@@ -24,17 +26,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
       - run: uv sync --all-packages
+        working-directory: lumeo-harness
       - run: uv run python -m unittest discover -s lumeo/tests -t lumeo/tests
+        working-directory: lumeo-harness
 
   installer:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: bash -n install.sh
+        working-directory: lumeo-harness
       - name: Install from local checkout
+        working-directory: lumeo-harness
         env:
           HOME: ${{ runner.temp }}/home
-          LUMEO_SOURCE_DIR: ${{ github.workspace }}
+          LUMEO_SOURCE_DIR: ${{ github.workspace }}/lumeo-harness
           PYTHON: python3
         run: |
           mkdir -p "$HOME"

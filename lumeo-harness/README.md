@@ -26,7 +26,7 @@ LUMEO_SOURCE_DIR="$PWD" bash install.sh
 Install from GitHub:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openlumeo/lumeo-harness/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/openlumeo/OpenBooks/feat/ca-statement-review/lumeo-harness/install.sh | bash
 ```
 
 Installer variables:
@@ -50,18 +50,18 @@ from that environment. See [usage](lumeo/docs/usage.md).
 
 ## Use from another repository
 
-Pin the package to a full Git commit SHA:
+Pin the package to a Git ref. While the branch is unmerged, use
+`feat/ca-statement-review`. After it merges, pin a full Git commit SHA instead:
 
 ```toml
 [project]
 dependencies = ["lumeo-harness"]
 
 [tool.uv.sources]
-lumeo-harness = { git = "https://github.com/openlumeo/lumeo-harness.git", rev = "<full-commit-sha>", subdirectory = "lumeo" }
+lumeo-harness = { git = "https://github.com/openlumeo/OpenBooks.git", rev = "feat/ca-statement-review", subdirectory = "lumeo-harness/lumeo" }
 ```
 
-Replace `<full-commit-sha>` with the commit you want, run `uv lock`, and commit
-the consumer's lockfile.
+Run `uv lock`, and commit the consumer's lockfile.
 
 ## Development
 
