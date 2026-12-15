@@ -6,6 +6,8 @@ Open Books returns one proven JSON document per financial file, or a typed refus
 
 [Developer documentation](https://books.openlumeo.com/) · [Interactive bank CSV quickstart](https://books.openlumeo.com/docs/quickstart) · [Workspace](https://books.openlumeo.com/app) · [MCP server](https://books.openlumeo.com/docs/mcp)
 
+Optional [ScaleDown constrained decisions](docs/CDM.md) are available for statement role inference; see the [measured before/after report](docs/CDM_REPORT.md) before enabling them.
+
 
 > **Status: early release.** All training and test data is **synthetic**. No real statements were used or scored, so synthetic results do not prove real-world accuracy. See [Limitations](#limitations).
 
@@ -129,7 +131,7 @@ A refusal is `{ "schema_version": "openbooks.v1", "status": "refused", "data": n
 | Refusal code | Meaning |
 |---|---|
 | `UNKNOWN_LAYOUT` | No known layout matches. Never guessed. |
-| `UNSUPPORTED_INPUT` | Wrong type, over 20 MB, scan with `--no-ocr`, `--model` without weights, and similar. |
+| `UNSUPPORTED_INPUT` | Wrong type, over the input limit (2 GiB core default, 4 GiB local CLI), scan with `--no-ocr`, `--model` without weights, and similar. |
 | `PARSE_ERROR` | A layout matched but a field could not be read unambiguously. |
 | `BALANCE_MISMATCH` | An assertion failed, or there is no independent balance evidence. |
 | `LOW_CONFIDENCE` | The typed heads disagree with, or cannot support, the rule-based reading. |
@@ -222,7 +224,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification by component.
 ```bash
 pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e server pytest hypothesis httpx
 OB_SLOW=1 python -m pytest -q tests packages/py/openbooks/tests server/tests   # full suite
-python tests/characterise/run.py verify              # behaviour frozen before the package split (868 results)
+python tests/characterise/run.py verify              # behaviour frozen before the package split (888 main and 88 PDF results)
 python scripts/family_baseline.py                   # unseen-family baseline
 python scripts/train_roles.py 1200 150 12 --out out/roles/candidate-01
 python scripts/verify_roles.py out/roles/candidate-01 --scans

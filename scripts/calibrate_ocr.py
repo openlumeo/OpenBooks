@@ -44,22 +44,24 @@ def truth_matches(doc: dict, rows: list[list[str]]) -> tuple[bool, list[float]]:
 
 def main(n: int) -> dict:
     pdf_front.OCR_MIN_DATE_CONF = 0.0
-    rng, results, path = random.Random(2024), [], Path(tempfile.mkdtemp()) / "cal.pdf"
-    for k in range(n):
-        lay = random_layout(rng)
-        lay.has_header = True
-        rows = _pdf_rows(random.Random(2024 + k), rng.randint(8, 30))
-        pdf, _ = render(rows, "1000.00", lay, rng, closing=rows[-1][4])
-        path.write_bytes(to_scan(pdf, rng))
-        doc = process(path, Params(currency="INR"))
-        if doc["status"] == "ok":
-            right, bad = truth_matches(doc, rows)
-            confs = [e.get("confidence", 1.0) for key, e in doc["evidence"].items() if key.endswith(".date")]
-            results.append({"outcome": "correct" if right else "WRONG", "min_date_conf": min(confs), "wrong_date_conf": bad,
-                            "font": lay.font})
-        else:
-            results.append({"outcome": "refused:" + doc["error"]["code"], "font": lay.font, "why": doc["error"]["message"][:90]})
-        print(f"scan {k + 1}/{n}: {results[-1]['outcome']}", file=sys.stderr)
+    rng, results = random.Random(2024), []
+    with tempfile.TemporaryDirectory(prefix="ob_cal_") as scratch:
+        path = Path(scratch) / "cal.pdf"
+        for k in range(n):
+            lay = random_layout(rng)
+            lay.has_header = True
+            rows = _pdf_rows(random.Random(2024 + k), rng.randint(8, 30))
+            pdf, _ = render(rows, "1000.00", lay, rng, closing=rows[-1][4])
+            path.write_bytes(to_scan(pdf, rng))
+            doc = process(path, Params(currency="INR"))
+            if doc["status"] == "ok":
+                right, bad = truth_matches(doc, rows)
+                confs = [e.get("confidence", 1.0) for key, e in doc["evidence"].items() if key.endswith(".date")]
+                results.append({"outcome": "correct" if right else "WRONG", "min_date_conf": min(confs), "wrong_date_conf": bad,
+                                "font": lay.font})
+            else:
+                results.append({"outcome": "refused:" + doc["error"]["code"], "font": lay.font, "why": doc["error"]["message"][:90]})
+            print(f"scan {k + 1}/{n}: {results[-1]['outcome']}", file=sys.stderr)
     sweep = {}
     for t in THRESHOLDS:
         acc = [r for r in results if r["outcome"] in ("correct", "WRONG") and r["min_date_conf"] >= t]

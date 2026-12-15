@@ -55,4 +55,3 @@ export const submissionBundleSchema = z.object({
 });
 
 export type SubmissionBundle = z.infer<typeof submissionBundleSchema>;
-export type SubmissionTask = SubmissionBundle["tasks"][number];

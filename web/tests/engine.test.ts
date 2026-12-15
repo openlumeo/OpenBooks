@@ -60,6 +60,30 @@ describe("engineFetch retries", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("retries an ambiguous connection reset for a safe GET", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockRejectedValueOnce(connectionError("ECONNRESET")).mockResolvedValueOnce(ok());
+    const pending = engineFetch("/v1/link", { method: "GET" });
+    await vi.advanceTimersByTimeAsync(250);
+    expect((await pending).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry an ambiguous connection reset for a POST", async () => {
+    fetchMock.mockRejectedValueOnce(connectionError("ECONNRESET"));
+    await expect(engineFetch("/v1/runs", { method: "POST", body: "payload" })).rejects.toThrow("fetch failed");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("still retries a clear pre-connect failure for a replayable POST", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockRejectedValueOnce(connectionError("ECONNREFUSED")).mockResolvedValueOnce(ok());
+    const pending = engineFetch("/v1/runs", { method: "POST", body: "payload" });
+    await vi.advanceTimersByTimeAsync(250);
+    expect((await pending).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("gives up after the retry budget and rethrows the last error", async () => {
     vi.useFakeTimers();
     fetchMock.mockRejectedValue(connectionError("ECONNREFUSED"));

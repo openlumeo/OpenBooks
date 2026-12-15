@@ -1,5 +1,7 @@
 .neon
 node_modules/
 .source/
-/public/downloads/
 /public/schema/
+.netlify/
+.wrangler/
+.wrangler-tmp/

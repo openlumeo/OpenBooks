@@ -9,7 +9,8 @@ const ENGINE_URL = (process.env.OPENBOOKS_ENGINE_URL ?? "http://127.0.0.1:8765")
 
 const ENGINE_KEY = process.env.OPENBOOKS_ENGINE_KEY ?? "";
 
-const SETUP_ERRORS = new Set(["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"]);
+const SETUP_ERRORS = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"]);
+const SAFE_RETRY_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const SETUP_RETRIES = 2;
 const SETUP_BACKOFF_MS = 250;
 
@@ -18,16 +19,23 @@ function failedBeforeSending(error: unknown): boolean {
   return typeof code === "string" && SETUP_ERRORS.has(code);
 }
 
+function canRetry(error: unknown, method: string): boolean {
+  const code = (error as { cause?: { code?: string } })?.cause?.code;
+  return failedBeforeSending(error) || (code === "ECONNRESET" && SAFE_RETRY_METHODS.has(method));
+}
+
 export async function engineFetch(path: `/v1/${string}`, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
+  headers.set("user-agent", "OpenBooks/1.0");
   if (ENGINE_KEY) headers.set("x-openbooks-key", ENGINE_KEY);
   if (!headers.has("x-request-id")) headers.set("x-request-id", crypto.randomUUID());
   const replayable = !(init.body && typeof (init.body as ReadableStream).getReader === "function");
+  const method = (init.method ?? "GET").toUpperCase();
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await fetch(ENGINE_URL + path, { ...init, headers, redirect: "error" });
     } catch (error) {
-      if (!replayable || attempt >= SETUP_RETRIES || init.signal?.aborted || !failedBeforeSending(error)) throw error;
+      if (!replayable || attempt >= SETUP_RETRIES || init.signal?.aborted || !canRetry(error, method)) throw error;
       await new Promise((resolve) => setTimeout(resolve, SETUP_BACKOFF_MS * (attempt + 1)));
     }
   }

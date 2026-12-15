@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { pageMetadata, siteUrl } from "@/lib/site";
+import { pageMetadata, siteUrl, statementSummary } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 import { NavSentinel, LandingNav } from "@/components/landing/landing-nav";
 import { Hero } from "@/components/landing/hero";
-import { AgentStart } from "@/components/landing/agent-start";
-import { ScrollStory } from "@/components/landing/scroll-story";
-import { Refusals } from "@/components/landing/refusals";
-import { Trace } from "@/components/landing/trace";
-import { Inputs } from "@/components/landing/inputs";
-import { AskDemo } from "@/components/landing/ask-demo";
-import { FinalCta } from "@/components/landing/final-cta";
+import { Playground } from "@/components/landing/playground";
+import { Pipeline } from "@/components/landing/pipeline";
+import { ProofStrip } from "@/components/landing/proof-strip";
+import { Downloads } from "@/components/landing/downloads";
+import { Products } from "@/components/landing/products";
+import { FinanceIndustry } from "@/components/landing/finance-industry";
+import { OcrShowcase } from "@/components/landing/ocr-showcase";
+import { Faq } from "@/components/landing/faq";
 
-const description =
-  "Open Books releases a financial file only when its own arithmetic proves it. Anything else comes back as a typed refusal that says why.";
+const description = statementSummary;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bank statement to verified JSON | Open Books",
+  title: "Financial Statement Verification | Open Books",
   description,
   path: "/",
 });
@@ -28,13 +28,14 @@ export default function LandingPage() {
       <LandingNav />
       <main id="content">
         <Hero />
-        <AgentStart />
-        <ScrollStory />
-        <Inputs />
-        <Refusals />
-        <Trace />
-        <AskDemo />
-        <FinalCta />
+        <Playground />
+        <Pipeline />
+        <ProofStrip />
+        <Downloads />
+        <Products />
+        <FinanceIndustry />
+        <OcrShowcase />
+        <Faq />
       </main>
       <StructuredData
         data={{
@@ -42,7 +43,7 @@ export default function LandingPage() {
           "@type": "Organization",
           name: "Lumeo",
           url: siteUrl.href,
-          sameAs: ["https://github.com/Sagexd08/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
+          "@id": siteUrl.href + "#organization",
         }}
       />
       <StructuredData
@@ -50,6 +51,8 @@ export default function LandingPage() {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Open Books by Lumeo",
+          "@id": siteUrl.href + "#website",
+          publisher: { "@id": siteUrl.href + "#organization" },
           alternateName: "Open Books",
           url: siteUrl.href,
         }}
@@ -62,6 +65,11 @@ export default function LandingPage() {
           alternateName: "Open Books",
           url: siteUrl.href,
           description,
+          "@id": siteUrl.href + "#software",
+          publisher: { "@id": siteUrl.href + "#organization" },
+          sameAs: ["https://github.com/openlumeo/OpenBooks", "https://www.npmjs.com/package/@lumeo_hq/openbooks"],
+          audience: { "@type": "BusinessAudience", audienceType: "People and teams reviewing financial statements" },
+          featureList: ["Financial statement verification", "Source tracing", "Misplaced value detection", "Arithmetic checks"],
           applicationCategory: "FinanceApplication",
           operatingSystem: "Web",
         }}

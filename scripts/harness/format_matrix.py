@@ -390,7 +390,10 @@ async def drive(directory: Path) -> dict:
                             {"id": "up", "operation": "process_upload", "arguments": params},
                             {"id": "t", "operation": "records", "arguments": {"from_step": "up", "collection": "transactions", "limit": 10, "offset": offset}},
                         ])
-                        transactions += more[1]["result"]["items"]
+                        page_items = more[1]["result"]["items"]
+                        if not page_items:
+                            break
+                        transactions += page_items
                         offset += 10
                     entry["figures"] = compare(truth, batches, transactions)
                     entry["read_transactions"] = len(transactions)

@@ -11,7 +11,7 @@ Reviewed the web API boundaries, the Python engine request and proof flow, the d
 | High | The web tier followed redirects on authenticated engine requests. Its custom tunnel header could be reused across origins. | Engine requests now share a single fetch helper that rejects redirects. |
 | High | The web engine relay accepted upstream HTML and other media types on the application origin. | The relay permits JSON, event streams and binary sample downloads. Unexpected representations receive a generic gateway error. |
 | Medium | Public gateway errors exposed internal endpoint details. Model request errors could return provider diagnostics directly. | User-facing gateway and model messages identify the failure without upstream details. |
-| Medium | On Netlify, a missing platform IP header fell back to a generic forwarded address. | Netlify uses the platform header or a shared fallback bucket. |
+| Medium | When the Cloudflare client IP header is missing, the limiter falls back to the last forwarded address or a shared unknown bucket. | Cloudflare Worker requests use the platform `CF-Connecting-IP` header. |
 | Medium | The Node.js wrapper bounded subprocess logs while reading each proof file without a byte limit. | Proofs must be regular files and are read under a separate bounded stream. The default is 64 MiB per document. |
 | Medium | Malformed engine discovery and diagnosis output could throw unrelated exceptions or report the wrong installation error. | The wrappers validate engine-info and doctor results and report typed `bad_output` failures. The discovery cache is bounded and respects the configured timeout. |
 

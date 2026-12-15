@@ -4,7 +4,6 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
-from openbooks.pipeline import MAX_BYTES
 
 from openbooks_server.app import app
 from openbooks_server.execution import _sse

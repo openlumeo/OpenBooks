@@ -130,13 +130,13 @@ def build_pdfs(root, rng: random.Random, scans: bool) -> None:
                 return lay
         raise RuntimeError("no layout found")
 
-    single = find(lambda l: l.single and not l.ccy_prefix)
+    single = find(lambda layout: layout.single and not layout.ccy_prefix)
     _write(root, "ok_pdf_single_amount_crdr", "in.pdf", pdf(rows, single), ok, params=P)
     swap = [r[:] for r in rows]
     swap[3][2], swap[3][3] = swap[3][3], swap[3][2]
     _write(root, "bad_pdf_single_wrong_marker", "in.pdf", pdf(swap, single), refused, mism, P)
-    _write(root, "ok_pdf_rs_prefix_watermark", "in.pdf", pdf(rows, find(lambda l: l.ccy_prefix and l.watermark)), ok, params=P)
-    _write(root, "ok_pdf_wrapped_description_above", "in.pdf", pdf(rows, find(lambda l: l.wrap_above)), ok, params=P)
+    _write(root, "ok_pdf_rs_prefix_watermark", "in.pdf", pdf(rows, find(lambda layout: layout.ccy_prefix and layout.watermark)), ok, params=P)
+    _write(root, "ok_pdf_wrapped_description_above", "in.pdf", pdf(rows, find(lambda layout: layout.wrap_above)), ok, params=P)
     failed = with_failed_rows(rows, random.Random(4), 2)
     lay_f = _clean_layout(random.Random(3))
     _write(root, "ok_pdf_failed_rows", "in.pdf", pdf(failed, lay_f, closing=failed[-1][4]), ok, params=P)

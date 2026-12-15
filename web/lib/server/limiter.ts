@@ -10,16 +10,21 @@ export const LIMITS = {
   runs: { capacity: 10, refillPerSec: 1 / 20 },
   roles: { capacity: 20, refillPerSec: 1 / 10 },
   jobStatus: { capacity: 24, refillPerSec: 2 },
+  retainedOriginals: { capacity: 6, refillPerSec: 1 / 30 },
   link: { capacity: 30, refillPerSec: 1 / 5 },
   ask: { capacity: 10, refillPerSec: 1 / 30 },
   subscribe: { capacity: 5, refillPerSec: 1 / 60 },
   setupStart: { capacity: 8, refillPerSec: 1 / 30 },
   setupStatus: { capacity: 80, refillPerSec: 1 },
   setupMcp: { capacity: 40, refillPerSec: 1 / 2 },
+  apiV1Keys: { capacity: 12, refillPerSec: 1 / 30 },
+  apiV1Read: { capacity: 60, refillPerSec: 1 / 2 },
+  apiV1Runs: { capacity: 10, refillPerSec: 1 / 20 },
 } as const satisfies Record<string, Limit>;
 
 export function clientKey(req: Request): string {
-  if (process.env.NETLIFY === "true") return req.headers.get("x-nf-client-connection-ip")?.trim() || "unknown";
+  const cloudflareIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cloudflareIp) return cloudflareIp;
   const forwarded = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   return forwarded || "unknown";
 }

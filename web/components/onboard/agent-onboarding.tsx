@@ -72,24 +72,24 @@ async function writeClipboard(text: string): Promise<boolean> {
 type Announce = (message: string) => void;
 
 function CopyButton({ text, label, announce, tone = "dark" }: { text: string; label: string; announce: Announce; tone?: "dark" | "text" }) {
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function handleCopy() {
     const ok = await writeClipboard(text);
-    if (!ok) return;
-    setCopied(true);
-    announce(`${label} copied`);
+    setFeedback(ok ? "copied" : "failed");
+    announce(ok ? `${label} copied` : `Could not copy ${label}. Select and copy the text manually.`);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+    timer.current = window.setTimeout(() => setFeedback(null), COPIED_MS);
   }
 
   const className = tone === "dark" ? styles.copyDark : styles.copyText;
+  const action = feedback === "copied" ? "Copied" : feedback === "failed" ? "Retry" : "Copy";
   return (
-    <button type="button" className={className} onClick={handleCopy}>
-      {copied ? "Copied" : "Copy"}
+    <button type="button" className={className} onClick={handleCopy} aria-label={`${action} ${label}`}>
+      {action}
     </button>
   );
 }
@@ -170,6 +170,7 @@ function AgentPicker({ selectedId, onSelect }: { selectedId: AgentId; onSelect: 
 
   function handleListKey(event: KeyboardEvent<HTMLUListElement>) {
     const count = AGENTS.length;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) event.preventDefault();
     if (event.key === "ArrowDown") setActive((index) => (index + 1) % count);
     else if (event.key === "ArrowUp") setActive((index) => (index - 1 + count) % count);
     else if (event.key === "Home") setActive(0);
@@ -189,9 +190,10 @@ function AgentPicker({ selectedId, onSelect }: { selectedId: AgentId; onSelect: 
         ref={buttonRef}
         type="button"
         className={styles.pickerButton}
+        aria-label={`AI agent: ${selected.name}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
         onClick={() => (open ? closeList(false) : openList())}
         onKeyDown={handleButtonKey}
       >

@@ -114,8 +114,17 @@ def train(train_items, calib_items, dev, epochs: int, seed: int):
     return net, curve
 
 
+RUN_DEFAULTS = (1200, 150, 12)
+
+
+def run_sizes(argv: list[str]) -> tuple[int, int, int]:
+    given = [int(a) for a in argv[:3]]
+    n_tr, n_oc, epochs = given + list(RUN_DEFAULTS[len(given):])
+    return n_tr, n_oc, epochs
+
+
 def main() -> None:
-    n_tr, n_oc, epochs = (int(a) for a in (sys.argv[1:4] if len(sys.argv) > 3 else (1200, 150, 12)))
+    n_tr, n_oc, epochs = run_sizes(sys.argv[1:])
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.time()
     data = ROOT / "data" / f"roles_dataset_bits_{n_tr}_{n_oc}.pkl"

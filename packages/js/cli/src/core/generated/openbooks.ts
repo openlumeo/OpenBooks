@@ -3,6 +3,7 @@
 export interface OpenBooksDocument {
   schema_version: "openbooks.v1";
   status: "ok";
+  verification?: "independent" | "conditional";
   file: {
     sha256: string;
     model?: {
@@ -21,9 +22,6 @@ export interface OpenBooksDocument {
       [k: string]: unknown;
     }[];
     batches: Batch[];
-    /**
-     * @minItems 1
-     */
     transactions: [Transaction, ...Transaction[]];
     claims: {
       [k: string]: unknown;
@@ -33,13 +31,7 @@ export interface OpenBooksDocument {
   evidence: {
     [k: string]: Evidence;
   };
-  /**
-   * @minItems 1
-   */
   assertions: [Assertion, ...Assertion[]];
-  /**
-   * Transaction coverage over statement batches. Optional; present on released documents.
-   */
   coverage?: {
     transactions: number;
     covered_transactions: number;
@@ -85,7 +77,7 @@ export interface Transaction {
   account_id?: string;
   date?: string;
   direction?: "credit" | "debit";
-  amount?: Money;
+  amount?: Money1;
   balance_after?: Money;
   gross?: Money;
   fee?: Money;
@@ -96,16 +88,28 @@ export interface Transaction {
   reference?: string | null;
   [k: string]: unknown;
 }
+export interface Money1 {
+  amount: string;
+  currency: string;
+}
 export interface Evidence {
   page: number | null;
-  /**
-   * @minItems 4
-   * @maxItems 4
-   */
   bbox: [number, number, number, number] | null;
   row: number | null;
   raw_text: string;
   method: string;
+  /**
+   * Origin of the value: observed in the source, supplied by the caller, deterministically derived, model-predicted, externally verified, proven by the file's own contents, read from its header, or defaulted because the file has no numeric dates.
+   */
+  provenance?:
+    | "SOURCE_OBSERVED"
+    | "CALLER_SUPPLIED"
+    | "DETERMINISTICALLY_DERIVED"
+    | "MODEL_PREDICTED"
+    | "EXTERNALLY_VERIFIED"
+    | "FILE_EVIDENCE"
+    | "FILE_HEADER"
+    | "NO_NUMERIC_DATES";
   confidence?: number;
   [k: string]: unknown;
 }
@@ -116,6 +120,8 @@ export interface Assertion {
   computed: string;
   passed: boolean;
   independent: boolean;
+  provenance?:
+    "SOURCE_OBSERVED" | "CALLER_SUPPLIED" | "DETERMINISTICALLY_DERIVED" | "MODEL_PREDICTED" | "EXTERNALLY_VERIFIED";
   [k: string]: unknown;
 }
 

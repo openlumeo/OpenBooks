@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree
 
-from ..builders import TOTAL_LABELS
 from ..errors import EngineFault, Refusal
 from ..params import Params
 from ..registry import Registry, default_registry, find_header

@@ -22,6 +22,7 @@ CORE_FILES = {
     "__main__.py",
     "builders.py",
     "cli.py",
+    "data/iso4217_registry.json",
     "errors.py",
     "evidence.py",
     "frontends/__init__.py",
@@ -29,10 +30,13 @@ CORE_FILES = {
     "gates.py",
     "grade.py",
     "guard.py",
+    "iso4217.py",
     "normalise.py",
     "output.py",
     "params.py",
     "process.py",
+    "provenance.py",
+    "refusal_codes.py",
     "py.typed",
     "registry.py",
     "report.py",
@@ -61,6 +65,7 @@ STATEMENTS_FILES = {
     "scan_decimals.py",
     "table_header.py",
     "roles.py",
+    "rust_inference.py",
     "py.typed",
     "data/roles_head.pt",
     "data/roles_calibration.json",
@@ -124,7 +129,7 @@ def test_the_base_install_reads_every_layout_and_pdfs_and_the_heavy_dependencies
         "pypdfium2",
     ]
     md = metadata(wheels["openbooks"])
-    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {"scan"}
+    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {"ocria", "scan"}
     scan = [l for l in md if "extra == 'scan'" in l]
     assert any("torch>=2.6" in l for l in scan), (
         "PyTorch must be pinned to a release where weights_only loading is the default"
@@ -181,7 +186,7 @@ def test_a_clean_environment_releases_every_family_and_runs_doctor(wheels, tmp_p
     ), d.stdout
 
 
-BANK = "Date,Narration,Withdrawal Amt,Deposit Amt,Closing Balance\n01/01/2026,x,,5.00,1005.00\n"
+BANK = "Date,Narration,Withdrawal Amt,Deposit Amt,Closing Balance\n13/01/2026,Opening balance,,,1000.00\n13/01/2026,x,,5.00,1005.00\n"
 STRIPE = "balance_transaction_id,created,currency,gross,fee,net\nt1,2026-01-15 10:00:00,usd,100.00,3.20,96.80\n"
 
 

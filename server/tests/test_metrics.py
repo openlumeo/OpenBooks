@@ -86,6 +86,7 @@ def test_observed_stage_seconds_are_clamped_to_zero_when_negative():
 @pytest.mark.parametrize("method, suffix, expected", [
     ("pdf_text", ".csv", "pdf_text"),
     ("ocr", ".pdf", "ocr"),
+    ("ocr+model", ".pdf", "ocr"),
     (None, ".PDF", "pdf_text"),
     (None, ".JPEG", "ocr"),
     ("something_else", ".csv", "other"),

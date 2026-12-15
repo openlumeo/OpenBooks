@@ -10,7 +10,6 @@ const PIN_DISTANCE = "+=120%";
 const TILT_DEG = 18;
 const START_SCALE = 0.92;
 const LEAD_CLEARANCE_PX = 48;
-// Timeline progress at which the laptop counts as settled and the screen video may start.
 const SETTLED_AT = 0.62;
 
 function offsetWithin(el: HTMLElement, ancestor: HTMLElement): number {
@@ -65,7 +64,6 @@ function HeroVideo({ play }: { play: boolean }) {
     idle?.pause();
     if (!active) return;
     if (reduced) {
-      // Reduced motion: hold the RELEASED frame (same moment as the poster), never autoplay.
       active.pause();
       const hold = () => {
         active.currentTime = POSTER_AT;
@@ -122,7 +120,6 @@ function HeroVideo({ play }: { play: boolean }) {
 }
 
 export function HeroStage() {
-  // On desktop the video waits until the laptop has risen; everywhere else it starts when in view.
   const [playGate, setPlayGate] = useState(true);
   const scope = useRef<HTMLDivElement>(null);
   useHeroDepth(scope);
@@ -174,7 +171,6 @@ export function HeroStage() {
         tl.to(laptop, { rotationX: 0, scale: 1, y: () => measure().ty, duration: 0.7 }, 0);
         if (back) tl.to(back, { y: () => 0.4 * measure().ty, duration: 1 }, 0);
         tl.to(lead, { y: () => measure().ly, duration: 0.5 }, 0);
-        // Hold the settled laptop for the rest of the pin.
         tl.to({}, { duration: 0.3 }, 0.7);
 
         return () => setPlayGate(true);

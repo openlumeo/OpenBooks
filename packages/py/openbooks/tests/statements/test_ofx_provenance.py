@@ -67,7 +67,9 @@ def test_schema_refuses_an_independent_claim_backed_only_by_a_caller_opening(tmp
 
 
 def test_a_derived_opening_cannot_be_used_as_independent_evidence_for_its_own_equation():
-    money = lambda amount: {"amount": amount, "currency": "INR"}
+    def money(amount):
+        return {"amount": amount, "currency": "INR"}
+
     data = {
         "accounts": [{"id": "a", "number": "1", "currency": "INR"}],
         "batches": [{

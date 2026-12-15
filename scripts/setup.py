@@ -54,6 +54,7 @@ def main() -> int:
             extra = "[scan]" if name == "openbooks" and args.scan else ""
             pip += ["-e", f"{p}{extra}"]
         run(pip, ROOT, args.dry_run)
+        run([sys.executable, "-m", "openbooks.doctor.cli"], ROOT, args.dry_run)
 
     if not args.no_js:
         pnpm = shutil.which("pnpm")
@@ -63,6 +64,7 @@ def main() -> int:
             return 2
         for d in JS_DIRS:
             run([pnpm or "pnpm", "install"], d, args.dry_run)
+        run([pnpm or "pnpm", "--filter", "@lumeo_hq/openbooks", "build"], ROOT / "packages" / "js", args.dry_run)
 
     print("\nDone." if not args.dry_run else "\nDry run only; nothing was installed.")
     if not args.no_py and not args.dry_run:

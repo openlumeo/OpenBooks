@@ -1,0 +1,573 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.5",
+  "models": {
+    "classify": "scaledown/classify-1",
+    "toolcall": "scaledown/toolcall:free"
+  },
+  "synthetic_only": true,
+  "results": [
+    {
+      "backend": "off",
+      "fixture": "recognized",
+      "sha256": "c2e5a2b4f6b7378b1fc5d92e2cff85e39fa987f9811f3c82ebc5464deb4c7d58",
+      "runs": 3,
+      "p50_ms": 6.92380010150373,
+      "max_ms": 8.30559991300106,
+      "samples_ms": [
+        8.30559991300106,
+        6.92380010150373,
+        6.650299998000264
+      ],
+      "outcomes": [
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        }
+      ],
+      "api_calls": []
+    },
+    {
+      "backend": "off",
+      "fixture": "headerless",
+      "sha256": "e2899547449f4e098444b27454bef584a472f5aae5ba0a5ad793f5b5124d2c57",
+      "runs": 3,
+      "p50_ms": 3.8636999670416117,
+      "max_ms": 5.9674999210983515,
+      "samples_ms": [
+        5.9674999210983515,
+        3.693799953907728,
+        3.8636999670416117
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": []
+    },
+    {
+      "backend": "off",
+      "fixture": "tampered_headerless",
+      "sha256": "b486d361a8ceca22384509b4bcc6280a26ca8811ac3d65629c22d5dd79640635",
+      "runs": 3,
+      "p50_ms": 3.446900052949786,
+      "max_ms": 4.728199914097786,
+      "samples_ms": [
+        4.728199914097786,
+        3.446900052949786,
+        3.2500000670552254
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "UNKNOWN_LAYOUT",
+          "message": "no statement table found",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": []
+    },
+    {
+      "backend": "classify",
+      "fixture": "recognized",
+      "sha256": "c2e5a2b4f6b7378b1fc5d92e2cff85e39fa987f9811f3c82ebc5464deb4c7d58",
+      "runs": 3,
+      "p50_ms": 4.980500089004636,
+      "max_ms": 5.07299997843802,
+      "samples_ms": [
+        4.980500089004636,
+        5.07299997843802,
+        4.765500081703067
+      ],
+      "outcomes": [
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        }
+      ],
+      "api_calls": []
+    },
+    {
+      "backend": "classify",
+      "fixture": "headerless",
+      "sha256": "e2899547449f4e098444b27454bef584a472f5aae5ba0a5ad793f5b5124d2c57",
+      "runs": 3,
+      "p50_ms": 1010.600799927488,
+      "max_ms": 9368.643200024962,
+      "samples_ms": [
+        9368.643200024962,
+        914.2032000236213,
+        1010.600799927488
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": [
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        },
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        },
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        }
+      ]
+    },
+    {
+      "backend": "classify",
+      "fixture": "tampered_headerless",
+      "sha256": "b486d361a8ceca22384509b4bcc6280a26ca8811ac3d65629c22d5dd79640635",
+      "runs": 3,
+      "p50_ms": 11253.889800049365,
+      "max_ms": 22497.219500131905,
+      "samples_ms": [
+        801.6450998838991,
+        22497.219500131905,
+        11253.889800049365
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "LOW_CONFIDENCE",
+          "message": "ScaleDown returned incomplete, uncertain or invalid money roles",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": [
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        },
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        },
+        {
+          "status": 200,
+          "usage": {
+            "input_tokens": 3688,
+            "output_tokens": 4,
+            "cost": 0.00014752,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0001844,
+              "upstream_inference_prompt_cost": 0.0001844,
+              "upstream_inference_completions_cost": 0
+            }
+          },
+          "exact_roles": false
+        }
+      ]
+    },
+    {
+      "backend": "toolcall",
+      "fixture": "recognized",
+      "sha256": "c2e5a2b4f6b7378b1fc5d92e2cff85e39fa987f9811f3c82ebc5464deb4c7d58",
+      "runs": 3,
+      "p50_ms": 6.392500130459666,
+      "max_ms": 6.648800102993846,
+      "samples_ms": [
+        6.392500130459666,
+        6.648800102993846,
+        4.480500007048249
+      ],
+      "outcomes": [
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        },
+        {
+          "status": "ok",
+          "code": null,
+          "message": null,
+          "exact_transactions": true
+        }
+      ],
+      "api_calls": []
+    },
+    {
+      "backend": "toolcall",
+      "fixture": "headerless",
+      "sha256": "e2899547449f4e098444b27454bef584a472f5aae5ba0a5ad793f5b5124d2c57",
+      "runs": 3,
+      "p50_ms": 1439.1868999227881,
+      "max_ms": 1465.0322999805212,
+      "samples_ms": [
+        1402.514799963683,
+        1465.0322999805212,
+        1439.1868999227881
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "insufficient independent evidence: 1 of 2 transactions lack independent coverage. Note: a supplied or derived opening balance is checked but is not independent evidence; to release, use a statement that prints its opening balance",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "insufficient independent evidence: 1 of 2 transactions lack independent coverage. Note: a supplied or derived opening balance is checked but is not independent evidence; to release, use a statement that prints its opening balance",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "insufficient independent evidence: 1 of 2 transactions lack independent coverage. Note: a supplied or derived opening balance is checked but is not independent evidence; to release, use a statement that prints its opening balance",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": [
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 768,
+            "completion_tokens": 128,
+            "total_tokens": 896,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        },
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 768,
+            "completion_tokens": 128,
+            "total_tokens": 896,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        },
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 768,
+            "completion_tokens": 128,
+            "total_tokens": 896,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        }
+      ]
+    },
+    {
+      "backend": "toolcall",
+      "fixture": "tampered_headerless",
+      "sha256": "b486d361a8ceca22384509b4bcc6280a26ca8811ac3d65629c22d5dd79640635",
+      "runs": 3,
+      "p50_ms": 1008.1243000458926,
+      "max_ms": 1287.2781998012215,
+      "samples_ms": [
+        1287.2781998012215,
+        864.8809001315385,
+        1008.1243000458926
+      ],
+      "outcomes": [
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "batch-1: opening + sum(txns) = closing (expected 1300.01 INR, got 1300.00 INR); batch-1: running balance ties on every row (expected 2 rows, got 1 rows)",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "batch-1: opening + sum(txns) = closing (expected 1300.01 INR, got 1300.00 INR); batch-1: running balance ties on every row (expected 2 rows, got 1 rows)",
+          "exact_transactions": false
+        },
+        {
+          "status": "refused",
+          "code": "BALANCE_MISMATCH",
+          "message": "batch-1: opening + sum(txns) = closing (expected 1300.01 INR, got 1300.00 INR); batch-1: running balance ties on every row (expected 2 rows, got 1 rows)",
+          "exact_transactions": false
+        }
+      ],
+      "api_calls": [
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 728,
+            "completion_tokens": 128,
+            "total_tokens": 856,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        },
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 728,
+            "completion_tokens": 128,
+            "total_tokens": 856,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        },
+        {
+          "status": 200,
+          "usage": {
+            "prompt_tokens": 728,
+            "completion_tokens": 128,
+            "total_tokens": 856,
+            "cost": 0,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "image_tokens": 0,
+              "audio_tokens": 0
+            }
+          },
+          "exact_roles": true
+        }
+      ]
+    }
+  ]
+}

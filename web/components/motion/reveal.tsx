@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ElementType, type HTMLAttributes, type ReactNode, type RefObject } from 'react';
+import { useRef, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import { gsap, useGSAP, MOTION_OK, markMotionReady } from './gsap-setup';
 
 export type RevealOptions = {
@@ -67,22 +67,5 @@ export function Reveal({
     <Tag ref={ref} {...rest} data-reveal="">
       {children}
     </Tag>
-  );
-}
-
-export function useReveal(scope: RefObject<HTMLElement | null>, options: RevealOptions = {}): void {
-  const { delay = 0, stagger = 0.1, y = 16, once = true } = options;
-
-  useGSAP(
-    () => {
-      markMotionReady();
-      const root = scope.current;
-      if (!root) return;
-      gsap.matchMedia().add(MOTION_OK, () => {
-        const blocks = gsap.utils.toArray<HTMLElement>('[data-reveal]', root);
-        blocks.forEach((el) => playReveal(el, { delay, stagger, y, once }));
-      });
-    },
-    { scope, dependencies: [delay, stagger, y, once] },
   );
 }

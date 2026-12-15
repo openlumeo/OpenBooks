@@ -51,7 +51,6 @@ async function loadFixtures() {
   return out;
 }
 
-// ---- one request ----
 async function fire(fx, id) {
   const t0 = performance.now();
   const fd = new FormData();
@@ -73,7 +72,6 @@ async function fire(fx, id) {
   }
 }
 
-// ---- engine metrics (histogram deltas, RSS and VRAM peaks) ----
 async function scrape() {
   try {
     const res = await fetch(new URL("/metrics", base), { headers: KEY_HEADER, signal: AbortSignal.timeout(5000) });
@@ -95,7 +93,6 @@ async function scrape() {
     return null;
   }
 }
-// p95 (ms) from the difference of two cumulative histograms, linearly interpolated inside the bucket.
 function histQuantile(before, after, key, q) {
   const a = after?.hist[key];
   if (!a) return "";
@@ -113,7 +110,6 @@ function histQuantile(before, after, key, q) {
 }
 const pct = (sorted, q) => (sorted.length ? Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(q * sorted.length) - 1)]) : "");
 
-// ---- one measured phase ----
 async function phase(runId, requests, offeredRps, picker) {
   const before = await scrape();
   let peakRss = 0, peakVram = 0, inFlight = 0, peakInFlight = 0, polling = true;
@@ -164,7 +160,6 @@ async function phase(runId, requests, offeredRps, picker) {
   return rows;
 }
 
-// ---- main ----
 const fixtures = await loadFixtures();
 const scanShare = num("scan-share");
 const pick = () => {
@@ -175,7 +170,6 @@ const pick = () => {
 };
 const id = o["run-id"] ?? `${o.mode}-${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}`;
 const rows = [];
-// Warmup always runs first (sequential), then the fixture parity pass, then the measured phases.
 for (let i = 0; i < num("warmup-requests"); i++) await fire(pick(), `${id}-warm-${i}`);
 if (o.mode === "warmup") rows.push(...(await phase(`${id}`, num("warmup-requests"), 1, pick)));
 
@@ -199,7 +193,6 @@ if (o.mode === "sustained") {
 const csv = [COLUMNS.join(","), ...rows.map((r) => COLUMNS.map((c) => r[c]).join(","))].join("\n") + "\n";
 if (o.out) await writeFile(o.out, csv); else process.stdout.write(csv);
 
-// ---- promotion gate (sustained rows are the ones judged; a burst is expected to reject) ----
 if (o.mode !== "burst") {
   for (const r of rows) {
     const limit = r.input_kind === "ocr" ? num("max-p95-scan-ms") : num("max-p95-text-ms");

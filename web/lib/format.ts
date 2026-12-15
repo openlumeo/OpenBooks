@@ -28,7 +28,7 @@ export function uid(): string {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function downloadText(filename: string, text: string, type = "application/json") {
+export function downloadText(filename: string, text: BlobPart, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;

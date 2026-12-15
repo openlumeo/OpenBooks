@@ -321,7 +321,6 @@ def test_a_workbook_without_openpyxl_is_an_engine_problem_with_an_install_hint(t
     spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     document_rels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     package_rels = "http://schemas.openxmlformats.org/package/2006/relationships"
-    # Include the parts validated by preflight before it opens the workbook.
     with zipfile.ZipFile(f, "w") as z:
         z.writestr("xl/workbook.xml",
                    f'<workbook xmlns="{spreadsheet}" xmlns:r="{document_rels}">'

@@ -44,7 +44,7 @@ async function* pollJob(path: string, headers: Record<string, string>, signal?: 
   const deadline = Date.now() + JOB_TIMEOUT_MS;
   let cursor = 0;
   let retries = 0;
-  let delay = POLL_MS;
+  let delay = 0;
   while (Date.now() < deadline) {
     await wait(delay, signal);
     const res = await fetch(`${path}?cursor=${cursor}`, { headers, signal, cache: "no-store" }).catch((error: unknown) => {

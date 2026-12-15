@@ -53,7 +53,8 @@ def evaluate(tmp: Path, scans: bool, model: bool, output: Path | None, identity:
         want[name] = (exp["status"], exp.get("code"), exp.get("params"))
     (pack / "zz_rzp.csv").write_text("\n".join([RZP_HEAD] + RZP_OK) + "\n", encoding="utf-8")
     (pack / "zz_bank.csv").write_text(
-        "Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance\n08/01/2026,RAZORPAY SETL,,77.64,1077.64\n", encoding="utf-8")
+        "Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance\n,Opening Balance,,,1000.00\n08/01/2026,RAZORPAY SETL,,77.64,1077.64\n",
+        encoding="utf-8")
 
     per_file = {n: w[2] for n, w in want.items() if w[2]}
     per_file["zz_bank.csv"] = {"currency": "INR", "opening": "1000.00"}
@@ -62,7 +63,8 @@ def evaluate(tmp: Path, scans: bool, model: bool, output: Path | None, identity:
     for name, (status, code, params) in want.items():
         pr = params or {}
         got = process(pack / name, Params(pr.get("currency"), Decimal(pr["opening"]) if "opening" in pr else None,
-                                          pr.get("account"), pr.get("allow_derived_opening", False), ocr=scans, model=model))
+                                          pr.get("account"), pr.get("allow_derived_opening", False), ocr=scans, model=model,
+                                          date_order=pr.get("date_order", "dmy")))
         codes = code if isinstance(code, list) else [code]
         ok = got["status"] == status and (status == "ok" or got["error"]["code"] in codes)
         if not ok:
@@ -76,14 +78,14 @@ def evaluate(tmp: Path, scans: bool, model: bool, output: Path | None, identity:
                 problem = "released without the candidate model identity"
         if problem:
             bad_shape.append(f"{name}: {problem}")
-    run_report(pack, out, Params(ocr=scans, model=model))
+    run_report(pack, out, Params(ocr=scans, model=model, date_order="dmy"))
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
     pair = tmp / "pair"
     pair.mkdir()
     shutil.copy(pack / "ok_razorpay.csv", pair / "ok_razorpay.csv")
     shutil.copy(pack / "zz_bank.csv", pair / "zz_bank.csv")
     (pair / "params.json").write_text(json.dumps({"zz_bank.csv": per_file["zz_bank.csv"]}), encoding="utf-8")
-    run_report(pair, tmp / "pair_out", Params(ocr=False))
+    run_report(pair, tmp / "pair_out", Params(ocr=False, date_order="dmy"))
     pair_report = json.loads((tmp / "pair_out" / "report.json").read_text(encoding="utf-8"))
     res = {"origin": "SYNTHETIC (own generator), Indian formats; not real exports", "model": model, "scans": scans, "cases": len(want),
            "decision_accuracy": round(1 - len(wrong) / len(want), 4), "released_of_expected_ok": f"{released_ok}/{expected_ok}",

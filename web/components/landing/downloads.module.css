@@ -1,0 +1,5 @@
+.strip { display:flex; flex-wrap:wrap; justify-content:center; gap:16px clamp(16px,6vw,72px); padding:24px var(--gutter); text-align:center; }
+.strip a { color:var(--text-muted); font:12px/1.5 var(--font-mono); text-decoration:none; }
+.strip a:hover { color:var(--text); }
+.strip strong { display:block; font:500 clamp(24px,3vw,36px)/1.4 var(--font-body); color:var(--accent); font-variant-numeric:tabular-nums; }
+.strip a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }

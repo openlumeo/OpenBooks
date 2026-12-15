@@ -1,5 +1,10 @@
 # Open Books inference rollout and capacity plan
 
+The public upload OCR route and private inference route now use a second VPS through
+restricted SSH tunnels. See [the two-VPS deployment and rollback notes](TWO_VPS_OCR.md).
+The [production-host synthetic benchmark](TWO_VPS_BENCHMARK_2026-12-08.md) records
+direct and tunneled latency, engine stages, small concurrency, and open limits.
+
 Deploy the existing statement model to the inference host first. Verify its calibrated outputs there, then connect the website VPS over a private network and repeat the same fixture through the public website. After that, measure the production path before changing batching, precision, or the number of workers.
 
 ```mermaid
@@ -37,7 +42,7 @@ node deploy/smoke.mjs "https://$OPENBOOKS_SITE_ADDRESS"
 
 Replace both example addresses. On a VPS with an existing reverse proxy, start only `web`. Attach a containerized proxy to the same network as Next.js, or publish the web port to loopback for a host proxy. The smoke test supplies INR, day-first dates, and model checking, and verifies the expected amounts and model identity. Pass a synthetic PNG or JPEG as the last argument to exercise OCR. Use the existing sandbox for local checks. Use redacted statements with known transaction values for accuracy evaluation.
 
-The inference service is deployed on the 2 vCPU VPS with one worker, two CPU threads and loopback binding. Through an SSH tunnel, the PDF fixture released 10 expected transactions with the model identity recorded and the screenshot produced 89 OCR words. The website connection is pending the website host details.
+Historically, the inference service first ran on the 2-vCPU VPS with one worker, two CPU threads and loopback binding. Its PDF fixture released 10 transactions and a screenshot produced 89 OCR words. The current two-VPS deployment is described above.
 
 ## Rollout tooling in the repo
 

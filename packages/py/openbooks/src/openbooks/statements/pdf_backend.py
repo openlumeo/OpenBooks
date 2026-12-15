@@ -31,7 +31,7 @@ def _pdfium():
 
 def _upright(angle: float) -> bool:
     """True for a character whose baseline runs left to right (neither rotated nor vertical)."""
-    return not (math.cos(angle) < HORIZONTAL_COS or abs(math.sin(angle)) > HORIZONTAL_SIN)
+    return angle == 0 or not (math.cos(angle) < HORIZONTAL_COS or abs(math.sin(angle)) > HORIZONTAL_SIN)
 
 
 def _char_extent(tp, i: int, left: float, top: float) -> tuple[float, float, float, float]:
@@ -43,9 +43,9 @@ def _char_extent(tp, i: int, left: float, top: float) -> tuple[float, float, flo
 class PdfPage:
     def __init__(self, page: Any, pdfium: Any) -> None:
         self._page, self._pdfium = page, pdfium
-        l, b, r, t = page.get_bbox()
-        self._left, self._top = l, t
-        self.width, self.height = r - l, t - b
+        left, bottom, right, top = page.get_bbox()
+        self._left, self._top = left, top
+        self.width, self.height = right - left, top - bottom
         self.rotation = page.get_rotation()
 
     def words(self) -> list[tuple[str, float, float, float, float]]:
@@ -64,6 +64,13 @@ class PdfPage:
     def _words(self, tp, raw, *, join_glyphs: bool = False) -> list[tuple[str, float, float, float, float]]:
         n = tp.count_chars()
         ptr = tp.raw
+        rect = raw.FS_RECTF()
+
+        def extent(i):
+            if not raw.FPDFText_GetLooseCharBox(ptr, i, rect):
+                raise self._pdfium.PdfiumError("Failed to get charbox.")
+            return rect.left - self._left, self._top - rect.top, rect.right - self._left, self._top - rect.bottom
+
         out: list[tuple[str, float, float, float, float]] = []
         cur: list[str] = []
         box: list[float] = []
@@ -82,7 +89,7 @@ class PdfPage:
                 code, high = 0x10000 + ((high - 0xD800) << 10) + (code - 0xDC00), 0
                 if cur:
                     cur[-1] = chr(code)
-                    x0, y0, x1, y1 = _char_extent(tp, i, self._left, self._top)
+                    x0, y0, x1, y1 = extent(i)
                     box[0], box[1] = min(box[0], x0), min(box[1], y0)
                     box[2], box[3] = max(box[2], x1), max(box[3], y1)
                 continue
@@ -98,8 +105,9 @@ class PdfPage:
             if not _upright(raw.FPDFText_GetCharAngle(ptr, i)):
                 flush()
                 continue
-            this_obj = ctypes.cast(raw.FPDFText_GetTextObject(ptr, i), ctypes.c_void_p).value
-            x0, y0, x1, y1 = _char_extent(tp, i, self._left, self._top)
+            text_object = raw.FPDFText_GetTextObject(ptr, i)
+            this_obj = ctypes.addressof(text_object.contents) if text_object else None
+            x0, y0, x1, y1 = extent(i)
             if cur and this_obj != obj:
                 height = y1 - y0
                 if not (join_glyphs and height > 0 and abs(y0 - box[1]) <= height * 0.1

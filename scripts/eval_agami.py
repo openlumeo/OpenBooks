@@ -83,7 +83,7 @@ def score_kind(kind: str, n: int) -> dict:
             ext["extraction_refused:" + r.code] += 1
             why[r.message[:90]] += 1
         doc = process(pdf, Params(currency="INR"))
-        consistent = ties(gt, rows)
+        consistent = bool(rows) and ties(gt, rows)
         outcome = "accepted" if doc["status"] == "ok" else "refused:" + doc["error"]["code"]
         if consistent and doc["status"] == "ok":
             dec["consistent_accepted"] += 1

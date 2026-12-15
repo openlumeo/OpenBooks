@@ -44,20 +44,16 @@ export function LandingNav() {
           <BrandLockup markSize={26} />
         </Link>
         <div className={styles.right}>
-          <div
-            className={styles.actions}
-            aria-hidden={scrolled ? true : undefined}
-            inert={scrolled}
-          >
-            <Link href="/docs" className={styles.link} tabIndex={scrolled ? -1 : undefined}>
-              Docs
-            </Link>
+          <div className={styles.actions} aria-hidden={scrolled ? true : undefined} inert={scrolled}>
+            <Link href="/docs" className={styles.link} tabIndex={scrolled ? -1 : undefined}>Docs</Link>
             <Link
               href="/app"
-              className={`btn btn-primary-landing ${styles.cta}`}
+              className={styles.cta}
+              aria-label="Open workspace"
               tabIndex={scrolled ? -1 : undefined}
             >
-              Open workspace
+              <span className={styles.ctaWide} aria-hidden="true">Open workspace</span>
+              <span className={styles.ctaCompact} aria-hidden="true">Workspace</span>
             </Link>
           </div>
           <ThemeToggle className={styles.toggle} />

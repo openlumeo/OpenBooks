@@ -60,8 +60,11 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     setError(null);
     setBusy(true);
     const callbackURL = new URL(target, window.location.origin).href;
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL });
-    if (error) {
+    const failed = await authClient.signIn.social({ provider: "google", callbackURL }).then(
+      (result) => Boolean(result.error),
+      () => true,
+    );
+    if (failed) {
       setError("Google sign-in isn't available right now. Use your email instead.");
       setBusy(false);
     }

@@ -284,8 +284,3 @@ class Registry:
 @lru_cache(maxsize=1)
 def default_registry() -> Registry:
     return Registry.discover()
-
-
-def reload_default_registry() -> Registry:
-    default_registry.cache_clear()
-    return default_registry()

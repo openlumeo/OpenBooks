@@ -28,6 +28,7 @@ INCLUDE = [
     "tests/test_model_card.py",
 ]
 EXCLUDE = [
+    "packages/py/openbooks/tests/test_script_fixes.py",
     "**/node_modules/**",
     "**/dist/**",
     "**/__pycache__/**",

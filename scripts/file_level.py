@@ -20,7 +20,11 @@ DOC_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg")
 
 
 def main(scans: bool) -> int:
-    tmp = Path(tempfile.mkdtemp(prefix="ob_fl_"))
+    with tempfile.TemporaryDirectory(prefix="ob_fl_") as scratch:
+        return evaluate(Path(scratch), scans)
+
+
+def evaluate(tmp: Path, scans: bool) -> int:
     build(tmp, 7, 0, scans)
     cases = []
     for d in sorted(p for p in tmp.iterdir() if p.is_dir()):

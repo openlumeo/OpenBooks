@@ -25,13 +25,11 @@ describe("clientKey", () => {
   it("returns unknown when no forwarding header is present", () => {
     expect(clientKey(request())).toBe("unknown");
   });
-  it("uses the Netlify client IP header on Netlify, trimmed", () => {
-    vi.stubEnv("NETLIFY", "true");
-    expect(clientKey(request({ "x-nf-client-connection-ip": " 198.51.100.4 " }))).toBe("198.51.100.4");
+  it("uses the Cloudflare client IP header when available", () => {
+    expect(clientKey(request({ "cf-connecting-ip": " 198.51.100.4 " }))).toBe("198.51.100.4");
   });
-  it("returns unknown on Netlify when the client IP header is missing", () => {
-    vi.stubEnv("NETLIFY", "true");
-    expect(clientKey(request({ "x-forwarded-for": "203.0.113.7" }))).toBe("unknown");
+  it("prefers the Cloudflare client IP over forwarded entries", () => {
+    expect(clientKey(request({ "cf-connecting-ip": "198.51.100.4", "x-forwarded-for": "203.0.113.7" }))).toBe("198.51.100.4");
   });
 });
 

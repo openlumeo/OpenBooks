@@ -54,6 +54,12 @@
   align-items: start;
 }
 
+@media (max-width: 600px) {
+  .page { padding-block: 32px 64px; }
+  .page .card { padding: 16px; }
+  .setupGrid { gap: 16px; }
+}
+
 @media (min-width: 900px) {
   .setupGrid {
     grid-template-columns: minmax(280px, 0.9fr) 1.1fr;
@@ -252,7 +258,7 @@
   color: var(--text);
   font: 13px/1.5 var(--font-mono);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .copyDark {
@@ -275,7 +281,7 @@
 }
 
 .copyText {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 4px;
   border: 0;
   border-radius: 0;

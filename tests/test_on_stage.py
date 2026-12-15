@@ -1,9 +1,12 @@
 """process(..., on_stage=cb) reports each pipeline stage it completes, in order."""
+import random
+import warnings
 from decimal import Decimal
+
+import pytest
 
 from openbooks_lab.golden import OPEN, OPEN_TEXT, bank_csv, bank_rows
 from openbooks.pipeline import Params, process
-import random
 
 
 def _run(tmp_path, name, text, params):
@@ -39,3 +42,19 @@ def test_callback_is_optional(tmp_path):
     f = tmp_path / "s.csv"
     f.write_text(bank_csv(bank_rows(random.Random(3), 3), opening=OPEN_TEXT), encoding="utf-8")
     assert process(f, Params(currency="INR", opening=OPEN, date_order="dmy"))["status"] == "ok"
+
+
+def test_stage_hook_failure_does_not_change_result(tmp_path):
+    rows = bank_rows(random.Random(3), 5)
+    path = tmp_path / "s.csv"
+    path.write_text(bank_csv(rows, opening=OPEN_TEXT), encoding="utf-8")
+
+    def broken_hook(_stage):
+        raise RuntimeError("observer unavailable")
+
+    with pytest.warns(RuntimeWarning, match="on_stage hook failed"):
+        doc = process(path, Params(currency="INR", opening=OPEN, date_order="dmy"), on_stage=broken_hook)
+    assert doc["status"] == "ok"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert process(path, Params(currency="INR", opening=OPEN, date_order="dmy"), on_stage=broken_hook)["status"] == "ok"

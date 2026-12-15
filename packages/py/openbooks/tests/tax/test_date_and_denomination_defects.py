@@ -25,6 +25,14 @@ def test_fira_numeric_dates_with_no_day_month_proof_refuse_instead_of_defaulting
     assert doc["status"] == "refused" and doc["error"]["code"] == "AMBIGUOUS_DATE"
 
 
+def test_fira_declared_date_order_and_header_provenance_pass_the_receipt_schema(tmp_path):
+    text = "\n".join([FIRA_HEAD, "F1,13/04/2026,Acme,USD,100.00,83.00,8300.00,0.00,8300.00"]) + "\n"
+    doc = run(tmp_path, text, date_order="dmy")
+    assert doc["status"] == "ok"
+    assert doc["evidence"]["batch-1.date_order"]["provenance"] == "CALLER_SUPPLIED"
+    assert doc["evidence"]["batch-1.currency"]["provenance"] == "SOURCE_OBSERVED"
+
+
 def test_tds_records_the_day_month_order_it_read_dates_with_as_provenance(tmp_path):
     text = "\n".join([TDS_HEAD,
                       "Acme Ltd,MUMA12345B,194C,15/04/2025,100000.00,2000.00,2000.00",
@@ -33,7 +41,7 @@ def test_tds_records_the_day_month_order_it_read_dates_with_as_provenance(tmp_pa
     doc = run(tmp_path, text, currency="INR")
     assert doc["status"] == "ok"
     assert doc["evidence"]["batch-1.date_order"]["raw_text"] == "dmy"
-    assert doc["evidence"]["batch-1.date_order"]["provenance"] == "FILE_EVIDENCE"
+    assert doc["evidence"]["batch-1.date_order"]["provenance"] == "SOURCE_OBSERVED"
 
 
 def test_trial_balance_file_currency_that_contradicts_the_caller_currency_refuses(tmp_path):

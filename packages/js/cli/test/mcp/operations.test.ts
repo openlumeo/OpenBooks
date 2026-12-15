@@ -21,7 +21,7 @@ let root: string;
 let outside: string;
 
 beforeAll(() => {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), "ob-mcp-ops-")));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), "ob-mcp-ops-")));
   root = join(base, "root");
   outside = join(base, "outside");
   mkdirSync(join(root, "sub"), { recursive: true });
@@ -723,6 +723,11 @@ describe("verify_many", () => {
     });
     const result = resultOf(await call(new Operations({ root }), "verify_many", { files: ["a.csv", "sub/b.csv"] }));
     expect(result.files).toMatchObject([{ status: "error", code: "ENGINE_ERROR" }, { status: "ok" }]);
+  });
+
+  it("accepts a root that is itself a link to a folder", async () => {
+    const result = resultOf(await call(new Operations({ root: join(root, "inner") }), "verify_many", { files: ["b.csv"] }));
+    expect(result).toMatchObject({ ok: 1, error: 0 });
   });
 
   it("accepts the maximum of eight items", async () => {

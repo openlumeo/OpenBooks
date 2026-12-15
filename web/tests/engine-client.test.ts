@@ -11,6 +11,18 @@ afterEach(() => {
 });
 
 describe("run client", () => {
+  it("retrieves an already completed job without the polling interval delay", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ accepted: true }, { status: 202 }))
+      .mockResolvedValueOnce(Response.json({ events: [{ event: "run.done", data: { released: 1, refused: 0 } }], cursor: 1, done: true }));
+    vi.stubGlobal("fetch", fetch);
+    const result = Array.fromAsync(runFiles(input(), {}, {}));
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toMatchObject([{ type: "finished", released: 1 }]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it("requires the batch completion marker after yielding individual results", async () => {
     const doc = { status: "refused", error: { code: "BALANCE_MISMATCH" } };
     mockBody(`event: file.done\ndata: ${JSON.stringify({ index: 0, doc })}\n\n`);

@@ -29,17 +29,28 @@ function pythonCandidates(explicit?: string): string[][] {
   return [...(existsSync(venv) ? [[venv]] : []), ...(win ? [["python"], ["py", "-3"]] : [["python3"], ["python"]])];
 }
 
+function isMissingBinary(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
+}
+
 async function pickPython(explicit?: string): Promise<{ python: string[] } | { problem: string }> {
   let sawOld = false;
+  let probeFailure: string | undefined;
   for (const python of pythonCandidates(explicit)) {
     try {
       const r = await runProcess([...python, "-c", "import sys; print(int(sys.version_info >= (3, 11)))"], { timeoutMs: 15_000 });
       if (r.code !== 0) continue;
       if (r.stdout.trim() === "1") return { python };
       sawOld = true;
-    } catch { }
+    } catch (error: unknown) {
+      if (!isMissingBinary(error) && probeFailure === undefined) {
+        probeFailure = error instanceof Error ? error.message : String(error);
+      }
+    }
   }
-  return { problem: sawOld ? "Python was found but it is older than 3.11" : "no Python interpreter was found" };
+  if (sawOld) return { problem: "Python was found but it is older than 3.11" };
+  if (probeFailure !== undefined) return { problem: `Python probe failed: ${probeFailure}` };
+  return { problem: "no Python interpreter was found" };
 }
 
 export async function installEngine(opts: InstallOptions = {}): Promise<InstallResult> {
