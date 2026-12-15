@@ -127,3 +127,25 @@ def test_localized_statement_through_financial_gates(lang, reverse, bad):
         assert exc.value.code == "BALANCE_MISMATCH"
     else:
         assert require_balance(data, assertions) == "independent"
+
+
+@pytest.mark.parametrize("lang", SPLIT)
+def test_localized_balance_label_in_dated_row_does_not_hide_transaction(lang):
+    from openbooks.statements.pdf_front import _statement_lines
+
+    _, closing = BALANCES[lang]
+    line = _line(closing.split() + ["16/01/2026", "50.00"])
+    assert len(list(_statement_lines([line], "dmy"))) == 1
+
+
+@pytest.mark.parametrize("lang", SPLIT)
+def test_conflicting_localized_closing_balances_refuse(lang):
+    from openbooks.core import Params
+    from openbooks.core.errors import Refusal
+    from openbooks.statements.pdf_front import extract_statement
+
+    _, closing = BALANCES[lang]
+    lines = [_line(closing.split() + ["950.00"], 0), _line(closing.split() + ["951.00"], 24)]
+    with pytest.raises(Refusal, match="more than one closing balance") as exc:
+        extract_statement([lines[0] + lines[1]], Params(currency="INR"), "text")
+    assert exc.value.code == "PARSE_ERROR"
