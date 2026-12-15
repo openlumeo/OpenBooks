@@ -9,7 +9,7 @@ from lumeo_harness.harness import encode, run, store
 def _main() -> None:
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["import","query","show","graph","sync","catalog"])
+    p.add_argument("action", choices=["import","query","show","sync","catalog"])
     p.add_argument("value", nargs="?", default="")
     p.add_argument("--company")
     p.add_argument("--actor", default="local")

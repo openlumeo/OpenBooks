@@ -8,13 +8,11 @@ imports statements through OpenBooks, and keeps a tamper-evident event chain.
     lumeo import statement.sta --company demo
     lumeo query independent --company demo
     lumeo show OBJECT_SHA256 --company demo
-    lumeo graph snapshot.html --company demo
 
 Only import runs the financial engine. Sync saves a single unverified response up
 to 4 MiB. Use read-only environment credentials listed in
 [connectors](docs/connectors.md). No write scopes, pagination or automatic
-posting. Query searches event metadata only. Graph is an offline snapshot showing
-up to 100 matches. Keep snapshots private.
+posting. Query searches event metadata only.
 
 Data lives in `~/.lumeo/companies/SLUG/audit.db`. Company names partition files
 within one trusted OS account. Actor labels are self-reported. Chaining detects

@@ -3,10 +3,9 @@ import re
 import unittest
 from pathlib import Path
 
-from lumeo_harness import page, theme
+from lumeo_harness import page
 
 FIXTURE = Path(__file__).with_name("fixtures") / "run_sample.json"
-GRAPH = Path(page.__file__).with_name("graph.html")
 CSP_META = (
     '<meta http-equiv="Content-Security-Policy" '
     "content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"
@@ -125,16 +124,6 @@ class RenderTests(unittest.TestCase):
     def test_document_titles_use_the_run_id(self) -> None:
         html = page.render(self.run)
         self.assertIn(f"<title>{self.run['id']} · LUMEO</title>", html)
-
-
-class GraphTests(unittest.TestCase):
-    def test_graph_html_embeds_theme_css_verbatim_and_keeps_placeholder(self) -> None:
-        graph = GRAPH.read_text(encoding="utf-8")
-        self.assertIn(theme.css(), graph)
-        self.assertIn("__EVENTS__", graph)
-
-    def test_graph_html_keeps_its_csp(self) -> None:
-        self.assertIn(CSP_META, GRAPH.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

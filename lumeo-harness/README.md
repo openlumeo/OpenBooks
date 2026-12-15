@@ -2,13 +2,13 @@
 
 Lumeo Harness is a single-user local company evidence store. It imports
 statements through OpenBooks, saves read-only provider snapshots, queries an
-audit chain, and exports an offline graph.
+and queries an audit chain.
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| [Lumeo Harness](lumeo/README.md) | Company evidence store and the `lumeo` CLI: catalog, sync, import, query, show and graph. Source in `lumeo/src/lumeo_harness`. |
+| [Lumeo Harness](lumeo/README.md) | Company evidence store and the `lumeo` CLI: catalog, sync, import, query and show. Source in `lumeo/src/lumeo_harness`. |
 
 ## Run locally
 

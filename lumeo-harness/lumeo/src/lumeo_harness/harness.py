@@ -6,7 +6,6 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).resolve().parent
 GENESIS = "0" * 64
 
 
@@ -77,12 +76,6 @@ def run(db, args):
                 raise ValueError("unknown or damaged object")
             event["object"] = args.value
             result = json.loads(row[0])
-        elif args.action == "graph":
-            template = (HERE / "graph.html").read_text(encoding="utf8")
-            output = Path(args.value)
-            with output.open("x", encoding="utf8") as file:
-                file.write(template.replace("__EVENTS__", encode(events).replace("<", "\\u003c")))
-            result = {"events": len(events)}
         else:
             result = [e for e in events if args.value.casefold() in encode(e).casefold()][-args.limit:]
             event["query_hash"] = digest(args.value)
