@@ -26,12 +26,14 @@ def _metadata(doc, source_checked):
 
 
 def _operations(doc, fmt, source_checked):
-    from .export import COLUMNS, rows
+    from .export import COLUMNS, MAX_CELL, rows
 
     metadata = _metadata(doc, source_checked)
-    transactions = rows(doc, False)
+    transactions = rows(doc)
     assertions = [[a["rule"], a["expected"], a["computed"], str(a["passed"])] for a in doc["assertions"]]
     if fmt == "xlsx":
+        if any(len(cell) > MAX_CELL for row in transactions for cell in row):
+            raise Refusal("OUTPUT_INVALID", "a text cell is too long for xlsx")
         sheets = {
             "Transactions": [list(COLUMNS), *transactions],
             "Verification": [*metadata, [], ["Rule", "Expected", "Computed", "Passed"], *assertions],

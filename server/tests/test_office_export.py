@@ -34,6 +34,15 @@ def test_refuses_changed_source_and_invalid_format(statement):
         assert post(client, source, doc, "../bad").status_code == 422
 
 
+@pytest.mark.parametrize("fmt", ["json", "csv", "md", "sap", "tally"])
+def test_route_refuses_everything_but_the_office_formats(statement, fmt):
+    source, doc = statement
+    with TestClient(app) as client:
+        response = post(client, source, doc, fmt)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "unsupported export format"
+
+
 @pytest.mark.parametrize("fmt", ["docx", "xlsx", "pptx", "ods"])
 def test_download_rechecks_source(statement, fmt):
     pytest.importorskip("odf" if fmt == "ods" else f"lumeo_{fmt}")
@@ -45,37 +54,3 @@ def test_download_rechecks_source(statement, fmt):
     assert response.status_code == 200, response.text[:200] if response.status_code != 200 else ""
     assert response.content.startswith(b"PK")
     assert response.headers["cache-control"] == "private, no-store"
-
-
-@pytest.mark.parametrize("fmt", ["sap", "tally"])
-def test_accounting_handoff(statement, fmt):
-    import csv
-    from xml.etree import ElementTree as ET
-
-    source, doc = statement
-    mapping = {"bank": "A & B", "clearing": "Pending", "currency": "INR"}
-    body = {"doc": doc, "format": fmt, "params": {"currency": "INR", "date_order": "dmy"}, "mapping": mapping}
-    with TestClient(app) as client:
-        def send():
-            return client.post("/v1/office-export", files={"file": (source.name, source.read_bytes())},
-                               data={"params": json.dumps(body)})
-
-        result = send()
-        assert result.status_code == 200, result.text
-        assert doc["file"]["sha256"] in result.text
-        if fmt == "sap":
-            rows = list(csv.DictReader(result.text.splitlines()))
-            assert [(r["Debit"], r["Credit"]) for r in rows] == [("100.00", ""), ("", "50.00")]
-        else:
-            vouchers = ET.fromstring(result.content).findall(".//VOUCHER")
-            assert [v.findtext("VOUCHERTYPENAME") for v in vouchers] == ["Payment", "Receipt"]
-            assert [[e.text for e in v.findall(".//AMOUNT")] for v in vouchers] == [["100.00", "-100.00"], ["-50.00", "50.00"]]
-            assert vouchers[0].findtext(".//LEDGERNAME") == "A & B"
-            mapping["bank"] = "pending"
-            assert send().status_code == 422
-            mapping["bank"] = "A & B"
-        mapping["currency"] = "USD"
-        assert send().status_code == 422
-        mapping["currency"] = "INR"
-        doc["data"]["transactions"][0]["description"] = "edited"
-        assert send().status_code == 422

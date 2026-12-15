@@ -155,10 +155,11 @@ def _build_parser() -> tuple[argparse.ArgumentParser, dict]:
     sub.add_parser("engine-info", help="print the engine version, contract version and installed layouts as JSON")
     ex = sub.add_parser("export", help="export a re-verified openbooks.v1 document")
     ex.add_argument("doc", help="an openbooks.v1 JSON document written by `run`")
-    ex.add_argument("--format", choices=("md", "csv", "xlsx", "docx", "pptx", "ods", "sap", "tally"), required=True)
+    ex.add_argument("--format", choices=("json", "xlsx", "docx", "pptx", "ods", "sap", "tally"), default="json",
+                    help="json (default) or an Office format; Excel, Word and PowerPoint always use LUMEO Office")
     ex.add_argument("--bank-ledger")
     ex.add_argument("--clearing-ledger")
-    ex.add_argument("--office-engine", choices=("lumeo",), help="use LUMEO Office for Excel; Word and PowerPoint use it automatically")
+    ex.add_argument("--office-engine", choices=("lumeo",), help="accepted for compatibility; Excel, Word and PowerPoint always use LUMEO Office")
     ex.add_argument("--out", required=True)
     ex.add_argument("--source", help="the original statement; export only if it reproduces the document exactly")
     ex.add_argument("--trust-document", action="store_true", help="export without checking the original statement")
