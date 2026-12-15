@@ -47,7 +47,7 @@ if [[ -n ${LUMEO_SOURCE_DIR:-} ]]; then
   source_pkg=$LUMEO_SOURCE_DIR/lumeo
   source_desc="local checkout $LUMEO_SOURCE_DIR"
 else
-  ref=${LUMEO_REF:-main}
+  ref=${LUMEO_REF:-feat/ca-statement-review}
   if [[ ! $ref =~ ^[A-Za-z0-9._/-]+$ ]]; then
     echo "LUMEO_REF contains unsupported characters" >&2
     exit 1
@@ -57,7 +57,7 @@ else
   else
     ref_path=heads/$ref
   fi
-  url=https://github.com/openlumeo/lumeo-harness/archive/refs/$ref_path.tar.gz
+  url=https://github.com/openlumeo/OpenBooks/archive/refs/$ref_path.tar.gz
   work=$(mktemp -d)
   archive=$work/source.tar.gz
   curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$archive"
@@ -74,7 +74,7 @@ else
   fi
   mkdir -p "$work/src"
   tar -xzf "$archive" -C "$work/src" --strip-components=1
-  source_pkg=$work/src/lumeo
+  source_pkg=$work/src/lumeo-harness/lumeo
   source_desc=$url
 fi
 

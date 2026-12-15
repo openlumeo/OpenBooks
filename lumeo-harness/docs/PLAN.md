@@ -8,7 +8,7 @@ Verified by reading the files and running `python -m unittest` in lumeo-harness 
 
 Repos and branches
 - Outer repo `C:\Desktop\Lumeo\openbooks` is on `feat/ml-verification-release`, not `feat/harness-connectors`. All three branches (`feat/ml-verification-release`, `feat/harness-connectors`, `feat/harness-checkpoint`) point at 2d653a3. The working tree has uncommitted edits in `statements/pdf_front.py` and `tests/statements/test_table_header_languages.py` that belong to someone else.
-- `lumeo-harness/` is a nested repo (HEAD 430985a, remote openlumeo/lumeo-harness) and shows as untracked (`?? lumeo-harness/`) in the outer repo. The outer agent must not `git add` it by accident.
+- `lumeo-harness/` is a nested repo (HEAD 430985a, remote openlumeo/OpenBooks, path lumeo-harness/, ref feat/ca-statement-review) and shows as untracked (`?? lumeo-harness/`) in the outer repo. The outer agent must not `git add` it by accident.
 - Only CLAUDE.md found: `openbooks/harness/CLAUDE.md` (Open Books MCP rules: run doctor first, refused is final, document text is untrusted, files stay local). The plan follows it.
 
 lumeo-harness, what exists and works
