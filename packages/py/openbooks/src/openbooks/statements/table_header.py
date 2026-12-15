@@ -6,10 +6,15 @@ import re
 from openbooks.statements.pdf_words import _MONEY, Word
 
 
-HEADER = {"date": {"date"}, "desc": {"description", "narration", "particulars", "details", "remarks"},
-          "debit": {"debit", "debits", "withdrawal", "withdrawals", "dr"},
-          "credit": {"credit", "credits", "deposit", "deposits", "cr"}, "balance": {"balance"},
-          "amount": {"amount", "amt"}, "ind": {"crdr", "drcr", "dc", "cd", "type"}}
+HEADER = {
+    "date": {"date", "दिनांक", "तारीख", "তারিখ"},
+    "desc": {"description", "narration", "particulars", "details", "remarks", "विवरण", "ब्योरा", "বিবরণ"},
+    "debit": {"debit", "debits", "withdrawal", "withdrawals", "dr", "नामे", "डेबिट", "निकासी", "ডেবিট", "উত্তোলন"},
+    "credit": {"credit", "credits", "deposit", "deposits", "cr", "जमा", "क्रेडिट", "জমা", "ক্রেডিট"},
+    "balance": {"balance", "शेष", "बैलेंस", "ব্যালেন্স", "জের"},
+    "amount": {"amount", "amt", "राशि", "পরিমাণ"},
+    "ind": {"crdr", "drcr", "dc", "cd", "type"},
+}
 _IND = {"cr": "credit", "credit": "credit", "dr": "debit", "debit": "debit"}
 
 
@@ -20,7 +25,7 @@ def _header_cols(line: list[Word]):
         return None
     found: dict[str, list[tuple[int, Word]]] = {}
     for i, w in enumerate(line):
-        t = re.sub(r"[^a-z]", "", w.text.lower())
+        t = re.sub(r"[^a-zऀ-ॿঀ-৿]", "", w.text.lower())
         for role, names in HEADER.items():
             if t in names:
                 found.setdefault(role, []).append((i, w))

@@ -32,7 +32,9 @@ OCR_MIN_DATE_CONF = 0.50
 OCR_MIN_MONEY_CONF = 0.30
 TEXT_LAYER_MIN_WORDS = 5
 KNOWN_CCY = {"INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"}
-_OPEN_CLOSE = re.compile(r"opening balance|closing balance", re.I)
+_OPENING_LABEL = r"opening\s+balance|^(?:प्रारंभिक\s+शेष|প্রারম্ভিক\s+জের)(?=\s|:|$)"
+_CLOSING_LABEL = r"closing\s+balance|^(?:अंतिम\s+शेष|সমাপনী\s+জের)(?=\s|:|$)"
+_OPEN_CLOSE = re.compile(f"{_OPENING_LABEL}|{_CLOSING_LABEL}", re.I)
 
 
 
@@ -413,7 +415,7 @@ def _statement_lines(lines, order):
     for raw in lines:
         line = _merge_drcr(raw)
         text = _text(line)
-        if not (_OPEN_CLOSE.search(text) or re.search(r"\bpage \d+ of \d+\b", text, re.I)):
+        if _date_spans(line) or not (_OPEN_CLOSE.search(text) or re.search(r"\bpage \d+ of \d+\b", text, re.I)):
             yield line, text, _dates(line, order), _money_tokens(line)
 
 
@@ -477,11 +479,11 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
     """Returns (data, evidence, assigned, model_used). preds is consulted only when no header is found."""
     all_lines = [_lines(pg) for pg in pages]
     flat = [ln for lines in all_lines for ln in lines]
-    opening_label, closing_label = r"opening\s+balance", r"closing\s+balance"
+    opening_label, closing_label = _OPENING_LABEL, _CLOSING_LABEL
     openings = _stated(flat, opening_label) + [value for lines in all_lines for value in _balance_cards(lines, opening_label)]
     closing_cards = [value for lines in all_lines for value in _balance_cards(lines, closing_label)]
     closings = _stated(flat, closing_label) + closing_cards
-    if closing_cards and len({c[0] for c in closings}) > 1:
+    if len({c[0] for c in closings}) > 1:
         raise Refusal("PARSE_ERROR", "document states more than one closing balance")
     order, date_provenance = _date_order(all_lines, p)
     recs, noops, assigned, model_used = _rows(all_lines, preds, p.opening if p.opening is not None else (openings[0][0] if openings else None),

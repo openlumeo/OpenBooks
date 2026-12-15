@@ -1,7 +1,7 @@
 """Admission control: bounds jobs in flight, queued jobs, staged bytes and estimated OCR pages.
 
 A request is admitted onto an idle engine regardless of size, so one large upload cannot be refused forever.
-Tickets wait for a run slot by polling; a waiter is dropped when its client disconnects or its queue timeout passes.
+Tickets wait for a run slot by notification; a waiter is dropped when its client disconnects or its queue timeout passes.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_MAX_BYTES = 256 << 20
 DEFAULT_MAX_OCR_PAGES = 60
 DEFAULT_RETRY_AFTER_S = 5
 DEFAULT_QUEUE_TIMEOUT_S = 30.0
-POLL_INTERVAL_S = 0.02
+WAITER_FALLBACK_S = 0.25
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg")
 _PDF_PAGE_OBJECT = re.compile(rb"/Type\s*/Page\b")
 _PDF_FONT_MARKER = b"/Font"
@@ -49,19 +49,41 @@ class Ticket:
     async def wait_turn(self, is_disconnected: Callable[[], Awaitable[bool]]) -> str:
         """Wait for a run slot. Returns ok | disconnected | timeout; the caller releases the ticket unless ok."""
         t0 = time.perf_counter()
-        outcome = await self._poll_for_slot(t0, is_disconnected)
+        outcome = await self._wait_for_slot(t0, is_disconnected)
         self.waited = time.perf_counter() - t0
         return outcome
 
-    async def _poll_for_slot(self, t0: float, is_disconnected: Callable[[], Awaitable[bool]]) -> str:
-        while True:
-            if self.adm.try_start(self):
-                return "ok"
-            if await is_disconnected():
-                return "disconnected"
-            if time.perf_counter() - t0 > self.adm.queue_timeout:
-                return "timeout"
-            await asyncio.sleep(POLL_INTERVAL_S)
+    async def _wait_for_slot(self, t0: float, is_disconnected: Callable[[], Awaitable[bool]]) -> str:
+        loop = asyncio.get_running_loop()
+        wake = asyncio.Event()
+        self.adm._register_waiter(loop, wake)
+        deadline = t0 + self.adm.queue_timeout
+        resumed = False
+        try:
+            while True:
+                wake.clear()
+                if resumed:
+                    if await is_disconnected():
+                        return "disconnected"
+                    if time.perf_counter() >= deadline:
+                        return "timeout"
+                if self.adm.try_start(self):
+                    return "ok"
+                if not resumed:
+                    if await is_disconnected():
+                        return "disconnected"
+                    if time.perf_counter() >= deadline:
+                        return "timeout"
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0:
+                    return "timeout"
+                try:
+                    await asyncio.wait_for(wake.wait(), min(WAITER_FALLBACK_S, remaining))
+                except asyncio.TimeoutError:
+                    pass
+                resumed = True
+        finally:
+            self.adm._unregister_waiter(loop, wake)
 
     def release(self) -> None:
         """Give back this ticket's share of the engine. Safe to call more than once."""
@@ -86,6 +108,24 @@ class Admission:
         self.pages = 0
         self.draining = False
         self._lock = threading.Lock()
+        self._waiters: set[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = set()
+
+    def _register_waiter(self, loop: asyncio.AbstractEventLoop, wake: asyncio.Event) -> None:
+        with self._lock:
+            self._waiters.add((loop, wake))
+
+    def _unregister_waiter(self, loop: asyncio.AbstractEventLoop, wake: asyncio.Event) -> None:
+        with self._lock:
+            self._waiters.discard((loop, wake))
+
+    def _wake_waiters(self) -> None:
+        with self._lock:
+            waiters = tuple(self._waiters)
+        for loop, wake in waiters:
+            try:
+                loop.call_soon_threadsafe(wake.set)
+            except RuntimeError:
+                self._unregister_waiter(loop, wake)
 
     @classmethod
     def from_env(cls) -> Admission:
@@ -157,6 +197,7 @@ class Admission:
             self.bytes -= ticket.nbytes
             self.pages -= ticket.pages
             ticket.state = "done"
+        self._wake_waiters()
 
     def busy(self) -> int:
         """Jobs running or waiting for a slot."""

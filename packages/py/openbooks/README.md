@@ -52,6 +52,6 @@ Exit codes: `0` everything released, `1` something was refused, `2` usage error,
 
 - Developer docs: https://books.openlumeo.com/docs
 - MCP server (`@lumeo_hq/openbooks` on npm, `openbooks-mcp` bin): https://books.openlumeo.com/docs/mcp
-- Source: https://github.com/openlumeo/OpenBooks
+- Source: https://github.com/Sagexd08/OpenBooks
 
 Licence: Apache-2.0.

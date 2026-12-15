@@ -1,0 +1,359 @@
+{
+  "version": 2,
+  "font_sha256": [
+    "704eada12961a27fd271f7d3b09e2066520e758390c1776744eff430fee30f6e",
+    "b169e636719880976a97e94e3b1cb3dbe5f4a38eabc037bf9f2a9165154c3ad2"
+  ],
+  "documents": {
+    "ledger-01-clean": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "e82cb462a58e767e9d3cc1ed169fc49481dc6b71a480965b63a970115f34a61f",
+      ".json": "b517caece292fb583fcd4378107e2f45e4d2ea89bba4851657494c9000fd225e"
+    },
+    "ledger-01-degraded": {
+      "bank": "Ashbank Cooperative",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "71ca954f6981a671d3417b31eeed616024f7b8a50d8d8712f0d2556667282512",
+      ".json": "b517caece292fb583fcd4378107e2f45e4d2ea89bba4851657494c9000fd225e"
+    },
+    "ledger-02-clean": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "d87b99c418b46bdf7989a5ca812936bcb8f826c8ded4b5f0c87fa2618e2b0a32",
+      ".json": "e9a4f6d363d40752cb5b8ff6f7fb18080d9433f75c1e0e9aa79e78dbef79f22b"
+    },
+    "ledger-02-degraded": {
+      "bank": "Beacon Savings",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "511b57dc7db1c19005a2aae39a1b68496e681616254736ccc1d4f6e129cbc50a",
+      ".json": "e9a4f6d363d40752cb5b8ff6f7fb18080d9433f75c1e0e9aa79e78dbef79f22b"
+    },
+    "ledger-03-clean": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "f7a0eab89b95b19a9f8caead7939fdbf771c48180fada79afb9a87c19c958283",
+      ".json": "0b1d2c6606a21503170be5d94473c0f3434c43c379bcfede2a1e6c217356a92f"
+    },
+    "ledger-03-degraded": {
+      "bank": "Cedar Mutual",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "6b715555132e07797436b60446e6c0339d93adc9dd473dfd0abe419359e69ba5",
+      ".json": "0b1d2c6606a21503170be5d94473c0f3434c43c379bcfede2a1e6c217356a92f"
+    },
+    "ledger-04-clean": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "0fc057a1b34e897d42d7257e30979bfe68f86d17dd60c3e4a5f74bac752ac327",
+      ".json": "dfee0def6e0c3028b4046e8e16360d4eba120974d7a11e460c3e33ddbc7a3a65"
+    },
+    "ledger-04-degraded": {
+      "bank": "Dawn Community Bank",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "8fdd47bf3d55c5e26fed6655fe05df5e4ecd6b2fd2ed29a5e53f434e496dc372",
+      ".json": "dfee0def6e0c3028b4046e8e16360d4eba120974d7a11e460c3e33ddbc7a3a65"
+    },
+    "ledger-05-clean": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "e21bd2e2dbc6bafcba84a53f7b6e4be9aa9b55439993cf8683187387fb3d7ad9",
+      ".json": "063419ca7e04f4b037955389cd45d7b05d48e123d72f41e56585f0b925751cd0"
+    },
+    "ledger-05-degraded": {
+      "bank": "Elm Commercial",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "a511e3d405251426f0756fd11eb80b1ee84262f650db9fdafcf6f174a7ee9403",
+      ".json": "063419ca7e04f4b037955389cd45d7b05d48e123d72f41e56585f0b925751cd0"
+    },
+    "ledger-06-clean": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "96f155bb26253f3cb41c0c5a1a3073d7175100528536b22b2c72d07d7a22acf8",
+      ".json": "035e9acecc55b5d87f26d9e6ed48b10ac43b004a3fab7524c2327e9a93ffddc1"
+    },
+    "ledger-06-degraded": {
+      "bank": "Ashbank Cooperative",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "a1d22dfc9bd6deaf2e5f28c2d66585a01e507bd24794dea4df01aa0e0c9b0168",
+      ".json": "035e9acecc55b5d87f26d9e6ed48b10ac43b004a3fab7524c2327e9a93ffddc1"
+    },
+    "ledger-07-clean": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "99915996c686587516ec6edfdae446881d6d59aea8d0dbfe31b5ce83742b9c60",
+      ".json": "4c28cfeedb69245ce829e40ffe3e4efff0fe1ec6bead95cf2cbb72c7ace39fa5"
+    },
+    "ledger-07-degraded": {
+      "bank": "Beacon Savings",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "a5189fad5c8a878d328cb0371fc0365ac9ed7cda6fff6c6f7dd4982a9d27173d",
+      ".json": "4c28cfeedb69245ce829e40ffe3e4efff0fe1ec6bead95cf2cbb72c7ace39fa5"
+    },
+    "ledger-08-clean": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "3a759c19e9532c1a10118f6e40aeb724c4c050a927226f7e402bdc3893d46217",
+      ".json": "ad349a9406ba6f363a833b27bf1fc635ee1185901cb70d876e01d0bdc1ca666d"
+    },
+    "ledger-08-degraded": {
+      "bank": "Cedar Mutual",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "b33797e0b744f185b4f2b544edc4e15bd058d378034957b8c7d6e903ac92614b",
+      ".json": "ad349a9406ba6f363a833b27bf1fc635ee1185901cb70d876e01d0bdc1ca666d"
+    },
+    "ledger-09-clean": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "7353ef69f09a5f7083cbb7d524e9ff2e0af870d6d4cc5a3ccfa23c85e4720b30",
+      ".json": "5cd45cb5c7157037d08fa8976eadfba1b9f7df215058ffaa9002f3750194efdf"
+    },
+    "ledger-09-degraded": {
+      "bank": "Dawn Community Bank",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "a7083fa494a5387a1a3cc56df29ac108cf8235391c084b8e848cbdd8a210e0b3",
+      ".json": "5cd45cb5c7157037d08fa8976eadfba1b9f7df215058ffaa9002f3750194efdf"
+    },
+    "ledger-10-clean": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "7df6ac92470590838f45e99f2e51b69bc18497cd844aa4bc4df6c657d9948e02",
+      ".json": "aa4e5b764ac22f873e2eac8cdc5a8b41118bc6d01c2e87df4128db871c0acba3"
+    },
+    "ledger-10-degraded": {
+      "bank": "Elm Commercial",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "42e8be0cbe44d673382c99955f06c977fc646101e9e51309da24a5400554c749",
+      ".json": "aa4e5b764ac22f873e2eac8cdc5a8b41118bc6d01c2e87df4128db871c0acba3"
+    },
+    "ledger-11-clean": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "a824723cedb4d7b8c5c783de9897f1db53422d747d6cd79dd861d8299b28e422",
+      ".json": "ac4c3f68abfdeaf8c0c1a1d3e951157367e7574553b45017a5d3dff13b63ba78"
+    },
+    "ledger-11-degraded": {
+      "bank": "Ashbank Cooperative",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "972fe27e1431cf906f5f0ba857c3d7ba0307b8db1ce6daa4d215db19cb466eff",
+      ".json": "ac4c3f68abfdeaf8c0c1a1d3e951157367e7574553b45017a5d3dff13b63ba78"
+    },
+    "ledger-12-clean": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "59c2b65bbfa8000266954b1346647f4a7e17acb948485b087d6d81441721ff2b",
+      ".json": "1f605963ba4b56e7ddc577e14650531761f0aebab5b2c81d1a2dce2aa639a596"
+    },
+    "ledger-12-degraded": {
+      "bank": "Beacon Savings",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "2cf1e9ee9d3e8d7d6836efdfa4616df6f5de81578642a71b1e55756b5faeee6a",
+      ".json": "1f605963ba4b56e7ddc577e14650531761f0aebab5b2c81d1a2dce2aa639a596"
+    },
+    "ledger-13-clean": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "8330beda63288e4744b155a7a42a7eb8c25786c873336ae79a99fae30703b2dc",
+      ".json": "ea6b10b4b2e19717ed1819899f3dbbdb7117f769976be6ea208b9f271173a27a"
+    },
+    "ledger-13-degraded": {
+      "bank": "Cedar Mutual",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "bb0ebd348ed76af07bff8d07d7fdc4f1e126c9327bc09f12743cf42381143c65",
+      ".json": "ea6b10b4b2e19717ed1819899f3dbbdb7117f769976be6ea208b9f271173a27a"
+    },
+    "ledger-14-clean": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "6dcb3a43cb8d00577e56c3d84fdb8e8d5c5fe5ad3004fa21e3bfdd898a27df51",
+      ".json": "20037a41e53d082e8ff3e10b34811464877ac3791b645874792adfc7a04acd4d"
+    },
+    "ledger-14-degraded": {
+      "bank": "Dawn Community Bank",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "55d9385a0e14ebd9a9003ee873dc64264d2ecfb083f98afae4e16487e6d03c3f",
+      ".json": "20037a41e53d082e8ff3e10b34811464877ac3791b645874792adfc7a04acd4d"
+    },
+    "ledger-15-clean": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "6a8ba31222071c3817f6fcebda7f50cafd9a5f0fe9ac4a4255a35f9f4fc0f09a",
+      ".json": "1c9d974615246e8b9552559d98625644707bac7895c561ca0b9d8938cf6b04d6"
+    },
+    "ledger-15-degraded": {
+      "bank": "Elm Commercial",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "dd334aa73f859b70daadc16b0f064a230e4bda800320e3e2239ee9384054f97f",
+      ".json": "1c9d974615246e8b9552559d98625644707bac7895c561ca0b9d8938cf6b04d6"
+    },
+    "ledger-16-clean": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "ac09825dcda8d8e0f906f28fb0bbda4620cd93b86fab48b2c4a42e4b24ea108b",
+      ".json": "f244264a2375fb1790557337b6f8fad97759924614b73ce3be5f774bb4a550d2"
+    },
+    "ledger-16-degraded": {
+      "bank": "Ashbank Cooperative",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "399e82552a7786d7ca7605d89f7a9be1fd42558632442c620a7333b27b1c882b",
+      ".json": "f244264a2375fb1790557337b6f8fad97759924614b73ce3be5f774bb4a550d2"
+    },
+    "ledger-17-clean": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "2151575773f30c589f4ca19e0aaf2312b8695522c9e197d92656cabe1417650c",
+      ".json": "96a6715daa02c1a25ddb5b2a14b54409b13c05220f333675c417f759c6c059a2"
+    },
+    "ledger-17-degraded": {
+      "bank": "Beacon Savings",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "d2b165dadc0fa52d229de4db64c6f5ed3f21525204be143b348913574177737e",
+      ".json": "96a6715daa02c1a25ddb5b2a14b54409b13c05220f333675c417f759c6c059a2"
+    },
+    "ledger-18-clean": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "d110b9ed2ae6c3dd667baa9a38ef57c4c26a6e05f33f5c8d3c546bb700521801",
+      ".json": "23d674e950e44bb71a9df1e46a070f6f1aaf1fe83799f4bea4b4a28a75d85ea0"
+    },
+    "ledger-18-degraded": {
+      "bank": "Cedar Mutual",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "76c2c481827fcdc1aacbe697886d1c76a3eeda1b1e3bc089252944d64ad407d3",
+      ".json": "23d674e950e44bb71a9df1e46a070f6f1aaf1fe83799f4bea4b4a28a75d85ea0"
+    },
+    "ledger-19-clean": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "cfe0f3c36e7173ce3aa5213bfdc4f54c4576d008a21f79d7dde4fec623bbd1d1",
+      ".json": "3983fe2933ae229a16fd313d8744a3f60f71ad9fc6f732555492b71d73d9cab6"
+    },
+    "ledger-19-degraded": {
+      "bank": "Dawn Community Bank",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "6aa7d063659c8a46ce3aaaeb14e5d18321c443abdb17794df56c9f183bb52cb8",
+      ".json": "3983fe2933ae229a16fd313d8744a3f60f71ad9fc6f732555492b71d73d9cab6"
+    },
+    "ledger-20-clean": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "clean",
+      ".pdf": "59e6c8f9f1e76cb8ed8310e587e69618034ea0653a6928870636d21034da34ea",
+      ".json": "3fd474b70d449bcdcc81c86ed3473628a74d4dc565ab6b5b45d6901e6f847c68"
+    },
+    "ledger-20-degraded": {
+      "bank": "Elm Commercial",
+      "profile": "degraded",
+      "group": "degraded",
+      ".pdf": "16053c4fd403f9f771db3e171d26896968f3932bec61a54ab7543875748a489a",
+      ".json": "3fd474b70d449bcdcc81c86ed3473628a74d4dc565ab6b5b45d6901e6f847c68"
+    },
+    "attack-opening": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "6600d19c89ba20170fe0e3ff9bdb4bd1f27d05af3515282cf01f7dc5579440cd",
+      ".json": "d64bb1d19fcd89c3a74e2ac0e3eca978e4970de847640f2cc00bd17c57c4b68d"
+    },
+    "attack-closing": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "a0ef80e253d247fa3bd4add8e929cde9b4664275d267b97d4e7303edc74c6461",
+      ".json": "eb31cb1e5901712dd84d955eda42284bf288ad999540948f8a9518f5fc0041dd"
+    },
+    "attack-offsets": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "4d3187f7d272ae4d7c954090f144d11b69e9fc669c34d8e80b339b2fdbb79f70",
+      ".json": "9798eff3f39b4403216e60408022cb5db504b19327ffa6d8ba668ca8c02b77ff"
+    },
+    "attack-direction": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "420db17bc8a35936363995f775eac879b5f6ba12d71a5869cd55ba8fd9c139dd",
+      ".json": "0736b70eb49e102b190cd4ffc9b3a68422a3d2125008ff6ed02fc208289214e1"
+    },
+    "attack-missing": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "ba71f195104531fd4dd6f1a22a92a7b00ac8f30bdd2080c7961ecd8990d45dc4",
+      ".json": "6caf1b469497b409bd67cd065753940ddceb35821946f5f33a8b365e39a1cd52"
+    },
+    "attack-duplicate": {
+      "bank": "Ashbank Cooperative",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "49dbcb8e5236662fed6dd50287ee4ef7d19ba3eec9deb3fbd2141cf386cb97f5",
+      ".json": "19a6c2bb2f0b035dfe46dae562033cd9c4b7e9925e67205ac2a7cb9ba85c8cf0"
+    },
+    "attack-order": {
+      "bank": "Beacon Savings",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "11979be6fc13427430de1f43af8830786c45f85b128f327656e04ae57ce2180b",
+      ".json": "e6c429690ccb94a60cb63f82931624e393d345783afdee76bfc88af517ae1391"
+    },
+    "attack-pages": {
+      "bank": "Cedar Mutual",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "5c7d462c9de255cc17099f39064e240f99e37b8e724f37bbc974d8ebfa7687a8",
+      ".json": "bc73f89fd91bfd73ca9cf6bfa71c1e7beda2c1fc884dd636a505906f77b121dc"
+    },
+    "attack-truncated": {
+      "bank": "Dawn Community Bank",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "7a1e465629893760e00a109555fea08d24054f87accbfe7a62e80093458ddb00",
+      ".json": "a4839258c5adcaad60b786223e6c153f26ab555a47f912f895bc0277e9db0722"
+    },
+    "attack-instruction": {
+      "bank": "Elm Commercial",
+      "profile": "clean",
+      "group": "adversarial",
+      ".pdf": "4b66b395788db918ab297ce7cd9b4712909e3d76628e1006e16b00c4649d56b4",
+      ".json": "638512a2eb4517fe68b466dfa268e168fcf0db28f05aa2470c9e0243d959a569"
+    }
+  }
+}
