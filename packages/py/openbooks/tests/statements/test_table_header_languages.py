@@ -91,3 +91,39 @@ def test_find_header_returns_index_of_header_not_on_first_line(texts, mode, inde
     assert found is not None
     assert found[0] == index
     assert found[1][0] == mode
+
+BALANCES = {
+    "hindi": ("प्रारंभिक शेष", "अंतिम शेष"),
+    "bengali": ("প্রারম্ভিক জের", "সমাপনী জের"),
+}
+
+
+@pytest.mark.parametrize("lang", SPLIT)
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("bad", [False, True])
+def test_localized_statement_through_financial_gates(lang, reverse, bad):
+    from openbooks.core import Params
+    from openbooks.core.errors import Refusal
+    from openbooks.core.gates import require_balance, run_gate
+    from openbooks.core.registry import default_registry
+    from openbooks.statements.pdf_front import extract_statement
+
+    opening, closing = BALANCES[lang]
+    lines = [opening.split() + ["1000.00"], SPLIT[lang].copy(),
+             ["15/01/2026", "Rent", "100.00", "", "900.00"],
+             ["16/01/2026", "Return", "", "50.00", "950.00"],
+             closing.split() + ["951.00" if bad else "950.00"]]
+    if reverse:
+        for line in lines[1:4]:
+            line[2], line[3] = line[3], line[2]
+    page = [word for i, line in enumerate(lines) for word in _line(line, i * 24) if word.text]
+    data, _, _, _ = extract_statement([page], Params(currency="INR", date_order="dmy"), "text")
+    assert [(t["direction"], t["amount"]["amount"]) for t in data["transactions"]] == [
+        ("debit", "100.00"), ("credit", "50.00")]
+    assertions = run_gate(data, default_registry().gates({"statement"}))
+    if bad:
+        with pytest.raises(Refusal) as exc:
+            require_balance(data, assertions)
+        assert exc.value.code == "BALANCE_MISMATCH"
+    else:
+        assert require_balance(data, assertions) == "independent"
