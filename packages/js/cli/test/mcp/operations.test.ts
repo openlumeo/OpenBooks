@@ -578,6 +578,15 @@ describe("$ref substitution", () => {
   });
 });
 
+describe("engine discovery", () => {
+  it("never uses a .venv from the working directory the client started it in", async () => {
+    await call(new Operations(), "process_sample", { opening: "1000.00" });
+    expect(runFileMock.mock.calls[0]?.[1]).toMatchObject({ projectVenv: false });
+    await call(new Operations(), "doctor");
+    expect(findEngineMock.mock.calls.every((entry) => entry[0]?.projectVenv === false)).toBe(true);
+  });
+});
+
 describe("parallel execution", () => {
   const uploads = (count: number) => Array.from({ length: count }, (_value, index) => ({ id: `u${index}`, operation: "process_upload", arguments: upload(`f${index}.csv`) }));
 
@@ -605,6 +614,14 @@ describe("parallel execution", () => {
     const state = trackConcurrency();
     await new Operations().execute(uploads(MAX_STEPS), { parallel: true });
     expect(state.peak).toBe(MAX_CONCURRENT_RUNS);
+  });
+
+  it("caps engine processes when parallel steps each verify many files", async () => {
+    const state = trackConcurrency();
+    const files = Array.from({ length: 4 }, (_value, index) => ({ filename: `f${index}.csv`, content_base64: encode("a,b\n1,2\n") }));
+    const steps = [0, 1].map((n) => ({ id: `m${n}`, operation: "verify_many", arguments: { uploads: files } }));
+    await new Operations().execute(steps, { parallel: true });
+    expect(state.peak).toBeLessThanOrEqual(MAX_CONCURRENT_RUNS);
   });
 
   it("runs sequentially by default", async () => {

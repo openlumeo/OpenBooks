@@ -15,6 +15,7 @@ Model Context Protocol (MCP) lets an AI client call tools supplied by another pr
 
 - Node.js 20 or newer, for `npx`.
 - Python 3.11 or newer on the same machine. The verification engine is Python, and the npm packages provision it. Python is a current prerequisite of the engine; you do not install the server with pip.
+- The server never runs a Python found in the folder your client has open, such as a project `.venv`, because a cloned repository could put any program there. To use a specific interpreter, start the server with `--python <path>` or set `OPENBOOKS_PYTHON`.
 
 ## Test your client's connection
 

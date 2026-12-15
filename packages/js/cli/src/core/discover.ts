@@ -34,6 +34,12 @@ export function engineCommand(engine: Engine): string[] {
 export interface DiscoverOptions {
   python?: string | readonly string[];
   timeoutMs?: number;
+  /**
+   * Try the `.venv` in the current working directory before the system Python. Default true.
+   * Set false whenever the working directory is not trusted, as in an MCP server that a client starts
+   * inside whatever project it has open: that interpreter would run with the user's rights.
+   */
+  projectVenv?: boolean;
 }
 
 const cache = new Map<string, Promise<Engine>>();
@@ -43,8 +49,10 @@ function candidates(opts: DiscoverOptions): string[][] {
   const explicit = opts.python ?? process.env.OPENBOOKS_PYTHON;
   if (explicit) return [typeof explicit === "string" ? [explicit] : [...explicit]];
   const win = process.platform === "win32";
+  const system = win ? [["py", "-3"], ["python"]] : [["python3"], ["python"]];
+  if (opts.projectVenv === false) return system;
   const venv = win ? join(process.cwd(), ".venv", "Scripts", "python.exe") : join(process.cwd(), ".venv", "bin", "python");
-  return [...(existsSync(venv) ? [[venv]] : []), ...(win ? [["py", "-3"], ["python"]] : [["python3"], ["python"]])];
+  return [...(existsSync(venv) ? [[venv]] : []), ...system];
 }
 
 function isNotFound(e: unknown): boolean {
@@ -68,7 +76,7 @@ async function probe(python: string[], timeoutMs: number): Promise<Engine | "no_
   for (const module of ENGINE_MODULES) {
     let r;
     try {
-      r = await run([...python, "-m", module, "engine-info"], { timeoutMs });
+      r = await run([...python, "-m", module, "engine-info"], { timeoutMs, isolated: true });
     } catch (e) {
       if (isNotFound(e)) return "not_python";
       throw e;
@@ -87,7 +95,7 @@ async function probe(python: string[], timeoutMs: number): Promise<Engine | "no_
 }
 
 export function findEngine(opts: DiscoverOptions = {}): Promise<Engine> {
-  const key = JSON.stringify([opts.python ?? null, process.env.OPENBOOKS_PYTHON ?? null, process.cwd(), opts.timeoutMs ?? 30_000]);
+  const key = JSON.stringify([opts.python ?? null, process.env.OPENBOOKS_PYTHON ?? null, process.cwd(), opts.timeoutMs ?? 30_000, opts.projectVenv !== false]);
   let p = cache.get(key);
   if (!p) {
     p = discover(opts);
@@ -121,7 +129,8 @@ async function discover(opts: DiscoverOptions): Promise<Engine> {
     return r;
   }
   if (!sawPython) {
-    throw new EngineError("python_not_found", "no Python interpreter was found (tried the .venv in the working directory, then the system Python)",
+    const tried = opts.projectVenv === false ? "tried the system Python" : "tried the .venv in the working directory, then the system Python";
+    throw new EngineError("python_not_found", `no Python interpreter was found (${tried})`,
       "install Python 3.11 or newer, or set OPENBOOKS_PYTHON to an interpreter that has Open Books installed");
   }
   throw new EngineError("engine_not_installed", "Python was found, but the Open Books engine is not installed in it", INSTALL_HINT);

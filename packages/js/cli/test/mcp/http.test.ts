@@ -153,6 +153,23 @@ describe("origin, method and path checks", () => {
   });
 });
 
+describe("host check", () => {
+  it.each(["evil.example", "localhost.evil.example", "127.0.0.2"])("returns 403 for host %s", async (host) => {
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request(
+        { host: "127.0.0.1", port: server.port, path: "/mcp", method: "POST", headers: { ...auth(), Host: `${host}:${server.port}`, "Content-Type": "application/json", Accept: ACCEPT } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      );
+      req.on("error", reject);
+      req.end("{}");
+    });
+    expect(status).toBe(403);
+  });
+});
+
 describe("request bodies", () => {
   it("returns 413 above the body limit", async () => {
     const body = JSON.stringify({ pad: "x".repeat(MAX_HTTP_BODY_BYTES + 1024) });

@@ -215,7 +215,7 @@ async function runBatch(
   const argv = [...engineCommand(engine), "run", "--machine", "--out", dir, ...flags, ...inputs.map((input) => input.path)];
   let r;
   try {
-    r = await run(argv, { timeoutMs, signal: opts.signal, maxBytes: opts.maxOutputBytes });
+    r = await run(argv, { timeoutMs, signal: opts.signal, maxBytes: opts.maxOutputBytes, isolated: true });
   } catch (cause) {
     if (cause instanceof EngineError) throw cause;
     throw new EngineError("engine_fault", `could not start the engine: ${(cause as Error).message}`, undefined, { cause });

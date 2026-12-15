@@ -1,4 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
+import { isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { EngineError } from "./errors.js";
 
 interface SpawnResult {
@@ -13,6 +15,19 @@ interface SpawnOptions {
   signal?: AbortSignal;
   maxBytes?: number;
   cwd?: string;
+  /**
+   * Run a Python engine command away from the caller's working directory. Python puts the working
+   * directory first on sys.path for `-m`, and Windows looks for a bare command name there first, so a
+   * folder can otherwise substitute its own `openbooks`, `pip` or `python.exe`.
+   */
+  isolated?: boolean;
+}
+
+/** The installed package directory: trusted, and holds no Python module or executable. */
+export const ENGINE_WORKDIR = fileURLToPath(new URL("../..", import.meta.url));
+
+function hasPathSeparator(command: string): boolean {
+  return command.includes("/") || (process.platform === "win32" && command.includes("\\"));
 }
 
 export const MAX_TIMEOUT_MS = 2_147_483_647;
@@ -42,8 +57,10 @@ export function killTree(pid: number | undefined): void {
 export async function run(argv: readonly string[], opts: SpawnOptions): Promise<SpawnResult> {
   checkAborted(opts.signal);
   validateTimeout(opts.timeoutMs, "timeoutMs");
-  const [cmd, ...args] = argv;
-  if (!cmd) return Promise.reject(new Error("empty command"));
+  const [given, ...args] = argv;
+  if (!given) return Promise.reject(new Error("empty command"));
+  const isolated = opts.isolated === true;
+  const cmd = isolated && !isAbsolute(given) && hasPathSeparator(given) ? resolve(given) : given;
   const max = opts.maxBytes ?? 16 * 1024 * 1024;
   if (!Number.isSafeInteger(max) || max < 1) {
     throw new EngineError("input", "maxBytes must be a positive whole number of bytes");
@@ -52,10 +69,10 @@ export async function run(argv: readonly string[], opts: SpawnOptions): Promise<
     const child = spawn(cmd, args, {
       shell: false,
       windowsHide: true,
-      cwd: opts.cwd,
+      cwd: opts.cwd ?? (isolated ? ENGINE_WORKDIR : undefined),
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
+      env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1", ...(isolated ? { PYTHONSAFEPATH: "1" } : {}) },
     });
     const out: Buffer[] = [];
     const err: Buffer[] = [];
