@@ -196,3 +196,13 @@ def test_recover_header_reocr_from_first_body_row_position(monkeypatch):
         ("signed", 800),
         ("balance", 1300),
     ]
+
+
+@pytest.mark.parametrize("raw", ["1234.50", "1,234.50", "Rs. -1234.50"])
+def test_money_accepts_grouped_and_ungrouped_decimal_renderings(raw):
+    assert table.MONEY.fullmatch(raw)
+
+
+@pytest.mark.parametrize("raw", ["12,34.50", "1234.5", "01234.50", "1234 50"])
+def test_money_refuses_malformed_decimal_renderings(raw):
+    assert not table.MONEY.fullmatch(raw)

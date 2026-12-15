@@ -52,7 +52,7 @@ SHAPES = {
 }
 SIDES = {"CR": "CR", "CREDIT": "CR", "DR": "DR", "DEBIT": "DR", "FAILED": "FAILED"}
 DATES = ("%d %b %Y", "%Y-%m-%d", "%d/%m/%Y", "%d.%m.%Y")
-MONEY = re.compile(r"(?:Rs\. )?-?(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)\.[0-9]{2}")
+MONEY = re.compile(r"(?:Rs\. )?-?(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)\.[0-9]{2}")
 ROW_DATE = re.compile(
     r"(?:\b\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b|"
     r"\b\d{1,2}[/.]\d{1,2}[/.]\d{4}\b)"

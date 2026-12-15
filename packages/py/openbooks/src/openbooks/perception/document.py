@@ -13,10 +13,10 @@ from ..verify.viterbi_chain import solve
 from .pdf_guard import _ERROR_CODES, inspect_pdf
 from .printed import bounds, ink
 from .scan import number, page_data, render
+from .table import MONEY
 from .table import parse_date as parse_table_date, recognize_cell, table_page
 from .tesseract import recognize
 
-MONEY = re.compile(r"(?:Rs\. )?-?(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)\.[0-9]{2}")
 LIMIT = 0.62
 
 
