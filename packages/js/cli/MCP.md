@@ -22,6 +22,8 @@ npx -y @lumeo_hq/openbooks install-engine --scan
 
 The engine itself is Python, so Python 3.11 or newer must be present on the machine. The npm package installs and provisions the engine, but it does not install Python.
 
+The MCP server never runs a Python found in the folder your client has open, such as a project `.venv`, because a cloned repository could put any program there. It uses the system Python. To use a specific interpreter, start the server with `--python <path>` or set `OPENBOOKS_PYTHON`.
+
 ## Connect a client
 
 Claude Code:

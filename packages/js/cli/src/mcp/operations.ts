@@ -31,7 +31,7 @@ import { WORKSPACE_PACKAGES } from "./workspace.generated.js";
 export type Doc = Record<string, unknown>;
 type Documents = Map<string, Doc>;
 
-const INSTALL_FIX = "Run: npx -y @lumeo_hq/openbooks install-engine --scan";
+const INSTALL_FIX = "Run: npx -y @lumeo_hq/openbooks install-engine --scan, or start openbooks-mcp with --python set to the interpreter that has Open Books";
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -245,7 +245,9 @@ export class Operations {
 
   constructor(options: OperationsOptions = {}) {
     this.root = options.root;
-    this.engine = options.engine ?? {};
+    // An MCP client starts this server inside whatever project it has open, so never run that
+    // project's .venv interpreter. A specific interpreter is chosen with --python or OPENBOOKS_PYTHON.
+    this.engine = { ...options.engine, projectVenv: false };
     this.operations.set("doctor", define("Check the install: engine version, limits, available formats and a live proof that a known statement verifies.", NoArguments, (_args, _documents, _step) => this.doctor()));
     this.operations.set("formats", define("List installed layouts and file limits for CSV, PDF, scans and financial exports.", NoArguments, () => this.formats()));
     this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. Supply opening 1000.00 for a release.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));

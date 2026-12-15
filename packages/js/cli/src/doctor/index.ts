@@ -59,7 +59,7 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorReport>
     throw e;
   }
   const argv = [...command, "doctor", "--json", ...(opts.deep ? ["--deep"] : [])];
-  const r = await runProcess(argv, { timeoutMs: opts.timeoutMs ?? 180_000 });
+  const r = await runProcess(argv, { timeoutMs: opts.timeoutMs ?? 180_000, isolated: true });
   if (r.code === 2 && /invalid choice/.test(r.stderr)) {
     checks.push({ id: "doctor.installed", status: "fail", detail: "the Python engine is installed but its doctor command is not", fix: "pip install --force-reinstall openbooks" });
     return report(checks, opts.strict ?? false);

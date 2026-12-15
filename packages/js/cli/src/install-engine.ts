@@ -38,7 +38,7 @@ async function pickPython(explicit?: string): Promise<{ python: string[] } | { p
   let probeFailure: string | undefined;
   for (const python of pythonCandidates(explicit)) {
     try {
-      const r = await runProcess([...python, "-c", "import sys; print(int(sys.version_info >= (3, 11)))"], { timeoutMs: 15_000 });
+      const r = await runProcess([...python, "-c", "import sys; print(int(sys.version_info >= (3, 11)))"], { timeoutMs: 15_000, isolated: true });
       if (r.code !== 0) continue;
       if (r.stdout.trim() === "1") return { python };
       sawOld = true;
@@ -80,7 +80,7 @@ export async function installEngine(opts: InstallOptions = {}): Promise<InstallR
   log(`installing the Python engine: pip install ${spec}`);
   let r;
   try {
-    r = await runProcess([...picked.python, "-m", "pip", "install", "--disable-pip-version-check", spec], { timeoutMs: opts.timeoutMs ?? 15 * 60_000 });
+    r = await runProcess([...picked.python, "-m", "pip", "install", "--disable-pip-version-check", spec], { timeoutMs: opts.timeoutMs ?? 15 * 60_000, isolated: true });
   } catch (e) {
     return { status: "failed", detail: `pip did not finish: ${(e as Error).message}`, hint: `run it yourself: pip install ${spec}` };
   }
