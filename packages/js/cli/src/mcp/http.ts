@@ -56,6 +56,18 @@ function checkOrigin(req: IncomingMessage): void {
   if (!LOCAL_HOSTS.has(host)) throw new HttpFailure(403, "Origin is not allowed.");
 }
 
+/** Refuse a Host other than localhost, so a DNS-rebinding page cannot reach the server by name. */
+function checkHost(req: IncomingMessage): void {
+  const header = req.headers.host;
+  let host: string;
+  try {
+    host = new URL(`http://${header ?? ""}`).hostname;
+  } catch {
+    throw new HttpFailure(403, "Host is not allowed.");
+  }
+  if (header === undefined || !LOCAL_HOSTS.has(host)) throw new HttpFailure(403, "Host is not allowed.");
+}
+
 function tokenMatches(presented: string, expected: string): boolean {
   const left = Buffer.from(presented, "utf8");
   const right = Buffer.from(expected, "utf8");
@@ -105,6 +117,7 @@ function readBody(req: IncomingMessage): Promise<unknown> {
 
 async function handleMcp(req: IncomingMessage, res: ServerResponse, options: HttpOptions, operations: Operations): Promise<void> {
   checkRoute(req);
+  checkHost(req);
   checkOrigin(req);
   checkAuthorization(req, options.token);
   const body = await readBody(req);

@@ -616,6 +616,14 @@ describe("parallel execution", () => {
     expect(state.peak).toBe(MAX_CONCURRENT_RUNS);
   });
 
+  it("caps engine processes when parallel steps each verify many files", async () => {
+    const state = trackConcurrency();
+    const files = Array.from({ length: 4 }, (_value, index) => ({ filename: `f${index}.csv`, content_base64: encode("a,b\n1,2\n") }));
+    const steps = [0, 1].map((n) => ({ id: `m${n}`, operation: "verify_many", arguments: { uploads: files } }));
+    await new Operations().execute(steps, { parallel: true });
+    expect(state.peak).toBeLessThanOrEqual(MAX_CONCURRENT_RUNS);
+  });
+
   it("runs sequentially by default", async () => {
     const state = trackConcurrency();
     await new Operations().execute(uploads(4));

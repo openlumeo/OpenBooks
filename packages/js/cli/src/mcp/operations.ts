@@ -242,6 +242,8 @@ export class Operations {
   private readonly engine: DiscoverOptions;
   private readonly operations = new Map<string, Operation>();
   private active = 0;
+  private engineRuns = 0;
+  private readonly engineQueue: (() => void)[] = [];
 
   constructor(options: OperationsOptions = {}) {
     this.root = options.root;
@@ -339,10 +341,23 @@ export class Operations {
     }
   }
 
+  /** Parallel steps and verify_many nest, so cap engine processes across the whole server. */
+  private async engineSlot<T>(work: () => Promise<T>): Promise<T> {
+    if (this.engineRuns >= MAX_CONCURRENT_RUNS) await new Promise<void>((resolve) => this.engineQueue.push(resolve));
+    else this.engineRuns += 1;
+    try {
+      return await work();
+    } finally {
+      const next = this.engineQueue.shift();
+      if (next) next();
+      else this.engineRuns -= 1;
+    }
+  }
+
   private async selfTest(): Promise<Doc> {
     try {
       const outcome = await withTempFile(Buffer.from(SELF_TEST_STATEMENT), "statement.sta", (path) =>
-        runFile(path, { ...this.engine, currency: "INR", dateOrder: "dmy" }));
+        this.engineSlot(() => runFile(path, { ...this.engine, currency: "INR", dateOrder: "dmy" })));
       return { status: outcome.kind === "released" ? "ok" : "refused", released: outcome.kind === "released" };
     } catch (error) {
       return { status: "failed", released: false, reason: error instanceof Error ? error.name : "Error" };
@@ -393,7 +408,7 @@ export class Operations {
   }
 
   private async processPath(path: string, args: ProcessingArguments, documents: Documents, step: string): Promise<Doc> {
-    const result = await runFile(path, { ...this.engine, ...documentOptions(args), maxInputBytes: MAX_DOCUMENT_BYTES });
+    const result = await this.engineSlot(() => runFile(path, { ...this.engine, ...documentOptions(args), maxInputBytes: MAX_DOCUMENT_BYTES }));
     const summary = summarise(result, documents, step);
     if (args.detail === undefined || args.detail === "standard") return summary;
     const engine = await this.engineInfo();
