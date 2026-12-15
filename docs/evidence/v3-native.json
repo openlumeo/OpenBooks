@@ -1,0 +1,130 @@
+{
+  "mode": "v1-native",
+  "counts": {
+    "refused": 20
+  },
+  "p50_s": 0.009196699989843182,
+  "p95_s": 0.015771699996548705,
+  "results": [
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00002",
+      "seconds": 0.3128655000036815,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00004",
+      "seconds": 0.01389379998727236,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00005",
+      "seconds": 0.015771699996548705,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00020",
+      "seconds": 0.00898899999447167,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00021",
+      "seconds": 0.008555899999919347,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00024",
+      "seconds": 0.010669999988749623,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00040",
+      "seconds": 0.010291099999449216,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00046",
+      "seconds": 0.009196699989843182,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00053",
+      "seconds": 0.007812799987732433,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00059",
+      "seconds": 0.008861199996317737,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00082",
+      "seconds": 0.008273900006315671,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00084",
+      "seconds": 0.00881850000587292,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type1/00100",
+      "seconds": 0.009052699999301694,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00016",
+      "seconds": 0.011059100012062117,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00034",
+      "seconds": 0.011545100001967512,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00036",
+      "seconds": 0.009079100011149421,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00037",
+      "seconds": 0.009412900006282143,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00063",
+      "seconds": 0.009978700007195584,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00082",
+      "seconds": 0.009104299999307841,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    },
+    {
+      "name": "India_Bank_Statement_Scanned_Type2/00085",
+      "seconds": 0.009478599997237325,
+      "status": "refused",
+      "code": "UNSUPPORTED_INPUT"
+    }
+  ]
+}

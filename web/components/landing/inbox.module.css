@@ -1,0 +1,8 @@
+.inbox { margin-bottom: 16px; font: 12px/1.5 var(--font-mono); }
+.inbox > div { display: grid; grid-template-columns: 6ch 1fr auto; gap: 8px; align-items: center; padding: 10px 6px; color: var(--text-muted); border-bottom: 1px solid var(--hairline); }
+.inbox [data-current=true] { color: var(--accent); background: var(--mint-soft); outline: 1px solid currentColor; }
+.inbox small { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .inbox [data-current=true] span { animation: read .65s ease-out; }
+  @keyframes read { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}

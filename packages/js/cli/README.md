@@ -93,7 +93,7 @@ See [MCP.md](./MCP.md) for client setup (Claude Code, Codex, Claude Desktop, Cur
 
 - Developer docs: https://books.openlumeo.com/docs
 - MCP server guide: [MCP.md](./MCP.md) and https://books.openlumeo.com/docs/mcp
-- Source: https://github.com/openlumeo/OpenBooks
+- Source: https://github.com/Sagexd08/OpenBooks
 - [CLI command reference and troubleshooting](https://books.openlumeo.com/docs/cli)
 
 Exit-code and refusal details: https://books.openlumeo.com/docs/refusals

@@ -7,10 +7,9 @@ const PRIVATE_PATHS = ["/api/", "/auth/"];
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
+      { userAgent: "*", allow: ["/", "/auth/sign-in$", "/auth/sign-up$"], disallow: PRIVATE_PATHS },
       ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: "/", disallow: PRIVATE_PATHS })),
     ],
     sitemap: new URL("/sitemap.xml", siteUrl).href,
-    host: siteUrl.origin,
   };
 }

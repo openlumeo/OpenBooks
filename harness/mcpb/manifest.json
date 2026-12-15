@@ -5,7 +5,7 @@
   "description": "Verify bank statements, settlements and tax documents into proven JSON or a typed refusal.",
   "author": { "name": "Lumeo", "url": "https://books.openlumeo.com" },
   "homepage": "https://books.openlumeo.com",
-  "repository": { "type": "git", "url": "https://github.com/openlumeo/OpenBooks" },
+  "repository": { "type": "git", "url": "https://github.com/Sagexd08/OpenBooks" },
   "license": "LicenseRef-Lumeo",
   "server": {
     "type": "node",

@@ -1,0 +1,25 @@
+.guide {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: clamp(36px, 5vw, 64px) var(--gutter);
+  scroll-margin-top: 72px;
+}
+.guide > h2 { margin: 0 0 24px; }
+.inset {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: 0 var(--gutter) 24px;
+}
+.verification {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: 36px var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  overflow: clip;
+}
+@media (min-width: 900px) {
+  .verification { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

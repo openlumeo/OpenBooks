@@ -1,24 +1,17 @@
+/* Landing header: keep the action row compact, clear and theme-stable. */
 .nav {
   position: fixed;
-  top: 0;
-  inset-inline: 0;
+  inset: 0 0 auto;
   z-index: 50;
   height: 72px;
   display: flex;
   align-items: center;
-  transition: height 400ms var(--ease);
-  pointer-events: none;
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  transition: height 240ms var(--ease);
 }
-
-.nav[data-scrolled="true"] {
-  height: 56px;
-}
-
-.brand,
-.right {
-  pointer-events: auto;
-}
-
+.nav[data-scrolled="true"] { height: 56px; background: transparent; border: 0; box-shadow: none; }
 .inner {
   display: flex;
   align-items: center;
@@ -30,27 +23,14 @@
   margin-inline: auto;
   padding-inline: var(--gutter);
   box-sizing: border-box;
-  transition: max-width 400ms var(--ease);
+  transition: max-width 240ms var(--ease);
 }
-
-.nav[data-scrolled="true"] .inner {
-  max-width: 100%;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 0;
-}
-
-.right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
+.nav[data-scrolled="true"] .inner { max-width: 100%; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; flex: 0 1 auto; }
+.brand :global(.ob-lockup) { gap: 9px; }
+.brand :global(.ob-lockup-name) { color: var(--text); font-size: 18px; white-space: nowrap; }
+.brand :global(.ob-lockup-by) { color: var(--text-muted); }
+.right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .actions {
   display: flex;
   align-items: center;
@@ -60,112 +40,88 @@
   white-space: nowrap;
   opacity: 1;
   transform: translateX(0);
-  transition:
-    max-width 400ms var(--ease),
-    opacity 240ms var(--ease),
-    transform 400ms var(--ease),
-    visibility 0ms linear 0ms;
+  transition: max-width 240ms var(--ease), opacity 180ms var(--ease),
+    transform 240ms var(--ease), visibility 0ms linear;
 }
-
 .nav[data-scrolled="true"] .actions {
   max-width: 0;
   opacity: 0;
-  transform: translateX(16px);
+  transform: translateX(12px);
   visibility: hidden;
   pointer-events: none;
-  transition:
-    max-width 400ms var(--ease),
-    opacity 200ms var(--ease),
-    transform 400ms var(--ease),
-    visibility 0ms linear 400ms;
+  transition: max-width 240ms var(--ease), opacity 160ms var(--ease),
+    transform 240ms var(--ease), visibility 0ms linear 240ms;
 }
-
 .link {
   position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding-inline: 12px;
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--text-muted);
-  transition: color 200ms var(--ease);
-}
-
-.link::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 9px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 200ms var(--ease);
-}
-
-.link:hover,
-.link:focus-visible {
   color: var(--text);
+  font: 600 14px/1 var(--font-body);
+  text-decoration: none;
+  transition: color 160ms var(--ease);
 }
-
-.link:hover::after,
-.link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.cta {
-  min-height: 44px;
-}
-
-.toggle {
-  width: 44px;
-  height: 44px;
-}
-
-.nav a:focus-visible,
-.nav button:focus-visible {
+.link:hover { color: var(--accent); }
+.link:focus-visible, .cta:focus-visible, .brand:focus-visible,
+.right :global(.theme-toggle):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-
-/* Below 900px there is no room for side margins, so the bar scrolls away with
-   the page instead of floating over content. */
-@media (max-width: 899px) {
-  .nav {
-    position: absolute;
-  }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--mint);
+  background: var(--mint);
+  color: #0b0f08;
+  font: 650 14px/1 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease),
+    box-shadow 160ms var(--ease);
 }
-
-@media (max-width: 560px) {
-  .brand :global(.ob-lockup-text) {
-    display: none;
-  }
-
-  .link {
-    display: none;
-  }
-
-  .cta {
-    padding-inline: 16px;
-  }
-
-  .right,
-  .actions {
-    gap: 4px;
-  }
+.cta:hover { background: color-mix(in srgb, var(--mint) 84%, white); transform: translateY(-1px); }
+.cta:active { transform: translateY(0); }
+.ctaWide { display: inline; }
+.ctaCompact { display: none; }
+.right :global(.theme-toggle), .toggle {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--hairline);
 }
+.right :global(.theme-toggle):hover { color: var(--text); border-color: var(--text-muted); }
 
+@media (max-width: 480px) {
+  .nav { height: 60px; }
+  .nav[data-scrolled="true"] { height: 52px; }
+  .inner { gap: 8px; padding-inline: 12px; }
+  .brand :global(.ob-lockup) { gap: 6px; }
+  .brand :global(.ob-lockup-name) { font-size: 15px; }
+  .brand :global(.ob-lockup-by) { display: none; }
+  .right { gap: 5px; }
+  .actions { gap: 2px; }
+  .link { min-height: 40px; padding-inline: 7px; font-size: 13px; }
+  .cta { min-height: 40px; padding-inline: 10px; font-size: 13px; }
+  .ctaWide { display: none; }
+  .ctaCompact { display: inline; }
+  .right :global(.theme-toggle), .toggle { width: 36px; height: 36px; flex-basis: 36px; }
+}
+@media (max-width: 355px) {
+  .inner { padding-inline: 8px; }
+  .brand :global(.ob-lockup) > :first-child { display: none; }
+  .brand :global(.ob-lockup-name) { font-size: 14px; }
+  .right { gap: 3px; }
+  .link { padding-inline: 5px; }
+  .cta { padding-inline: 8px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .nav,
-  .inner,
-  .actions,
-  .nav[data-scrolled="true"] .actions,
-  .link,
-  .link::after {
-    transition-duration: 0ms;
-    transition-delay: 0ms;
-  }
+  .nav, .inner, .actions, .nav[data-scrolled="true"] .actions,
+  .link, .cta { transition-duration: 0ms; transition-delay: 0ms; }
 }

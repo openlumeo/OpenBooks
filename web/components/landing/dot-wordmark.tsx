@@ -12,7 +12,13 @@ const FALLBACK_ASPECT = 5.4;
 const DOT = 6;
 const GAP = 2;
 const MAX_DOTS = 12000;
-const MIN_ROWS = 14;
+const MIN_ROWS = 16;
+const LEDGER = [
+  "1000.00+6857.26-2756.86-5100.40=0.00 ",
+  "1000.00+1698.81-2698.81=0.00 ",
+  "4120.00+2737.26-6857.26=0.00 ",
+  "1806.40+950.46-2756.86=0.00 ",
+];
 const RADIUS = 90;
 const OMEGA = 2 * Math.PI * 2;
 const ZETA = 0.4;
@@ -50,7 +56,7 @@ function buildField(word: string, width: number, fontFamily: string): Field | nu
 
   let pitch = Math.min(DOT + GAP, height / MIN_ROWS);
   while ((width / pitch) * (height / pitch) > MAX_DOTS) pitch *= 1.05;
-  const cols = Math.max(1, Math.floor(width / pitch));
+  const cols = Math.max(1, Math.floor(width / (pitch * 0.64)));
   const rows = Math.max(1, Math.floor(height / pitch));
   const cw = width / cols;
   const ch = height / rows;
@@ -150,25 +156,28 @@ export function DotWordmark({ word = "OpenBooks", className }: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, f.w, f.h);
       ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "600 " + f.pitch + "px monospace";
+      const phase = Math.floor(performance.now() / 85);
       for (let j = 0; j < f.rowStart.length - 1; j++) {
         const a = f.rowStart[j] ?? 0;
         const b = f.rowStart[j + 1] ?? 0;
         if (a === b) continue;
-        ctx.globalAlpha = 1 - 0.4 * (j / Math.max(1, f.rowStart.length - 2));
-        ctx.beginPath();
+        const line = LEDGER[j % LEDGER.length]!;
         for (let i = a; i < b; i++) {
-          let rad = f.r[i] as number;
-          if (reduced && pActive) {
-            const dx = (f.hx[i] as number) - px;
-            const dy = (f.hy[i] as number) - py;
-            if (dx * dx + dy * dy < RADIUS * RADIUS * 0.25) rad *= 0.45;
-          }
-          const x = (reduced ? f.hx[i] : f.x[i]) as number;
-          const y = (reduced ? f.hy[i] : f.y[i]) as number;
-          ctx.moveTo(x + rad, y);
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          const homeX = f.hx[i]!;
+          const homeY = f.hy[i]!;
+          const x = reduced ? homeX : f.x[i]!;
+          const y = reduced ? homeY : f.y[i]!;
+          const col = Math.floor(homeX / (f.pitch * .64));
+          const offset = (col + j * 7) % line.length;
+          const moving = !reduced && Math.hypot(x - homeX, y - homeY) > 1;
+          const glyph = moving ? String((phase + i) % 10) : line.charAt(offset);
+          const coverage = Math.min(1, f.r[i]! / (f.pitch * .22));
+          ctx.globalAlpha = coverage * (moving || offset >= line.length - 6 ? 1 : .66);
+          ctx.fillText(glyph, x, y);
         }
-        ctx.fill();
       }
       ctx.globalAlpha = 1;
     };

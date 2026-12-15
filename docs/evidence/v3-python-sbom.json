@@ -1,0 +1,41 @@
+{
+  "attrs": {
+    "declared_license": "MIT",
+    "version": "26.1.0"
+  },
+  "et-xmlfile": {
+    "declared_license": "MIT",
+    "version": "2.0.0"
+  },
+  "jsonschema": {
+    "declared_license": "MIT",
+    "version": "4.26.0"
+  },
+  "jsonschema-rs": {
+    "status": "missing"
+  },
+  "jsonschema-specifications": {
+    "declared_license": "MIT",
+    "version": "2025.9.1"
+  },
+  "openpyxl": {
+    "declared_license": "MIT",
+    "version": "3.1.5"
+  },
+  "pillow": {
+    "declared_license": "MIT-CMU",
+    "version": "13.0.0"
+  },
+  "pypdfium2": {
+    "declared_license": "BSD-3-Clause, Apache-2.0, dependency licenses",
+    "version": "5.15.2"
+  },
+  "referencing": {
+    "declared_license": "MIT",
+    "version": "0.37.0"
+  },
+  "rpds-py": {
+    "declared_license": "MIT",
+    "version": "2026.9.1"
+  }
+}

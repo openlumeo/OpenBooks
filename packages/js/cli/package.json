@@ -13,13 +13,7 @@
     "ai-agents",
     "accounting",
     "openbooks",
-    "lumeo",
-    "bank-statement-parser",
-    "mt940",
-    "camt053",
-    "ofx",
-    "form-26as",
-    "mcp-server"
+    "lumeo"
   ],
   "homepage": "https://books.openlumeo.com",
   "bugs": {

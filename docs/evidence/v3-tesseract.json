@@ -1,0 +1,295 @@
+{
+  "created_at": "2026-12-14T16:07:49+00:00",
+  "documents": [
+    "India_Bank_Statement_Scanned_Type1/00002",
+    "India_Bank_Statement_Scanned_Type1/00004",
+    "India_Bank_Statement_Scanned_Type1/00005",
+    "India_Bank_Statement_Scanned_Type1/00020",
+    "India_Bank_Statement_Scanned_Type1/00021",
+    "India_Bank_Statement_Scanned_Type1/00024",
+    "India_Bank_Statement_Scanned_Type1/00040",
+    "India_Bank_Statement_Scanned_Type1/00046",
+    "India_Bank_Statement_Scanned_Type1/00053",
+    "India_Bank_Statement_Scanned_Type1/00059",
+    "India_Bank_Statement_Scanned_Type1/00082",
+    "India_Bank_Statement_Scanned_Type1/00084",
+    "India_Bank_Statement_Scanned_Type1/00100",
+    "India_Bank_Statement_Scanned_Type2/00016",
+    "India_Bank_Statement_Scanned_Type2/00034",
+    "India_Bank_Statement_Scanned_Type2/00036",
+    "India_Bank_Statement_Scanned_Type2/00037",
+    "India_Bank_Statement_Scanned_Type2/00063",
+    "India_Bank_Statement_Scanned_Type2/00082",
+    "India_Bank_Statement_Scanned_Type2/00085"
+  ],
+  "meta": {
+    "fixtures": "train",
+    "limit": 20,
+    "repeats": 1,
+    "seed": 20260601
+  },
+  "observations": {
+    "tesseract": [
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          21.6649
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00002",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          19.3113
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00004",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "LOW_CONFIDENCE",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          17.1348
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00005",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          19.778
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00020",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          19.9307
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00021",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          19.6626
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00024",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          17.7401
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00040",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          21.2171
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00046",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          23.2189
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00053",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          19.1035
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00059",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "LOW_CONFIDENCE",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          16.7968
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00082",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          20.5308
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00084",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          22.2813
+        ],
+        "name": "India_Bank_Statement_Scanned_Type1/00100",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          23.858
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00016",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          25.8042
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00034",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          16.0414
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00036",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          13.9909
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00037",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          14.1802
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00063",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          18.4772
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00082",
+        "pages": 6,
+        "status": "refused"
+      },
+      {
+        "code": "PARSE_ERROR",
+        "engines": [
+          "tesseract"
+        ],
+        "latencies_s": [
+          21.6652
+        ],
+        "name": "India_Bank_Statement_Scanned_Type2/00085",
+        "pages": 5,
+        "status": "refused"
+      }
+    ]
+  },
+  "providers": [
+    {
+      "documents": 20,
+      "est_cost_usd": 0.0,
+      "field_accuracy": null,
+      "p50_s": 19.663,
+      "p95_s": 23.858,
+      "pages": 119,
+      "provider_id": "tesseract",
+      "reason": null,
+      "refusal_codes": {
+        "LOW_CONFIDENCE": 2,
+        "PARSE_ERROR": 18
+      },
+      "release_accuracy": 0.0,
+      "status": "ok",
+      "wrong_release_count": 0
+    }
+  ],
+  "schema": "ocr-compare.v1"
+}
