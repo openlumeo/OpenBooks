@@ -1,0 +1,3 @@
+[submodule "lumeo-harness"]
+	path = lumeo-harness
+	url = https://github.com/openlumeo/lumeo-harness.git
