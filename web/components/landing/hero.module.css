@@ -14,7 +14,8 @@
 }
 
 .leadIn { max-width: 980px; min-width: 0; }
-.outcome { display: block; color: var(--accent); }
+.outcome { display: block; }
+.accent { color: var(--headline); }
 .hero::before {
   content: "";
   position: absolute;
@@ -47,11 +48,8 @@
   text-wrap: pretty;
 }
 
-.lead .action {
-  min-height: 48px;
-  padding-inline: 28px;
-  margin-top: 30px;
-}
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.lead .action { min-height: 48px; padding-inline: 26px; }
 
 .workflow {
   width: 100%;
@@ -77,16 +75,15 @@
   .leadIn { max-width: 660px; }
   .title { font-size: clamp(36px, 7vw, 56px); line-height: 1.08; }
   .description { margin: 18px auto 0; }
-  .lead .action { margin-top: 22px; }
+  .actions { margin-top: 22px; }
 }
 
 @media (max-width: 480px) {
   .lead { padding-top: 92px; }
+  .lead .action { flex: 1 1 100%; }
   .title { font-size: clamp(30px, 8.2vw, 40px); overflow-wrap: anywhere; }
 }
 
-.secondary { display: inline-block; margin-left: 18px; color: var(--text-muted); font: 13px var(--font-mono); text-underline-offset: 4px; transition: color 150ms ease; }
-.secondary:hover { color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .outcome { display: inline-block; animation: rise 700ms cubic-bezier(.22, 1, .36, 1) 150ms both; }
 }

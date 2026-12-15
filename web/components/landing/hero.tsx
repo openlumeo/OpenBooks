@@ -10,15 +10,18 @@ export function Hero() {
       <div data-hero-lead className={styles.lead}>
         <div className={styles.leadIn}>
           <h1 id="hero-heading" className={`t-display t-h1 ${styles.title}`}>
-            Turn your financial statements <span className={styles.outcome}>into verifiable data.</span>
+            Turn your <span className={styles.accent}>financial statements</span>{" "}
+            <span className={styles.outcome}>into <span className={styles.accent}>verifiable data.</span></span>
           </h1>
           <p className={styles.description}>
             A number can be read correctly and still land in the wrong column. Open Books links values to their source and checks the arithmetic before you export.
           </p>
-          <FirmCall className={`btn btn-hero-primary ${styles.action}`} />
-          <Link href="#playground" className={styles.secondary}>
-            Try a sample statement <ArrowDown aria-hidden="true" size={14} strokeWidth={1.75} />
-          </Link>
+          <div className={styles.actions}>
+            <Link href="#playground" className={`btn btn-hero-primary ${styles.action}`}>
+              Try a sample statement <ArrowDown aria-hidden="true" size={16} strokeWidth={1.75} />
+            </Link>
+            <FirmCall className={`btn btn-secondary-landing ${styles.action}`} />
+          </div>
         </div>
       </div>
     </section>
