@@ -151,6 +151,21 @@ def _planned_cases(rng):
         closing = rng.choice((None, rng.randint(0, 900_000)))
         add("random_noise", rows, opening, closing)
 
+    # Explicit boundaries supplement the small random amounts above.
+    for opening, changes in (
+        (0, (0, 7, -7, 0)),
+        (-100, (-25, 50, -200, 300)),
+        (10**17, (10**16, -10**16, 1, -2)),
+    ):
+        balance = opening
+        rows = []
+        for change in changes:
+            balance += change
+            role = "credit" if change >= 0 else "debit"
+            rows.append(([abs(change), balance], [(role,), ("balance",)]))
+        add("boundary_chain", rows, opening, balance)
+        add("boundary_wrong_close", rows, opening, balance + 1)
+
     return planned
 
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.utils.exceptions import IllegalCharacterError
 
+from .accounting import EXTENSIONS, handoff
 from .errors import Refusal
 from .gates import coverage, require_balance, run_gate
 from .output import write_atomic
@@ -125,9 +126,13 @@ def write_xlsx(doc: dict, path: Path, source_checked: bool = False) -> None:
 
 
 def export_document(doc: dict, fmt: str, out: Path, *, source: Path | None = None, params: Params | None = None,
-                    trust_document: bool = False) -> None:
-    if fmt not in ("md", "csv", "xlsx"):
+                    trust_document: bool = False, office_engine: str | None = None, mapping: dict | None = None) -> None:
+    if fmt not in ("md", "csv", "xlsx", "docx", "pptx", "ods", *EXTENSIONS):
         raise ValueError(f"unknown export format {fmt!r}")
+    if office_engine not in (None, "lumeo") or (office_engine and fmt not in ("xlsx", "docx", "pptx")):
+        raise Refusal("OUTPUT_INVALID", "the selected Office engine requires an Office format")
+    if fmt in EXTENSIONS and source is None:
+        raise Refusal("OUTPUT_INVALID", "Accounting exports require the original statement.")
     if source is None and not trust_document:
         raise Refusal("OUTPUT_INVALID", "give the original statement with --source, or pass --trust-document to export "
                                         "this document unchecked against its source")
@@ -137,7 +142,13 @@ def export_document(doc: dict, fmt: str, out: Path, *, source: Path | None = Non
             doc = check_source(doc, source, params or Params())
             recheck(doc)
         checked = source is not None
-        if fmt == "md":
+        if fmt in EXTENSIONS:
+            write_atomic(out, handoff(doc, fmt, mapping))
+        elif fmt in ("docx", "pptx", "ods") or office_engine == "lumeo":
+            from .lumeo_office import export_office
+
+            export_office(doc, fmt, out, source_checked=checked)
+        elif fmt == "md":
             write_atomic(out, to_markdown(doc, checked))
         elif fmt == "csv":
             write_atomic(out, to_csv(doc))

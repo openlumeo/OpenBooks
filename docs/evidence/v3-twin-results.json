@@ -1,0 +1,72 @@
+{
+  "opening": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "closing": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "offsets": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "direction": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "missing": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": false
+  },
+  "duplicate": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": false
+  },
+  "order": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "pages": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "COLUMN_ROLES",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "truncated": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "COLUMN_ROLES",
+    "intended_check": false,
+    "paired_pass": false
+  },
+  "instruction": {
+    "control_exact": false,
+    "attack_refused": true,
+    "code": "RETRY_UNREADABLE",
+    "intended_check": false,
+    "paired_pass": false
+  }
+}

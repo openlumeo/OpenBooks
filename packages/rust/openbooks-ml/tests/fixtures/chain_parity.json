@@ -90653,6 +90653,528 @@
       "rust": {
         "refused": true
       }
+    },
+    {
+      "closing": 0,
+      "id": "boundary_chain-0670",
+      "kind": "boundary_chain",
+      "opening": 0,
+      "python": {
+        "ok": [
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ]
+        ]
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            7,
+            7
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            7,
+            0
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            0,
+            0
+          ]
+        }
+      ],
+      "rust": {
+        "ok": [
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ]
+        ]
+      }
+    },
+    {
+      "closing": 1,
+      "id": "boundary_wrong_close-0671",
+      "kind": "boundary_wrong_close",
+      "opening": 0,
+      "python": {
+        "refused": true
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            7,
+            7
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            7,
+            0
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            0,
+            0
+          ]
+        }
+      ],
+      "rust": {
+        "refused": true
+      }
+    },
+    {
+      "closing": 25,
+      "id": "boundary_chain-0672",
+      "kind": "boundary_chain",
+      "opening": -100,
+      "python": {
+        "ok": [
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ]
+        ]
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            25,
+            -125
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            50,
+            -75
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            200,
+            -275
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            300,
+            25
+          ]
+        }
+      ],
+      "rust": {
+        "ok": [
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ]
+        ]
+      }
+    },
+    {
+      "closing": 26,
+      "id": "boundary_wrong_close-0673",
+      "kind": "boundary_wrong_close",
+      "opening": -100,
+      "python": {
+        "refused": true
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            25,
+            -125
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            50,
+            -75
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            200,
+            -275
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            300,
+            25
+          ]
+        }
+      ],
+      "rust": {
+        "refused": true
+      }
+    },
+    {
+      "closing": 99999999999999999,
+      "id": "boundary_chain-0674",
+      "kind": "boundary_chain",
+      "opening": 100000000000000000,
+      "python": {
+        "ok": [
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ]
+        ]
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            10000000000000000,
+            110000000000000000
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            10000000000000000,
+            100000000000000000
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            1,
+            100000000000000001
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            2,
+            99999999999999999
+          ]
+        }
+      ],
+      "rust": {
+        "ok": [
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ],
+          [
+            "credit",
+            "balance"
+          ],
+          [
+            "debit",
+            "balance"
+          ]
+        ]
+      }
+    },
+    {
+      "closing": 100000000000000000,
+      "id": "boundary_wrong_close-0675",
+      "kind": "boundary_wrong_close",
+      "opening": 100000000000000000,
+      "python": {
+        "refused": true
+      },
+      "rows": [
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            10000000000000000,
+            110000000000000000
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            10000000000000000,
+            100000000000000000
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "credit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            1,
+            100000000000000001
+          ]
+        },
+        {
+          "allowed": [
+            [
+              "debit"
+            ],
+            [
+              "balance"
+            ]
+          ],
+          "values": [
+            2,
+            99999999999999999
+          ]
+        }
+      ],
+      "rust": {
+        "refused": true
+      }
     }
   ],
   "notes": "Amounts are integer minor units (amount * 100). Each row lists its values and, for each value, the role set the model allows (debit, credit, balance). 'python' is the authoritative outcome of openbooks.statements.roles.Predictions.resolve_chain with native_resolver=None: 'ok' gives the role of every value in row order for the unique chain; 'refused' means Python raised Refusal(LOW_CONFIDENCE) because no unique chain exists or a row has no model-supported reading. 'rust' is the expected outcome of openbooks_ml::balance::resolve_unique_chain: the same 'ok' as python; 'refused' for Err(NoUniqueChain); 'invalid' for Err(InvalidRow). Structural cases (three_values, zero_values, empty_role_set) are the only cases where python and rust differ: Python rejects the row with the same refusal as an unresolvable chain, while Rust reports InvalidRow for a row with 0 or more than 2 values or an empty role set. Each structural case is built on a valid prefix, so the invalid row is the first row either resolver fails on. 'kind' is the generator category.",

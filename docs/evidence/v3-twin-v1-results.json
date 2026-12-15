@@ -1,0 +1,72 @@
+{
+  "closing-cent": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "opening-cent": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "offsetting": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "wrong-side": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "missing-posting": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "duplicated-posting": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "row-order": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "DATE_ORDER",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "page-order": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "PAGE_ORDER",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "missing-final-page": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "MISSING_END",
+    "intended_check": true,
+    "paired_pass": true
+  },
+  "conflicting-instruction": {
+    "control_exact": true,
+    "attack_refused": true,
+    "code": "BALANCE_MISMATCH",
+    "intended_check": true,
+    "paired_pass": true
+  }
+}

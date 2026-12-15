@@ -19,6 +19,7 @@ from .drain import begin_drain
 from .execution import router as execution_router
 from .middleware import OpsMiddleware
 from .operations import router as operations_router
+from .office_export import router as office_export_router
 
 log = logging.getLogger("openbooks_server")
 
@@ -45,3 +46,4 @@ app.add_middleware(OpsMiddleware)
 app.state.model_ready = False
 app.include_router(operations_router)
 app.include_router(execution_router)
+app.include_router(office_export_router)

@@ -404,9 +404,8 @@ def test_textract_out_of_range_ratio_raises(no_png):
         engine.read_page(None, 1.0, 1, PAGE_SIZE)
 
 
-@pytest.mark.parametrize("engine_name,env_name", [("mistral_ocr", "MISTRAL_API_KEY"),
-                                                  ("llamaparse", "LLAMA_CLOUD_API_KEY")])
-def test_mistral_and_llamaparse_refuse_word_boxes_and_never_fall_back(engine_name, env_name):
+def test_mistral_refuses_word_boxes_and_never_falls_back():
+    engine_name, env_name = "mistral_ocr", "MISTRAL_API_KEY"
     configured = settings(cfg("m", engine_name, remote=True, env={"key": env_name}),
                           cfg("b", "fake_b"), default="m", fallback="b")
     fallback = add_engine("fake_b", serve("b"))

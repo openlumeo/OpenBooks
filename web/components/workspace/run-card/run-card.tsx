@@ -13,6 +13,7 @@ import { EvidenceTab } from "./evidence-tab";
 import { JsonTab, docText } from "./json-tab";
 import { RefusalFix } from "./refusal-fix";
 import { ModelReading } from "./model-reading";
+import { OfficeExport } from "./office-export";
 
 type Tab = "data" | "checks" | "evidence" | "json";
 const TABS: { id: Tab; label: string }[] = [
@@ -225,6 +226,7 @@ export function RunCard({
         {doc && (
           <div className="run-card-foot">
             <span className="mono-label">{doc.schema_version}</span>
+            {doc.status === "ok" && sourceFile && <OfficeExport doc={doc} file={sourceFile} params={file.params} />}
             <button
               type="button"
               className="btn btn-ghost btn-xs"

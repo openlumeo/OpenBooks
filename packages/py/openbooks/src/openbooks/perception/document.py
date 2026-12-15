@@ -250,7 +250,9 @@ def read_pages(doc, count, transforms, cells):
                 shape, part, roles = table_page(a, i + 1, count, None)
                 layout = 3
                 adaptive = True
-            except ValueError:
+            except ValueError as err:
+                if str(err) in {"EXTRACTION_ERROR", "PAGE_ORDER"}:
+                    raise
                 layout, part = grid_page(a, i, count, None)
                 shape = layout
         elif adaptive:

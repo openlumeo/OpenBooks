@@ -18,6 +18,7 @@ dependencies = ["jsonschema>=4.18", "jsonschema-rs>=0.64,<0.65", "openpyxl", "py
 v3-scan = ["numpy", "pillow", "opencv-python-headless>=4.8"]
 scan = ["easyocr", "torch>=2.6", "pillow", "numpy", "onnxruntime==1.31.1"]  # OCR and typed heads
 ocria = ["liteparse==2.21.5"]  # Preserve the production-qualified OCRia-nano-1 runtime
+office = ["odfpy==1.4.1", "lumeo-docx==0.1.0", "lumeo-xlsx==0.1.0", "lumeo-pptx==0.1.0", "python-pptx>=1.0,<2"]
 
 [project.urls]
 Homepage = "https://github.com/Sagexd08/OpenBooks"

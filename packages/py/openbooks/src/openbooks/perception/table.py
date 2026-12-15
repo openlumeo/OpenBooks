@@ -10,7 +10,11 @@ from time import monotonic
 import cv2
 import numpy as np
 
-from ..statements.ocr_providers import _resolve_tesseract
+from ..statements.ocr_providers import (
+    ProviderError,
+    _resolve_tesseract,
+    parse_tesseract_tsv,
+)
 from .printed import bounds, glyph, ink, score
 
 ROLES = {
@@ -56,6 +60,15 @@ ROW_DATE = re.compile(
 ROW_MONEY = re.compile(r"(?<!\w)-?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?!\w)")
 
 
+def pixel_words(tsv, image):
+    """Read shared Tesseract TSV output in image pixel coordinates."""
+    try:
+        words = parse_tesseract_tsv(tsv, 1.0, 1, (image.shape[1], image.shape[0]))
+    except ProviderError:
+        raise ValueError("EXTRACTION_ERROR") from None
+    return [(int(w.x0), int(w.y0), int(w.x1), int(w.y1), w.conf, w.text) for w in words]
+
+
 def ocr(a):
     binary = _resolve_tesseract(environ)
     if not binary:
@@ -83,12 +96,7 @@ def ocr(a):
         ).stdout.decode("utf-8", "replace")
     except (OSError, subprocess.SubprocessError):
         raise ValueError("EXTRACTION_ERROR") from None
-    words = []
-    for line in out.splitlines()[1:]:
-        f = line.split("\t")
-        if len(f) == 12 and f[0] == "5" and re.search(r"[A-Za-z0-9]", f[11]):
-            x, y, w, h = map(int, f[6:10])
-            words.append((x, y, x + w, y + h, max(float(f[10]), 0) / 100, f[11]))
+    words = [w for w in pixel_words(out, img) if re.search(r"[A-Za-z0-9]", w[5])]
     return words, img
 
 
@@ -169,25 +177,11 @@ def recover_header(lines, img):
     except (OSError, subprocess.SubprocessError):
         raise ValueError("EXTRACTION_ERROR") from None
 
-    words = []
-    for raw in output.splitlines()[1:]:
-        fields = raw.split("\t")
-        if (
-            len(fields) == 12
-            and fields[0] == "5"
-            and re.search(r"[A-Za-z0-9]", fields[11])
-        ):
-            x, y, width, height = map(int, fields[6:10])
-            words.append(
-                (
-                    x + 100,
-                    y + top,
-                    x + width + 100,
-                    y + height + top,
-                    max(float(fields[10]), 0) / 100,
-                    fields[11],
-                )
-            )
+    words = [
+        (x0 + 100, y0 + top, x1 + 100, y1 + top, confidence, text)
+        for x0, y0, x1, y1, confidence, text in pixel_words(output, crop)
+        if re.search(r"[A-Za-z0-9]", text)
+    ]
     if not words:
         return None
     recovered = {
@@ -281,13 +275,10 @@ def read_crop_view(image, role, binary, deadline):
         ).stdout.decode("utf-8", "replace")
     except (OSError, subprocess.SubprocessError):
         raise ValueError("EXTRACTION_ERROR") from None
-    words = []
-    for line in output.splitlines()[1:]:
-        fields = line.split("\t")
-        if len(fields) == 12 and fields[0] == "5" and fields[11].strip():
-            words.append(
-                (int(fields[6]), fields[11].strip(), max(float(fields[10]), 0) / 100)
-            )
+    words = [
+        (x0, text, confidence)
+        for x0, _, _, _, confidence, text in pixel_words(output, image)
+    ]
     words.sort()
     raw = " ".join(word for _, word, _ in words).strip()
     confidence = min((value for _, _, value in words), default=0.0)
@@ -417,6 +408,17 @@ def row(page, line, columns, shape):
 def table_page(a, page, count, expected):
     words, img = ocr(a)
     lines = group(words)
+    # A positively read footer can reject a swapped page before header detection.
+    footer = " ".join(
+        line["text"] for line in lines if line["top"] >= img.shape[0] * 0.85
+    )
+    numbers = re.findall(r"\bPage (\d+)(?: of (\d+))?\b", footer)
+    if numbers and (
+        len(numbers) != 1
+        or numbers[0][0] != str(page)
+        or numbers[0][1] not in ("", str(count))
+    ):
+        raise ValueError("PAGE_ORDER")
     found = [(i, header(ln)) for i, ln in enumerate(lines)]
     found = [(i, h) for i, h in found if h]
     if not found:

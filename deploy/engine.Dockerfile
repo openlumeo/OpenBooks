@@ -26,7 +26,7 @@ COPY server/ ./server/
 COPY scripts/export_onnx_roles.py scripts/eval_agami.py ./scripts/
 COPY --from=rust-ml-build /build/target/release/lib_openbooks_ml.so /tmp/_openbooks_ml.so
 RUN if [ "$OPENBOOKS_RETENTION_ENABLED" = "1" ]; then SERVER_EXTRAS="scan,retention"; else SERVER_EXTRAS="scan"; fi \
-    && pip install --no-cache-dir "./packages/py/openbooks[ocria]" "./server[$SERVER_EXTRAS]" \
+    && pip install --no-cache-dir "./packages/py/openbooks[ocria,office]" "./server[$SERVER_EXTRAS]" \
     && python -c "import shutil; from pathlib import Path; import openbooks.statements; shutil.copy2('/tmp/_openbooks_ml.so', Path(openbooks.statements.__file__).parent / '_openbooks_ml.so')" \
     && install -d /opt/easyocr /opt/liteparse/models \
     && LITEPARSE_MODEL_DIR=/opt/liteparse/models lit models pull ocria-nano@1.0.0 \

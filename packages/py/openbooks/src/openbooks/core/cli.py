@@ -153,9 +153,12 @@ def _build_parser() -> tuple[argparse.ArgumentParser, dict]:
     rp.add_argument("--out", default="out")
     _add_params(rp)
     sub.add_parser("engine-info", help="print the engine version, contract version and installed layouts as JSON")
-    ex = sub.add_parser("export", help="write a released openbooks.v1 JSON as md, csv or xlsx after re-verifying it")
+    ex = sub.add_parser("export", help="export a re-verified openbooks.v1 document")
     ex.add_argument("doc", help="an openbooks.v1 JSON document written by `run`")
-    ex.add_argument("--format", choices=("md", "csv", "xlsx"), required=True)
+    ex.add_argument("--format", choices=("md", "csv", "xlsx", "docx", "pptx", "ods", "sap", "tally"), required=True)
+    ex.add_argument("--bank-ledger")
+    ex.add_argument("--clearing-ledger")
+    ex.add_argument("--office-engine", choices=("lumeo",), help="use LUMEO Office for Excel; Word and PowerPoint use it automatically")
     ex.add_argument("--out", required=True)
     ex.add_argument("--source", help="the original statement; export only if it reproduces the document exactly")
     ex.add_argument("--trust-document", action="store_true", help="export without checking the original statement")
@@ -177,7 +180,8 @@ def _export(ap: argparse.ArgumentParser, a: argparse.Namespace) -> int:
         return _usage(f"input file is malformed ({type(e).__name__})")
     try:
         export_document(doc, a.format, out, source=Path(a.source) if a.source else None, params=_params(ap, a),
-                        trust_document=a.trust_document)
+                        trust_document=a.trust_document, office_engine=a.office_engine,
+                        mapping={"bank": a.bank_ledger, "clearing": a.clearing_ledger, "currency": a.currency})
     except Refusal as r:
         sys.stderr.write(f"openbooks: export refused {r.code}: {r.message}\n")
         return EXIT_REFUSED

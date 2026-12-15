@@ -1,0 +1,141 @@
+name: release
+
+# On a version tag (v0.2.0): builds the Python wheels, the source package and the command-line and
+# MCP binaries, checks them (verify), then publishes the wheels to PyPI through a trusted publisher
+# (configure it on pypi.org for this repository and the `pypi` environment first) and attaches the
+# binaries to a GitHub release.
+# Run by hand (Actions > release > Run workflow, or `gh workflow run release.yml`): a dry run that
+# builds and checks everything and publishes nothing.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheel (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64 }
+          - { os: ubuntu-latest, target: aarch64 }
+          - { os: macos-latest, target: universal2-apple-darwin }
+          - { os: windows-latest, target: x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: crates/lumeo-py
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: auto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.target }}
+          path: crates/lumeo-py/dist
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: crates/lumeo-py
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: crates/lumeo-py/dist
+
+  binaries:
+    name: binaries (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }} -p lumeo-docx-cli -p lumeo-mcp
+      - shell: bash
+        run: |
+          mkdir -p out
+          ext=""; [ "${{ runner.os }}" = "Windows" ] && ext=".exe"
+          cp target/${{ matrix.target }}/release/lumeo-docx$ext target/${{ matrix.target }}/release/lumeo-docx-mcp$ext out/
+          cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md out/
+          tar -czf lumeo-docx-${{ github.ref_name }}-${{ matrix.target }}.tar.gz -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: lumeo-docx-*.tar.gz
+
+  # Installs what was built, as a user would, before anything is published.
+  verify:
+    needs: [wheels, sdist, binaries]
+    runs-on: ubuntu-latest
+    env:
+      BIN: lumeo-docx
+      MCP: lumeo-docx-mcp
+      MODULE: lumeo_docx
+      FORMAT: docx
+      FIXTURE: tests/corpus/paper-evals/rich-block-insertion--eval_fixture_03_structured_surfaces.docx
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: the Linux wheel installs and opens a file
+        run: |
+          python -m venv /tmp/wheel && . /tmp/wheel/bin/activate
+          pip install artifacts/wheel-x86_64/*manylinux*x86_64*.whl
+          python -c "import os, importlib; m = importlib.import_module(os.environ['MODULE']); d = m.open(os.environ['FIXTURE']); assert d.format == os.environ['FORMAT'], d.format; assert d.verify()['passed']; print(m.__name__, m.FORMATS, d.format, 'ok')"
+      - name: the source package builds and installs
+        run: |
+          python -m venv /tmp/sdist && . /tmp/sdist/bin/activate
+          pip install artifacts/sdist/*.tar.gz
+          python -c "import os, importlib; m = importlib.import_module(os.environ['MODULE']); d = m.open(os.environ['FIXTURE']); assert d.format == os.environ['FORMAT']; print(m.__name__, 'from sdist ok')"
+      - name: the Linux binaries run
+        run: |
+          mkdir bin && tar -xzf artifacts/bin-x86_64-unknown-linux-gnu/*.tar.gz -C bin
+          ./bin/$BIN --version
+          ./bin/$MCP --version
+          ./bin/$BIN outline "$FIXTURE" > outline.json && python -c "import json; json.load(open('outline.json')); print('outline ok')"
+          ./bin/$BIN schema "$FORMAT" | python -c "import json, os, sys; o = json.load(sys.stdin); assert o['format'] == os.environ['FORMAT'], o; print('schema ok')"
+          ls bin
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - run: mkdir dist && find artifacts \( -name '*.whl' -o -name '*.tar.gz' -path '*sdist*' \) -exec cp {} dist/ \;
+      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/bin-*/*.tar.gz
+          generate_release_notes: true
