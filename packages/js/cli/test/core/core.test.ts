@@ -180,7 +180,7 @@ describe("when the environment is wrong", () => {
     const e = await runFile(file("h.csv", BANK), { python: fake }).catch((x: unknown) => x);
     expect(e).toBeInstanceOf(EngineError);
     expect(e).toMatchObject({ kind: "engine_not_installed" });
-    expect((e as EngineError).hint).toContain("pip install");
+    expect((e as EngineError).hint).toContain("openbooks setup");
   });
 
   it("refuses an engine that speaks a different contract", async () => {
@@ -190,6 +190,14 @@ describe("when the environment is wrong", () => {
 });
 
 describe("when the engine misbehaves, that is an error and never a refusal", () => {
+  it("runs again without the model cross-check when the engine has no PyTorch and the caller did not ask for it", async () => {
+    process.env.FAKE_MODE = "no_torch";
+    const r = await runFile(file("no-torch.csv", BANK), { python: fake });
+    expect(r).toMatchObject({ kind: "refused", code: "UNKNOWN_LAYOUT" });
+    const asked = await runFile(file("no-torch-asked.csv", BANK), { python: fake, model: true });
+    expect(asked).toMatchObject({ kind: "refused", code: "UNSUPPORTED_INPUT" });
+  });
+
   it("treats a crash (exit 3) as an engine fault and shows the engine's message", async () => {
     process.env.FAKE_MODE = "crash";
     const e = await runFile(file("j.csv", BANK), { python: fake }).catch((x: unknown) => x);

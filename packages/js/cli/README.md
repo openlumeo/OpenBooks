@@ -12,17 +12,27 @@ One npm package ships everything: the `openbooks` CLI, the `openbooks-mcp` serve
 
 ## Install
 
+Requires Node.js 20 or newer and Python 3.11 or newer.
+
 ```bash
 npm install -g @lumeo_hq/openbooks
+openbooks setup
 ```
 
-Requires Node.js 20 or newer and Python 3.11 or newer for the engine. The install hook provisions the Python engine (with OCR and model support). If your package manager skips the hook or you set `OPENBOOKS_SKIP_PYTHON=1`, run:
+`openbooks setup` creates its own Python environment in `~/.openbooks` (set `OPENBOOKS_HOME` to move it), installs the engine there and checks it on a built-in sample. It never touches your system Python, so it also works where the operating system refuses `pip install`. It takes seconds. Scans and photos need OCR and PyTorch, a large download, so they are opt-in:
 
 ```bash
-npx -y @lumeo_hq/openbooks install-engine --scan
+openbooks setup --scan
 ```
 
-If your system Python refuses global installs, create a `.venv` in your project and run `openbooks install-engine --scan` from that directory.
+Without a global install, use `npx -y @lumeo_hq/openbooks setup`. The CLI and the MCP server both find the engine in `~/.openbooks` on their own.
+
+Check the install any time:
+
+```bash
+openbooks try      # runs a built-in synthetic statement end to end
+openbooks doctor   # checks Node, Python, the engine and its providers
+```
 
 ## CLI usage
 
@@ -32,11 +42,11 @@ openbooks gateways stripe.csv              # only gateway layouts; anything else
 openbooks doctor
 ```
 
-Commands: `run`, `statements run`, `gateways run`, `tax run`, `doctor`, `install-engine`, `engine-info`. Flags: `--currency --opening --account --allow-derived-opening --date-order dmy|mdy --no-ocr --no-model --out <dir> --json --python <path> --timeout <ms>`.
+Commands: `run`, `statements run`, `gateways run`, `tax run`, `setup` (alias `install-engine`), `try`, `doctor`, `mcp-config`, `engine-info`. Flags: `--currency --opening --account --allow-derived-opening --date-order dmy|mdy --no-ocr --no-model --out <dir> --json --python <path> --timeout <ms>`.
 
 Exit codes: `0` everything released, `1` something was refused, `2` usage error, `3` the engine could not run.
 
-PDF and image runs use the model on your machine by default. Pass `--no-model` to skip the cross-check.
+PDF and image runs use the model cross-check on your machine when it is installed (`openbooks setup --scan`), and skip it when it is not. Pass `--model` to require it, or `--no-model` to skip it.
 
 ### Automate a run
 
@@ -74,17 +84,20 @@ For per-file options and streaming decisions, use the [Node.js SDK](https://book
 
 ## MCP server for AI agents
 
-The `openbooks-mcp` bin runs the Model Context Protocol server on stdio:
+The `openbooks-mcp` bin runs the Model Context Protocol server on stdio. Set up the engine once, then print the settings for your agent:
 
 ```bash
-npx -y -p @lumeo_hq/openbooks openbooks-mcp
+npx -y @lumeo_hq/openbooks setup
+npx -y @lumeo_hq/openbooks mcp-config --root ~/statements
 ```
+
+`mcp-config` prints the `claude mcp add` and `codex mcp add` commands and the `mcpServers` JSON for Claude Desktop, Cursor, Cline and Gemini CLI, with the folder already resolved to an absolute path.
 
 See [MCP.md](./MCP.md) for client setup (Claude Code, Codex, Claude Desktop, Cursor, Cline, Gemini CLI), tools, operations, `--root` folder access, HTTP mode and troubleshooting.
 
 ## Formats and limits
 
-- Bank statements: CSV, OFX, MT940 and text-layer PDFs. Scans and images need OCR (installed by the Python engine with `[scan]`).
+- Bank statements: CSV, OFX, MT940 and text-layer PDFs. Scans and images need OCR: `openbooks setup --scan`.
 - Payment gateway exports and tax documents are read by the same engine; PayPal, Wise and the tax layouts are experimental.
 - Limits: 2 GB per document. Text formats (`.csv`, `.ofx`, `.qfx`, `.sta`, `.mt940`, `.txt`, `.xml`) are capped at 64 MB. `.xml` is accepted for CAMT.053 statements (`camt053.v1`).
 - Everything is tested on synthetic fixtures only. Pre-release.

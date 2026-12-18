@@ -249,7 +249,7 @@ describe("summaries and errors", () => {
     runFileMock.mockRejectedValueOnce(new EngineError("engine_not_installed", "missing"));
     const item = await call(new Operations(), "process_sample");
     expect(errorCode(item)).toBe("ENGINE_ERROR");
-    expect((item.error as { message: string }).message).toContain("install-engine");
+    expect((item.error as { message: string }).message).toContain("openbooks setup");
   });
 
   it("maps an unexpected error to ENGINE_ERROR without leaking its message", async () => {
@@ -879,7 +879,7 @@ describe("doctor and formats", () => {
     findEngineMock.mockRejectedValue(new EngineError("engine_not_installed", "missing"));
     const result = resultOf(await call(new Operations(), "doctor"));
     expect(result).toMatchObject({ healthy: false, engine: { available: false }, self_test: { status: "skipped" } });
-    expect(result.fix).toContain("install-engine");
+    expect(result.fix).toContain("openbooks setup");
   });
 
   it("reports whether local files are enabled", async () => {

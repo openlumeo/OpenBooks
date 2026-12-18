@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -137,7 +137,7 @@ describe("openbooks CLI when the engine is unusable", () => {
   it("exits 3 and says what to do when Python is missing", async () => {
     const c = capture();
     expect(await main(["run", file("j.csv", BANK), "--python", "no-such-python-xyz"], c.io)).toBe(EXIT.engine);
-    expect(c.err()).toContain("OPENBOOKS_PYTHON");
+    expect(c.err()).toContain("openbooks setup");
   });
 });
 
@@ -174,31 +174,69 @@ describe("doctor wrapper", () => {
   it("reports a missing engine as a failed check with the install command", async () => {
     process.env.FAKE_MODE = "no_module";
     const rep = await runDoctor({ python: [process.execPath, fake] });
-    expect(rep.checks.find((c) => c.id === "engine.engine_not_installed")?.fix).toContain("pip install");
+    expect(rep.checks.find((c) => c.id === "engine.engine_not_installed")?.fix).toContain("openbooks setup");
   });
 });
 
-describe("install-engine", () => {
-  it("upgrades a compatible 0.1 engine using the interpreter that loaded it", async () => {
-    const python = ["legacy-python"];
+describe("setup", () => {
+  it("moves an outdated engine into its own environment in OPENBOOKS_HOME", async () => {
+    const home = mkdtempSync(join(tmpdir(), "ob-home-"));
+    const before = process.env.OPENBOOKS_HOME;
+    const pinned = process.env.OPENBOOKS_PYTHON;
+    process.env.OPENBOOKS_HOME = home;
+    delete process.env.OPENBOOKS_PYTHON;
+    const managed = core.managedPython(home);
     const info = {
       name: "openbooks", version: "0.1.0", schema_version: "openbooks.v1", layout_api: 1,
-      python: python[0]!, layouts: [], known_layouts: [], frontends: [], linker: false,
+      python: "legacy-python", layouts: [], known_layouts: [], frontends: [], linker: false,
     };
     const discover = vi.spyOn(core, "findEngine")
-      .mockResolvedValueOnce({ python, info, module: "openbooks_core" })
-      .mockResolvedValueOnce({ python, info: { ...info, version: "0.2.0" } });
-    const run = vi.spyOn(core, "runProcess").mockResolvedValue({ code: 0, stdout: "", stderr: "" });
+      .mockResolvedValueOnce({ python: ["legacy-python"], info, module: "openbooks_core" })
+      .mockResolvedValueOnce({ python: [managed], info: { ...info, version: "0.2.0" } });
+    const run = vi.spyOn(core, "runProcess").mockImplementation(async (argv) => {
+      if (argv.includes("venv")) {
+        mkdirSync(dirname(managed), { recursive: true });
+        writeFileSync(managed, "");
+        return { code: 0, stdout: "", stderr: "" };
+      }
+      if (argv.includes("-c")) return { code: 0, stdout: "1\n", stderr: "" };
+      return { code: 0, stdout: "", stderr: "" };
+    });
     try {
-      expect(await installEngine()).toMatchObject({ status: "installed" });
+      expect(await installEngine()).toMatchObject({ status: "installed", python: managed });
+      expect(run).toHaveBeenCalledWith(expect.arrayContaining(["-m", "venv", core.managedEnvDir(home)]), expect.anything());
       expect(run).toHaveBeenCalledWith(
-        [...python, "-m", "pip", "install", "--disable-pip-version-check", "openbooks~=0.2.0"],
+        [managed, "-m", "pip", "install", "--disable-pip-version-check", "--upgrade", "openbooks~=0.2.0"],
         expect.anything(),
       );
     } finally {
       discover.mockRestore();
       run.mockRestore();
+      if (before === undefined) delete process.env.OPENBOOKS_HOME; else process.env.OPENBOOKS_HOME = before;
+      if (pinned !== undefined) process.env.OPENBOOKS_PYTHON = pinned;
     }
+  });
+
+  it("keeps install-engine as an alias of setup", async () => {
+    const c = capture();
+    expect(await main(["install-engine", "--help"], c.io)).toBe(EXIT.ok);
+    expect(c.out()).toContain("setup|install-engine");
+  });
+
+  it("prints ready-to-paste MCP client settings with an absolute --root", async () => {
+    const c = capture();
+    expect(await main(["mcp-config", "--root", work, "--json"], c.io)).toBe(EXIT.ok);
+    const cfg = JSON.parse(c.out()) as { mcpServers: { openbooks: { command: string; args: string[] } } };
+    expect(cfg.mcpServers.openbooks).toEqual({ command: "npx", args: ["-y", "-p", "@lumeo_hq/openbooks", "openbooks-mcp", "--root", resolve(work)] });
+    const t = capture();
+    expect(await main(["mcp-config"], t.io)).toBe(EXIT.ok);
+    expect(t.out()).toContain("claude mcp add openbooks -- npx -y -p @lumeo_hq/openbooks openbooks-mcp");
+  });
+
+  it.skipIf(!python)("try releases the built-in sample", async () => {
+    const c = capture();
+    expect(await main(["try", "--python", python ?? ""], c.io)).toBe(EXIT.ok);
+    expect(c.out()).toContain("sample statement: released");
   });
 
   it("fails with exit 3 and a hint when there is no usable Python, without throwing", async () => {
@@ -230,8 +268,11 @@ describe("install-engine", () => {
 describe("engine version line", () => {
   const versionOf = (dir: string) => (JSON.parse(readFileSync(join(repo, "packages/js", dir, "package.json"), "utf8")) as { version: string }).version;
 
-  it("installs the engine from the same major.minor line as the CLI", () => {
-    expect(versionOf("cli")).toMatch(/^0\.2\.\d+$/);
+  it("installs the engine series named in package.json, independent of the CLI version", () => {
+    expect(versionOf("cli")).toMatch(/^\d+\.\d+\.\d+$/);
     expect(engineRange()).toBe("~=0.2.0");
+    expect(core.engineRequirement(true)).toBe("openbooks[scan]~=0.2.0");
+    expect(core.isEngineInSeries("0.2.7")).toBe(true);
+    expect(core.isEngineInSeries("0.20.0")).toBe(false);
   });
 });

@@ -7,7 +7,7 @@
     "source": "github",
     "subfolder": "packages/js/cli"
   },
-  "version": "0.2.8",
+  "version": "0.3.0",
   "websiteUrl": "https://books.openlumeo.com/docs/mcp",
   "icons": [
     {
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@lumeo_hq/openbooks",
-      "version": "0.2.8",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "packageArguments": [
         { "type": "positional", "value": "mcp" }

@@ -24,6 +24,18 @@ for name, pkg in js.items():
         if dep.startswith("@lumeo_hq/") and spec != "workspace:*":
             errors.append(f"{name}: {dep} is '{spec}', expected 'workspace:*'")
 
+server = json.loads((ROOT / "packages/js/cli/server.json").read_text(encoding="utf-8"))
+cli_version = js["cli"]["version"]
+for where, value in [("version", server.get("version"))] + [(f"packages[{i}].version", p.get("version")) for i, p in enumerate(server.get("packages", []))]:
+    if value != cli_version:
+        errors.append(f"packages/js/cli/server.json {where} is {value}, expected {cli_version}")
+
+series = js["cli"].get("openbooks", {}).get("engine")
+if not isinstance(series, str) or not re.fullmatch(r"[0-9]+\.[0-9]+", series):
+    errors.append('packages/js/cli/package.json needs "openbooks": {"engine": "<major>.<minor>"}, the engine series it runs on')
+elif engine != series and not engine.startswith(series + "."):
+    errors.append(f"the npm package runs on engine series {series}, but the engine in this repo is {engine}")
+
 if len(sys.argv) > 1:
     tag = sys.argv[1]
     want = {"py-v": engine, "js-v": next(iter(js_versions), "")}

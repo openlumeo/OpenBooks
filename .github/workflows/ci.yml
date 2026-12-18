@@ -206,6 +206,15 @@ jobs:
           npm install "$GITHUB_WORKSPACE"/tarballs/*.tgz
           npx openbooks --help > /dev/null
           node --input-type=module -e "await import('@lumeo_hq/openbooks/core'); console.log('imports ok')"
+          npx openbooks mcp-config --json > /dev/null
+      - name: First run from the tarball (setup in a fresh home, then the sample)
+        shell: bash
+        run: |
+          d=$(mktemp -d); cd "$d"; npm init -y > /dev/null
+          OPENBOOKS_SKIP_PYTHON=1 npm install "$GITHUB_WORKSPACE"/tarballs/*.tgz
+          export OPENBOOKS_HOME="$d/home"
+          npx openbooks setup
+          npx openbooks try
 
   export-pdf-fixtures:
     # Manual. Builds the golden set with PyMuPDF (private lab code) and uploads it.

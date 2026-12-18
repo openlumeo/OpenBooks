@@ -175,12 +175,41 @@ export async function runFiles(files: readonly string[], opts: RunOptions = {}):
     try {
       const remaining = Math.ceil(deadline - performance.now());
       if (remaining < 1) throw new EngineError("timeout", `the engine did not finish within ${timeoutMs} ms`);
-      results.push(...await runBatch(engine, dir, inputs, runFlags, opts, remaining, maxDocument));
+      const batch = await runBatch(engine, dir, inputs, runFlags, opts, remaining, maxDocument);
+      results.push(...await withoutMissingModel(batch, inputs, runFlags, opts, deadline, timeoutMs, (retryInputs, retryFlags, left) =>
+        inTempDir((retryDir) => runBatch(engine, retryDir, retryInputs, retryFlags, opts, left, maxDocument))));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   }
   return results;
+}
+
+async function inTempDir<T>(work: (dir: string) => Promise<T>): Promise<T> {
+  const dir = await mkdtemp(resolve(tmpdir(), "openbooks-"));
+  try { return await work(dir); } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+const MISSING_MODEL = /^--model needs (PyTorch|the model assets)/;
+
+/**
+ * The model cross-check is on by default, but a base engine (installed without the `scan` extra) has no PyTorch.
+ * When the caller did not ask for the model and the engine refused only because it is missing, run those files again
+ * without it: the release still has to prove its own arithmetic, so dropping an optional cross-check is safe.
+ */
+async function withoutMissingModel(
+  batch: RunResult[], inputs: Input[], runFlags: string[], opts: RunOptions, deadline: number, timeoutMs: number,
+  rerun: (inputs: Input[], flags: string[], timeoutMs: number) => Promise<RunResult[]>,
+): Promise<RunResult[]> {
+  if (opts.model !== undefined) return batch;
+  const retry = batch.flatMap((r, i) => (r.kind === "refused" && r.code === "UNSUPPORTED_INPUT" && MISSING_MODEL.test(r.message) ? [i] : []));
+  if (retry.length === 0) return batch;
+  const remaining = Math.ceil(deadline - performance.now());
+  if (remaining < 1) throw new EngineError("timeout", `the engine did not finish within ${timeoutMs} ms`);
+  const again = await rerun(retry.map((i) => inputs[i]!), runFlags.filter((f) => f !== "--model"), remaining);
+  const merged = [...batch];
+  retry.forEach((index, k) => { merged[index] = again[k]!; });
+  return merged;
 }
 
 export async function* runJobs(jobs: Iterable<RunJob> | AsyncIterable<RunJob>, opts: RunOptions = {}): AsyncGenerator<RunResult> {

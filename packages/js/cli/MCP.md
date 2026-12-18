@@ -6,23 +6,27 @@ The server ships in the single npm package `@lumeo_hq/openbooks`, as the `openbo
 
 ## Quickstart
 
-Requires Node.js 20 or newer.
+Requires Node.js 20 or newer and Python 3.11 or newer.
 
-```bash
-npx -y -p @lumeo_hq/openbooks openbooks-mcp
-```
+1. Set up the engine once, in a terminal:
 
-Add it to your client (see the next section). The server starts on stdio, so the client launches it as a subprocess.
+   ```bash
+   npx -y @lumeo_hq/openbooks setup
+   ```
 
-On first use, ask the agent to run the `doctor` operation. It reports whether the Python engine is installed. If it is not, run:
+   It creates its own Python environment in `~/.openbooks`, installs the engine there in seconds and checks it on a built-in sample. Add `--scan` for scans and photos (OCR and PyTorch, a large download).
 
-```bash
-npx -y @lumeo_hq/openbooks install-engine --scan
-```
+2. Print the settings for your agent, with the folder it may read:
 
-The engine itself is Python, so Python 3.11 or newer must be present on the machine. The npm package installs and provisions the engine, but it does not install Python.
+   ```bash
+   npx -y @lumeo_hq/openbooks mcp-config --root ~/statements
+   ```
 
-The MCP server never runs a Python found in the folder your client has open, such as a project `.venv`, because a cloned repository could put any program there. It uses the system Python. To use a specific interpreter, start the server with `--python <path>` or set `OPENBOOKS_PYTHON`.
+3. Paste the line or JSON it prints into your client (or use the next section), restart the client, and ask the agent to run the `doctor` operation. It reports the engine, runs a self-test and lists any next step.
+
+The server starts on stdio, so the client launches it as a subprocess. It finds the engine in `~/.openbooks` (or `OPENBOOKS_HOME`) on its own. If the engine is missing, `doctor` returns the setup command; run it and call `doctor` again, with no restart.
+
+The MCP server never runs a Python found in the folder your client has open, such as a project `.venv`, because a cloned repository could put any program there. It uses the environment from `setup`, then the system Python. To use a specific interpreter, start the server with `--python <path>` or set `OPENBOOKS_PYTHON`.
 
 ## Connect a client
 
@@ -79,7 +83,7 @@ Both tools declare output schemas and read-only annotations. There is no third t
 
 | Operation | What it returns |
 | --- | --- |
-| `doctor` | Engine status, and the install command if the engine is missing. |
+| `doctor` | Engine status and a self-test, the setup command if the engine is missing, and `next_steps` such as enabling `--root`. |
 | `formats` | Installed layouts, supported extensions, the engine contract and file limits. |
 | `process_sample` | A release or refusal for the built-in synthetic bank CSV. |
 | `process_upload` | A release or refusal for a file sent inline as base64, up to 1 MiB. |
@@ -158,8 +162,9 @@ Use `records` to page through long results rather than `document`.
 
 | Symptom | Fix |
 | --- | --- |
-| `doctor` reports the engine is not installed | Run `npx -y @lumeo_hq/openbooks install-engine --scan`. Python 3.11 or newer must be on the machine. |
-| `process_file` is missing from the tool list | Start the server with `--root <existing folder>`. |
+| `doctor` reports the engine is not installed | Run `npx -y @lumeo_hq/openbooks setup`. Python 3.11 or newer must be on the machine. |
+| Scans or photos are refused for missing OCR | Run `npx -y @lumeo_hq/openbooks setup --scan`. |
+| `process_file` is missing from the tool list | Start the server with `--root <existing folder>`. `npx -y @lumeo_hq/openbooks mcp-config --root <folder>` prints the settings. |
 | `INVALID_PATH` | Pass a path relative to the `--root` folder. |
 | `RESPONSE_LIMIT` | Use `records` with a smaller `limit` instead of `document`. |
 | `BUSY` | Two runs are already active. Retry when one finishes. |
