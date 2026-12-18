@@ -31,7 +31,12 @@ import { WORKSPACE_PACKAGES } from "./workspace.generated.js";
 export type Doc = Record<string, unknown>;
 type Documents = Map<string, Doc>;
 
-const INSTALL_FIX = "Run: npx -y @lumeo_hq/openbooks install-engine --scan, or start openbooks-mcp with --python set to the interpreter that has Open Books";
+const INSTALL_FIX =
+  "Ask the user to run this once in a terminal: npx -y @lumeo_hq/openbooks setup (it installs the engine in its own environment in ~/.openbooks; " +
+  "add --scan for scans and photos). Then call doctor again; the server does not need a restart.";
+const ROOT_TIP =
+  "To verify the user's own files, restart this server with --root <folder>. In a terminal, " +
+  "npx -y @lumeo_hq/openbooks mcp-config --root <folder> prints ready-to-paste client settings.";
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -381,6 +386,7 @@ export class Operations {
       };
     }
     const selfTest = await this.selfTest();
+    const next: string[] = this.root === undefined ? [ROOT_TIP] : [];
     return {
       healthy: selfTest.released === true,
       engine: { available: true, version: engine.info.version, schema_version: engine.info.schema_version },
@@ -389,6 +395,7 @@ export class Operations {
       local_files_enabled: this.root !== undefined,
       limits: this.limits(),
       self_test: selfTest,
+      ...(next.length > 0 ? { next_steps: next } : {}),
     };
   }
 

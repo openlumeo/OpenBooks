@@ -37,7 +37,7 @@ A text file is read in 1 MiB chunks. If any chunk contains a NUL byte, the file 
 ## PDFs and scanned images
 
 - A PDF with a text layer needs only the base engine. Select an amount in the PDF to check: if it selects as text, the text layer is present.
-- A scanned PDF, PNG or JPG needs OCR. Install the scan extra with `pip install "openbooks[scan]"` or `openbooks install-engine --scan`.
+- A scanned PDF, PNG or JPG needs OCR. Install the scan extra with `pip install "openbooks[scan]"` or `openbooks setup --scan`.
 - The CLI flag `--no-ocr` refuses scans instead of running OCR.
 
 See [bank PDFs and OCR](/docs/pdf-and-ocr) for the full setup.

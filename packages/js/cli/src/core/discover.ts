@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { EngineError, INSTALL_HINT } from "./errors.js";
+import { managedPython, openbooksHome } from "./home.js";
 import { run } from "./spawn.js";
 
 export const SUPPORTED_SCHEMA_VERSION = "openbooks.v1";
@@ -35,7 +36,7 @@ export interface DiscoverOptions {
   python?: string | readonly string[];
   timeoutMs?: number;
   /**
-   * Try the `.venv` in the current working directory before the system Python. Default true.
+   * Try the `.venv` in the current working directory before the managed environment and the system Python. Default true.
    * Set false whenever the working directory is not trusted, as in an MCP server that a client starts
    * inside whatever project it has open: that interpreter would run with the user's rights.
    */
@@ -50,9 +51,11 @@ function candidates(opts: DiscoverOptions): string[][] {
   if (explicit) return [typeof explicit === "string" ? [explicit] : [...explicit]];
   const win = process.platform === "win32";
   const system = win ? [["py", "-3"], ["python"]] : [["python3"], ["python"]];
-  if (opts.projectVenv === false) return system;
+  const managed = managedPython();
+  const shared = [...(existsSync(managed) ? [[managed]] : []), ...system];
+  if (opts.projectVenv === false) return shared;
   const venv = win ? join(process.cwd(), ".venv", "Scripts", "python.exe") : join(process.cwd(), ".venv", "bin", "python");
-  return [...(existsSync(venv) ? [[venv]] : []), ...system];
+  return [...(existsSync(venv) ? [[venv]] : []), ...shared];
 }
 
 function isNotFound(e: unknown): boolean {
@@ -95,7 +98,7 @@ async function probe(python: string[], timeoutMs: number): Promise<Engine | "no_
 }
 
 export function findEngine(opts: DiscoverOptions = {}): Promise<Engine> {
-  const key = JSON.stringify([opts.python ?? null, process.env.OPENBOOKS_PYTHON ?? null, process.cwd(), opts.timeoutMs ?? 30_000, opts.projectVenv !== false]);
+  const key = JSON.stringify([opts.python ?? null, process.env.OPENBOOKS_PYTHON ?? null, openbooksHome(), process.cwd(), opts.timeoutMs ?? 30_000, opts.projectVenv !== false]);
   let p = cache.get(key);
   if (!p) {
     p = discover(opts);
@@ -129,9 +132,11 @@ async function discover(opts: DiscoverOptions): Promise<Engine> {
     return r;
   }
   if (!sawPython) {
-    const tried = opts.projectVenv === false ? "tried the system Python" : "tried the .venv in the working directory, then the system Python";
+    const tried = opts.projectVenv === false
+      ? "tried the Open Books environment, then the system Python"
+      : "tried the .venv in the working directory, the Open Books environment, then the system Python";
     throw new EngineError("python_not_found", `no Python interpreter was found (${tried})`,
-      "install Python 3.11 or newer, or set OPENBOOKS_PYTHON to an interpreter that has Open Books installed");
+      "install Python 3.11 or newer from https://www.python.org/downloads/, then run once: npx -y @lumeo_hq/openbooks setup");
   }
   throw new EngineError("engine_not_installed", "Python was found, but the Open Books engine is not installed in it", INSTALL_HINT);
 }

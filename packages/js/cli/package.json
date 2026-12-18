@@ -1,6 +1,6 @@
 {
   "name": "@lumeo_hq/openbooks",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "description": "Open Books: verify bank statements, settlements and tax documents and get one proven JSON per file, or a typed refusal. One package with the CLI, the typed library and the MCP server for AI agents.",
   "keywords": [
     "bank-statement",
@@ -33,6 +33,9 @@
     "directory": "cli"
   },
   "mcpName": "io.github.Sagexd08/openbooks-mcp",
+  "openbooks": {
+    "engine": "0.2"
+  },
   "type": "module",
   "bin": {
     "openbooks": "./dist/cli.js",

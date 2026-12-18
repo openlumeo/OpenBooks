@@ -55,13 +55,14 @@ npm install @lumeo_hq/openbooks
 Use an explicit interpreter path through `OPENBOOKS_PYTHON` in CI when the runner has more than one Python installation.
 </Tab>
 <Tab value="npm CLI">
-The npm CLI can install the Python engine with scan and model support through its install hook. For a global command:
+The npm CLI sets up its own Python environment for the engine, so you can skip step 2. For a global command:
 
 ~~~bash
 npm install -g @lumeo_hq/openbooks
+openbooks setup
 ~~~
 
-For a project-local command, run `npm install @lumeo_hq/openbooks` and invoke it with `npx openbooks`. If the install hook was skipped, run `openbooks install-engine --scan` (or prefix the command with `npx` for the local install) with your virtual environment active.
+`openbooks setup` creates a virtual environment in `~/.openbooks` (set `OPENBOOKS_HOME` to move it), installs the engine there and checks it on a built-in sample. It works even where the operating system refuses `pip install`. Add `--scan` for OCR and the model cross-check, which download PyTorch. The CLI and the MCP server find this environment on their own. For a project-local command, run `npm install @lumeo_hq/openbooks`, then `npx openbooks setup`.
 </Tab>
 </Tabs>
 

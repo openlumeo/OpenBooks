@@ -27,7 +27,7 @@ openbooks engine-info
 openbooks doctor --deep
 ~~~
 
-The npm CLI also accepts a file directly, with `run` implied. Use `statements run`, `gateways run`, or `tax run` to restrict allowed layouts. For a project-local install, prefix the commands with `npx`. `--json` writes a JSON array of result wrappers to stdout. `--out` additionally writes the underlying engine documents as individual JSON files.
+The npm CLI also accepts a file directly, with `run` implied. Use `statements run`, `gateways run`, or `tax run` to restrict allowed layouts. For a project-local install, prefix the commands with `npx`. Three setup commands help on a new machine: `openbooks setup` installs the engine in its own environment in `~/.openbooks` (add `--scan` for OCR and the model), `openbooks try` runs a built-in synthetic statement end to end, and `openbooks mcp-config --root <folder>` prints ready-to-paste settings that connect an AI agent through the MCP server. `--json` writes a JSON array of result wrappers to stdout. `--out` additionally writes the underlying engine documents as individual JSON files.
 </Tab>
 </Tabs>
 

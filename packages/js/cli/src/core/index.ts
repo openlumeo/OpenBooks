@@ -7,3 +7,4 @@ export type { EngineErrorKind } from "./errors.js";
 export { validateDocument, validateRefusal } from "./validate.js";
 export type { OpenBooksDocument, OpenBooksRefusal, Account, Batch, Transaction, Money, Evidence, Assertion } from "./generated/openbooks.js";
 export { run as runProcess, killTree, MAX_TIMEOUT_MS } from "./spawn.js";
+export { openbooksHome, managedEnvDir, managedPython, engineSeries, engineRequirement, isEngineInSeries, SETUP_COMMAND, SETUP_SCAN_COMMAND } from "./home.js";

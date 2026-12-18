@@ -29,10 +29,11 @@ The Python engine requires Python 3.11+. The npm package requires Node.js 20+. U
 
 ```bash
 npm i -g @lumeo_hq/openbooks      # or: npm i @lumeo_hq/openbooks   inside a project
+openbooks setup                   # one-time: the Python engine in ~/.openbooks, checked on a sample
 openbooks statement.csv --currency INR --opening 1000.00      # no subcommand needed (same as: openbooks run ...)
 ```
 
-The npm install hook installs `openbooks[scan]` (Python 3.11+) so PDF and image runs can use the model locally by default. Pass `--no-model` to skip the cross-check. If the install hook is skipped, run `openbooks install-engine --scan`. `openbooks doctor --deep` checks that the model actually loads.
+`openbooks setup` installs the Python engine (Python 3.11+) in its own environment in `~/.openbooks` and checks it on a built-in sample. Add `--scan` for scans, photos and the model cross-check, which PDF and image runs then use by default. Pass `--no-model` to skip the cross-check. `openbooks doctor --deep` checks that the model actually loads.
 
 **From a source checkout, one command, everything** (all Python packages, the engine service, the JS workspace and the web app):
 

@@ -19,4 +19,4 @@ export class EngineError extends Error {
   }
 }
 
-export const INSTALL_HINT = "pip install openbooks, then run: openbooks doctor";
+export const INSTALL_HINT = "run once: npx -y @lumeo_hq/openbooks setup (it creates its own Python environment in ~/.openbooks)";
