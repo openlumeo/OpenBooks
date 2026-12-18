@@ -9,6 +9,11 @@ export function Hero() {
     <section id="hero" aria-labelledby="hero-heading" className={styles.hero}>
       <div data-hero-lead className={styles.lead}>
         <div className={styles.leadIn}>
+          <Link href="/docs/npm-cli-quickstart" className={styles.eyebrow}>
+            <span className={styles.eyebrowTag}>New</span>
+            Open Books 0.3.0: set up with one command
+            <ArrowRight aria-hidden="true" size={14} strokeWidth={1.75} />
+          </Link>
           <h1 id="hero-heading" className={`t-display t-h1 ${styles.title}`}>
             <HeroFlip />
           </h1>

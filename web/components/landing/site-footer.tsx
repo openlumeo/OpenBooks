@@ -20,6 +20,11 @@ export function SiteFooter() {
               <h2 className={styles.heading}>Product</h2>
               <ul className={styles.list}>
                 <li>
+                  <Link href="/bank-statement-calculator" className={styles.link}>
+                    Balance calculator
+                  </Link>
+                </li>
+                <li>
                   <Link href="/app" className={styles.link}>
                     Workspace
                   </Link>

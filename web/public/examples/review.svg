@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="300" viewBox="0 0 340 300">
+  <rect x="16" y="16" width="324" height="284" rx="12" fill="#bcb1ea"/>
+  <rect x="8" y="8" width="324" height="284" rx="12" fill="#91dabb"/>
+  <rect width="324" height="284" rx="12" fill="#fffdf7"/>
+  <g font-family="Arial,sans-serif" fill="#183c31">
+    <text x="20" y="38" font-size="19" font-weight="700">Column check</text>
+    <path stroke="#b9cec4" d="M18 50H306M18 91H306"/>
+    <text x="20" y="76" font-size="13" font-weight="700">Description</text>
+    <text x="177" y="76" font-size="13" font-weight="700">Debit</text>
+    <text x="247" y="76" font-size="13" font-weight="700">Credit</text>
+    <text x="20" y="116" font-size="14">Travel</text>
+    <rect x="240" y="93" width="67" height="36" rx="5" fill="#ffe6bf"/>
+    <text x="262" y="116" font-size="16" font-weight="700">120</text>
+    <text x="20" y="158" font-size="13" fill="#52685f">Source row: Travel | Debit 120</text>
+    <text x="20" y="185" font-size="13" fill="#52685f">Extracted row: Travel | Credit 120</text>
+    <rect x="14" y="226" width="296" height="42" rx="6" fill="#ffe6bf"/>
+    <text x="26" y="253" font-size="16" fill="#753709" font-weight="700">Column mismatch - Check source</text>
+  </g>
+</svg>
