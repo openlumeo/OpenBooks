@@ -75,7 +75,8 @@ const VSCODE_ADD = `code --add-mcp '{"name":"${SERVER_NAME}","type":"stdio","com
 export const AGENT_CHAT_PROMPT = `set up Open Books — ${SITE_LLMS_URL}`;
 export const CHECK_PROMPT = "Run the Open Books doctor and tell me if my setup is healthy.";
 export const HEALTHY_TEXT = "A healthy install reports healthy: true and a released sample statement.";
-export const RUNTIME_TEXT = "Requires Node.js 20 or newer. The server runs with npx, so nothing else needs installing.";
+export const RUNTIME_TEXT =
+  "Requires Node.js 20 or newer and Python 3.11 or newer. Run npx -y @lumeo_hq/openbooks setup once to install the engine; the server itself runs with npx.";
 
 export const AGENTS: readonly AgentSetup[] = [
   {
