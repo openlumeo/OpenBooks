@@ -455,8 +455,10 @@ class UnverifiedWordBoxEngine(_CloudEngine):
 
 
 def register_all() -> None:
+    from .llamaparse import LlamaParseEngine
+
     register_engine("azure_docintel", AzureDocIntelEngine)
     register_engine("google_docai", GoogleDocAiEngine)
     register_engine("aws_textract", TextractEngine)
     register_engine("mistral_ocr", UnverifiedWordBoxEngine)
-    register_engine("llamaparse", UnverifiedWordBoxEngine)
+    register_engine("llamaparse", LlamaParseEngine)

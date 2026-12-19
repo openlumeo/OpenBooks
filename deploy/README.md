@@ -2,6 +2,23 @@
 
 For separate inference and website hosts, follow the [inference rollout](../docs/INFERENCE_ROLLOUT.md).
 
+## Worker and HTTP API release checks
+
+Use a clean checkout without developer dotenv files. The web package's Worker
+scripts clear OpenNext's generated environment module before publishing. Keep
+`fetch_redirect_error` enabled so authenticated engine calls reject redirects.
+Verify the Worker preview with `node deploy/smoke.mjs https://PREVIEW_HOST` before
+promoting it. Health alone does not exercise the database-backed limiter.
+Avoid rolling back to older bundles containing local environment values.
+
+For the v1 preview, apply `web/migrations/005_api_v1.sql` to an isolated PostgreSQL
+branch using the server role that owns the API tables and functions. Verify
+`001_rate_buckets.sql` is installed. Keep the database role server-only. Sign in
+at `/app/settings/api`, create a disposable key, submit the synthetic CSV, check
+usage, revoke the key and confirm the next usage query returns 401. The preview
+has no payment integration. Never run the migration against production as part
+of a Worker incident repair.
+
 Docker Compose runs Caddy, the Next.js website, and the Python engine on the same Linux host. The engine's port is private to the Compose network. The engine image includes the calibrated model and preloads EasyOCR's English weights during the build. The website waits for the engine to report that both are available.
 
 Point the website DNS record at the host and make ports 80 and 443 available to Caddy. With Docker Engine and the Compose plugin installed, run these commands from the repository root:

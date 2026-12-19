@@ -1,4 +1,15 @@
-# Open Books handoff (rung 1: more synthetic layout families; make the heads better)
+# Open Books handoff
+
+## Verification checkpoint, 2026-12-15
+
+- Layout-adaptive v3 scan extraction and bounded visual confirmation retain exact balance and source checks.
+- v1 challenge: the blind run at ea491f6 released 24/40 (0/16 on unseen layouts), 0 wrong. The later 40/40 rerun is a development-set fit, kept in `v3-challenge-results-dev-rerun.json`.
+- Synthetic v2 holdout: 5/20 clean and 10/20 degraded released, 0 wrong, but it is now a burned development set and only 2 of 10 adversarial refusals reached their intended check. Dates have no arithmetic invariant (open risk). Unseen-layout coverage is low.
+- Reproduce and inspect limitations in [v3-challenge.md](v3-challenge.md). Raw results are in `docs/evidence/`.
+- Bank-issued adjudicated holdout and production qualification remain outstanding.
+- Focused v3 suite passed 74 tests with exit 0. Root suite reported 294 passed, 8 skipped and 1 xfailed, then Windows exited with access violation `0xC0000005`. The same shutdown failure reproduces with v3 tests excluded. Native teardown investigation remains open.
+
+## Earlier handoff
 
 ## Rust port follow-up (2026-12-04)
 

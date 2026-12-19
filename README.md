@@ -132,7 +132,7 @@ A refusal is `{ "schema_version": "openbooks.v1", "status": "refused", "data": n
 | Refusal code | Meaning |
 |---|---|
 | `UNKNOWN_LAYOUT` | No known layout matches. Never guessed. |
-| `UNSUPPORTED_INPUT` | Wrong type, over 20 MB, scan with `--no-ocr`, `--model` without weights, and similar. |
+| `UNSUPPORTED_INPUT` | Wrong type, over the input limit (2 GiB core default, 4 GiB local CLI), scan with `--no-ocr`, `--model` without weights, and similar. |
 | `PARSE_ERROR` | A layout matched but a field could not be read unambiguously. |
 | `BALANCE_MISMATCH` | An assertion failed, or there is no independent balance evidence. |
 | `LOW_CONFIDENCE` | The typed heads disagree with, or cannot support, the rule-based reading. |
@@ -225,7 +225,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification by component.
 ```bash
 pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e server pytest hypothesis httpx
 OB_SLOW=1 python -m pytest -q tests packages/py/openbooks/tests server/tests   # full suite
-python tests/characterise/run.py verify              # behaviour frozen before the package split (868 results)
+python tests/characterise/run.py verify              # behaviour frozen before the package split (888 main and 88 PDF results)
 python scripts/family_baseline.py                   # unseen-family baseline
 python scripts/train_roles.py 1200 150 12 --out out/roles/candidate-01
 python scripts/verify_roles.py out/roles/candidate-01 --scans

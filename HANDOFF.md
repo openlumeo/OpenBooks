@@ -60,3 +60,33 @@
 ## 2026-12-09 scoped review agents
 
 Project roles: scoped-reviewer (read-only) and scoped-refactorer (workspace-write), GPT-6.2 Sol at low effort. Re-run the six-case reviewer check with python harness/bench/review_smoke.py. Initial run classified 3/3 seeded defects and 3/3 controls correctly. Repository-scale performance remains unmeasured. Risk-coverage candidate selection now streams its input.
+
+## 2026-12-12 v1 HTTP API
+
+- Added shared response request IDs across v1 handlers, including errors and rate limits. Run requests forward the same ID to the engine.
+- Deduplicated usage and billing reads; API settings display actionable server errors with request IDs. HTTP API docs describe IDs and Idempotency-Key behavior (24-hour retention, 409 responses, no response replay).
+- Focused web tests: request ID, v1 run, and key lifecycle suites pass (10 tests); TypeScript typecheck passes.
+
+## 2026-12-14 • opt-in chain experiment
+
+- See [audit, evidence and release gates](docs/v3-chain.md). Root pytest 262 passed, 9 skipped, 1 expected failure. Local synthetic Tesseract retry passed.
+- Frozen 20-scan native and Tesseract baselines both refused all. No v3 document coverage claim. No deployment or training.
+- Reconcile the separate feat/v3-closed-loop worktree before integration. Next build independently checked page-to-cell extraction and PDF quarantine. Keep the flag off.
+
+## 2026-12-14 • full-scan development benchmark
+
+- [Results and usage](docs/v3-scans.md). Ported the other worktree's CSV and command behavior into the active checked solver. Left its files intact.
+- Both research PDFs reviewed. Image-only preflight, two INR layouts, blind retries and per-row scoring implemented. Python suite 284 passed, 9 skipped, 1 expected failure.
+- 19/20 exact financial projections and 3,246/3,254 exact rows. All 20 refused. All 20 label sets have nonzero net residuals, with 448 broken transitions.
+- Preserve this negative corpus. Obtain separately reconciled positive statements before measuring safe coverage. Keep v3 offline and disabled by default.
+
+## 2026-12-14 • independent positive and refusal controls
+
+- [Two-cohort benchmark](docs/v3-cohorts.md). Frozen synthetic positives released 20/20 with zero wrong, 590/590 rows. Original 20 refused as required with 54 blind rereads.
+- Run scripts/v3_positive.py before scripts/v3_benchmark.py --cohort positive. Use --cohort refusal for Agami. No changes to recognizer, gate thresholds or production.
+- Positive controls cover two known layouts. Independent real-document validation remains open.
+
+## 2026-12-14 • frozen challenge v1
+
+- [Paired benchmark](docs/v3-challenge.md). 24/40 valid renderings released exactly, 0 wrong. All ten integrity negatives refused. 4/4 eligible OCR refusals recovered, three corrected rows and one confirmation.
+- Four unseen families failed column mapping on all 16 renderings. Keep this snapshot frozen. Use new template families for validation after layout work.

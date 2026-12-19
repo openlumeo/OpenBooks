@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
       { source: "/mcp", destination: "/docs/mcp", permanent: true },
     ];
   },
+  async rewrites() {
+    return [{ source: "/AGENTS.md", destination: "/agents.md" }];
+  },
   async headers() {
     return [
       {
@@ -35,6 +38,20 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Content-Security-Policy", value: CSP },
         ],
+      },
+      {
+        source: "/",
+        headers: [{
+          key: "Link",
+          value: [
+            '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+            '</openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
+            '</docs>; rel="service-doc"; type="text/html"',
+            '</.well-known/agent-skills/index.json>; rel="agent-skills"; type="application/json"',
+            '</.well-known/ard.json>; rel="ard"; type="application/json"',
+            '</agents.md>; rel="alternate"; type="text/markdown"',
+          ].join(", "),
+        }],
       },
     ];
   },

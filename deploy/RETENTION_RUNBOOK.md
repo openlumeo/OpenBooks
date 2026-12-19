@@ -2,6 +2,17 @@
 
 Background and design are in [the handoff guide](RETENTION_HANDOFF.md). Every secret named here belongs in the deployment secret store, on the engine only.
 
+## Two-VPS production checkpoint (2026-12-12)
+
+The expiry timer runs on the inference VPS. Its service invokes
+`docker exec openbooks-ocr-upload python -m openbooks_server.retention`.
+The ingress VPS retains a stopped rollback container named `openbooks-upload-engine`.
+Keep the ingress timer disabled. When reinstalling the template below, substitute
+the live upload container name before starting the service. Verify a scheduled
+run with `systemctl show openbooks-originals-expiry.service -p Result -p ExecMainExitTimestamp`.
+Check the database for expired, undeleted rows. A zero-row run verifies scheduling
+and database access only. Test object deletion with disposable storage.
+
 ## Enable
 
 1. Apply `web/migrations/004_retained_originals.sql` to the retention database. Give the engine's database role `select`, `insert` and `update` on `retained_originals`.

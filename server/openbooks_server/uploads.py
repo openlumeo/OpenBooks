@@ -22,11 +22,12 @@ FREE_SPACE_RESERVE = 256 << 20
 
 
 class Upload:
-    def __init__(self, run: Run, file_field: bytes, fields: set[bytes], max_files: int) -> None:
+    def __init__(self, run: Run, file_field: bytes, fields: set[bytes], max_files: int, field_limit: int = FORM_BYTES // 4) -> None:
         self.run = run
         self.file_field = file_field
         self.fields = fields
         self.max_files = max_files
+        self.field_limit = field_limit
         self.values: dict[bytes, str] = {}
         self.output: BinaryIO | None = None
         self.path: Path | None = None
@@ -74,7 +75,7 @@ class Upload:
         count = end - start
         self.size += count
         if self.output is None:
-            if self.size > FORM_BYTES // 4:
+            if self.size > self.field_limit:
                 raise HTTPException(413, "multipart field is too large")
             self.value.extend(data[start:end])
             return
@@ -100,7 +101,7 @@ class Upload:
         self.ended = True
 
 
-async def stage_multipart(request: Request, run: Run, *, roles: bool = False) -> dict[bytes, str]:
+async def stage_multipart(request: Request, run: Run, *, roles: bool = False, office: bool = False) -> dict[bytes, str]:
     content_type = request.headers.get("content-type", "")
     if not content_type:
         return {}
@@ -108,8 +109,9 @@ async def stage_multipart(request: Request, run: Run, *, roles: bool = False) ->
     boundary = params.get(b"boundary", b"")
     if media != b"multipart/form-data" or not 0 < len(boundary) <= 70:
         raise HTTPException(400, "expected multipart/form-data with a valid boundary")
-    upload = Upload(run, b"file" if roles else b"files", {b"params"} if roles else {b"params", b"file_params"},
-                    1 if roles else MAX_FILES)
+    single = roles or office
+    upload = Upload(run, b"file" if single else b"files", {b"params"} if single else {b"params", b"file_params"},
+                    1 if single else MAX_FILES, 8 * FORM_BYTES if office else FORM_BYTES // 4)
     parser = MultipartParser(boundary, {
         "on_part_begin": upload.begin, "on_part_data": upload.data, "on_part_end": upload.part_end,
         "on_header_field": lambda *args: upload.header_fragment(upload.header_name, *args),
@@ -120,7 +122,7 @@ async def stage_multipart(request: Request, run: Run, *, roles: bool = False) ->
     try:
         async for chunk in request.stream():
             received += len(chunk)
-            if received > MAX_BYTES + FORM_BYTES:
+            if received > MAX_BYTES + (8 * FORM_BYTES if office else FORM_BYTES):
                 raise HTTPException(413, "multipart request exceeds the upload limit")
             await to_thread.run_sync(parser.write, chunk)
         parser.finalize()

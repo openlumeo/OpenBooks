@@ -34,10 +34,21 @@ def test_ragged_digit_grouping_is_refused_not_reinterpreted(n):
         to_dec(ragged, "t")
 
 
-@given(st.text(max_size=12).filter(lambda s: s.strip() and not any(c in s for c in "0123456789")))
-def test_text_with_no_digits_is_never_a_number(s):
+@given(st.text(max_size=12).filter(lambda s: s.strip() and not any(c.isdecimal() for c in s)))
+def test_text_with_no_decimal_digits_is_never_a_number(s):
     with pytest.raises(Refusal):
         to_dec(s, "t")
+
+
+@pytest.mark.parametrize("text, expect", [
+    ("٥٠٠.00", "500.00"),
+    ("१,२३४.५०", "1234.50"),
+    ("১,০০,০০০.৫০", "100000.50"),
+    ("５００.００", "500.00"),
+    ("(５००)", "-500"),
+])
+def test_decimal_digits_of_any_script_read_as_their_exact_value(text, expect):
+    assert to_dec(text, "t") == Decimal(expect)
 
 
 @given(st.integers(0, 10**9), st.sampled_from(["INR", "USD", "EUR", "JPY", "KWD"]))

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ibm-granite/granite-docling-v2-500m",
+    "revision": "5c755096c2bda47ca448794fb842f758dd959a58",
+    "declared_license": "apache-2.0",
+    "file": "model.safetensors",
+    "sha256": "eb24074394103f012c7286c221bcc44bd90724b1d0ee7a592efb205cdeac8338",
+    "bytes": 1153217716
+  },
+  {
+    "id": "PaddlePaddle/PaddleOCR-VL-1.8",
+    "revision": "104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5",
+    "declared_license": "apache-2.0",
+    "file": "model.safetensors",
+    "sha256": "f81de9c1db9fa5efcc0e7b330ae139303293706c071bbaeea2b0e8cd21c66b61",
+    "bytes": 1917255968
+  }
+]

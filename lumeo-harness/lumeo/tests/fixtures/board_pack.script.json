@@ -1,0 +1,50 @@
+[
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {"type": "tool_use", "id": "toolu_01", "name": "document_ops", "input": {"format": "docx", "ops": ["insert_paragraph"]}}
+    ]
+  },
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_02",
+        "name": "create_docx",
+        "input": {
+          "path": "memo.docx",
+          "ops": [{"op": "insert_paragraph", "after": "p1", "text": "Q4 board memo: revenue ahead of plan, costs within budget."}]
+        }
+      }
+    ]
+  },
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {"type": "tool_use", "id": "toolu_03", "name": "document_ops", "input": {"format": "xlsx", "ops": ["set", "set_formula"]}}
+    ]
+  },
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_04",
+        "name": "create_xlsx",
+        "input": {
+          "path": "budget.xlsx",
+          "sheets": ["Budget"],
+          "ops": [
+            {"op": "set", "target": "Budget!A1", "value": "Total"},
+            {"op": "set_formula", "target": "Budget!B1", "formula": "=1+2"}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "stop_reason": "end_turn",
+    "content": [{"type": "text", "text": "Created the memo and the budget workbook. Both verified."}]
+  }
+]
