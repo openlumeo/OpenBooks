@@ -126,11 +126,14 @@ describe("authentication", () => {
 });
 
 describe("origin, method and path checks", () => {
-  it.each(["https://evil.example", "http://localhost.evil.example", "http://127.0.0.2:3000", "null", "not a url"])("returns 403 for origin %s", async (origin) => {
+  it.each([
+    "https://evil.example", "http://localhost.evil.example", "http://127.0.0.2:3000", "null", "not a url",
+    "ftp://localhost", "http://localhost/path", "http://user@localhost", "http://localhost:65536",
+  ])("returns 403 for origin %s", async (origin) => {
     expect((await send({ headers: { ...auth(), Origin: origin } })).status).toBe(403);
   });
 
-  it.each(["http://localhost:3000", "http://127.0.0.1:8080"])("allows origin %s", async (origin) => {
+  it.each(["https://localhost", "http://localhost:3000", "http://127.0.0.1:8080"])("allows origin %s", async (origin) => {
     expect((await send({ headers: { ...auth(), Origin: origin } })).status).toBe(200);
   });
 
@@ -154,7 +157,7 @@ describe("origin, method and path checks", () => {
 });
 
 describe("host check", () => {
-  it.each(["evil.example", "localhost.evil.example", "127.0.0.2"])("returns 403 for host %s", async (host) => {
+  it.each(["evil.example", "localhost.evil.example", "127.0.0.2", "localhost/path", "user@localhost"])("returns 403 for host %s", async (host) => {
     const status = await new Promise<number>((resolve, reject) => {
       const req = request(
         { host: "127.0.0.1", port: server.port, path: "/mcp", method: "POST", headers: { ...auth(), Host: `${host}:${server.port}`, "Content-Type": "application/json", Accept: ACCEPT } },

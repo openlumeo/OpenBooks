@@ -21,7 +21,6 @@ const MCP_PATH = "/mcp";
 const HOST = "127.0.0.1";
 const TOKEN_PATTERN = /^[\x21-\x7e]+$/;
 const BEARER_PATTERN = /^Bearer (.+)$/;
-const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1"]);
 
 class HttpFailure extends Error {
   constructor(readonly status: number, message: string, readonly headers: Record<string, string> = {}) {
@@ -44,28 +43,20 @@ function sendFailure(res: ServerResponse, failure: HttpFailure): void {
   sendJson(res, failure.status, { error: failure.message }, failure.headers);
 }
 
+function isLocalAuthority(value: string): boolean {
+  const match = /^(?:localhost|127\.0\.0\.1)(?::([0-9]{1,5}))?$/i.exec(value);
+  return match !== null && (match[1] === undefined || Number(match[1]) <= 65535);
+}
+
+function checkHost(req: IncomingMessage): void {
+  if (!isLocalAuthority(req.headers.host ?? "")) throw new HttpFailure(403, "Host is not allowed.");
+}
+
 function checkOrigin(req: IncomingMessage): void {
   const origin = req.headers.origin;
   if (origin === undefined) return;
-  let host: string;
-  try {
-    host = new URL(origin).hostname;
-  } catch {
-    throw new HttpFailure(403, "Origin is not allowed.");
-  }
-  if (!LOCAL_HOSTS.has(host)) throw new HttpFailure(403, "Origin is not allowed.");
-}
-
-/** Refuse a Host other than localhost, so a DNS-rebinding page cannot reach the server by name. */
-function checkHost(req: IncomingMessage): void {
-  const header = req.headers.host;
-  let host: string;
-  try {
-    host = new URL(`http://${header ?? ""}`).hostname;
-  } catch {
-    throw new HttpFailure(403, "Host is not allowed.");
-  }
-  if (header === undefined || !LOCAL_HOSTS.has(host)) throw new HttpFailure(403, "Host is not allowed.");
+  const authority = /^https?:\/\/(.+)$/i.exec(origin)?.[1];
+  if (!authority || !isLocalAuthority(authority)) throw new HttpFailure(403, "Origin is not allowed.");
 }
 
 function tokenMatches(presented: string, expected: string): boolean {
