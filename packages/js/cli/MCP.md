@@ -135,6 +135,7 @@ OPENBOOKS_MCP_TOKEN="<at least 32 ASCII characters>" npx -y -p @lumeo_hq/openboo
 
 - `OPENBOOKS_MCP_TOKEN` is required and must be at least 32 ASCII characters. Generate a random value and keep it in your secret store.
 - The server listens on localhost only. Reach it from another machine through an SSH tunnel or an authenticated gateway that you manage.
+- Use `localhost` or `127.0.0.1` for the Host header, optionally with a port. If supplied, Origin must be an HTTP or HTTPS origin on one of those hosts, without credentials, paths, queries or fragments.
 - Clients send the token as an `Authorization: Bearer` header. The endpoint path is `/mcp`.
 
 ## Limits
