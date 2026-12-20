@@ -460,6 +460,18 @@
   .run-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
 
   .refusal { display: flex; flex-direction: column; gap: 10px; }
+  .review-panel, .review-scratchpad { display: grid; gap: 10px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .review-panel { border-block-start: 1px solid var(--hairline-soft); padding-top: 14px; }
+  .review-panel-actions, .review-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+  .review-fields label { display: grid; gap: 4px; min-width: 0; flex: 1 1 150px; }
+  .review-fields input { width: 100%; min-width: 0; padding: 8px; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--text-muted); border-radius: 6px; }
+  .review-region { margin: 0; font-size: 13px; }
+  .review-page { position: relative; max-width: 360px; margin-block: 8px; border: 1px solid var(--text-muted); }
+  .review-page:not(:has(img)) { width: min(140px, 100%); aspect-ratio: 0.75; }
+  .review-page img { display: block; width: 100%; }
+  .review-page span { position: absolute; outline: 2px solid #b63c13; box-shadow: 0 0 0 4px white; background: #ffbf0033; }
+  .review-status { border-inline-start: 3px solid currentColor; padding-left: 8px; }
+  .review-status--ok { border-color: var(--accent); }
   .refusal-meaning { font-size: 14px; color: var(--text); }
   .refusal-msg {
     font-family: var(--font-mono);

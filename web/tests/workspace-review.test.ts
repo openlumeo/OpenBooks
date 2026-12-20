@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { formatCents, parseCents, reconcileCorrections, REVIEW_ACTIONS, reviewReasonLabel } from "@/lib/workspace/review";
 import type { RefusalCode } from "@/lib/types";
+import { reviewRegion } from "@/lib/workspace/review";
+
+it("validates amount grouping and source positions", () => {
+  expect(parseCents("12,34")).toBeNull();
+  expect(parseCents("1,23,456.78")).toBe(12345678n);
+  expect(reviewRegion("page 2: OCR confidence low [region 250,100,500,200]")).toEqual({page:2,left:2.5,top:1,width:2.5,height:1});
+  expect(reviewRegion("page 2: OCR confidence low [region 250,100,500,10001]")).toBeNull();
+  expect(reviewRegion("page 2: OCR confidence low [region 500,100,250,200]")).toBeNull();
+});
 
 const ALL_CODES: RefusalCode[] = [
   "UNKNOWN_LAYOUT",

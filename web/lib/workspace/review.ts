@@ -71,7 +71,11 @@ const DECIMAL_RE = /^([+-])?(\d+)(?:\.(\d{1,2}))?$/;
 
 /** Parse a signed decimal money string into exact integer cents (no floating point). */
 export function parseCents(raw: string): bigint | null {
-  const cleaned = raw.trim().replaceAll(",", "");
+  const value = raw.trim();
+  if (value.length > 64) return null;
+  if (value.includes(",") && !/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(value)
+    && !/^[+-]?\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?$/.test(value)) return null;
+  const cleaned = value.replaceAll(",", "");
   const m = DECIMAL_RE.exec(cleaned);
   if (!m) return null;
   const sign = m[1] === "-" ? -1n : 1n;
@@ -123,4 +127,12 @@ export function reviewReasonLabel(code: RefusalCode, message: string): string | 
     return "AMBIGUOUS_LAYOUT";
   }
   return null;
+}
+
+export function reviewRegion(message: string) {
+  const match = /^page ([1-9]\d{0,4}): OCR confidence .* \[region (\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})\]$/.exec(message);
+  if (!match) return null;
+  const [, page, left, top, right, bottom] = match.map(Number);
+  if (right! > 10000 || bottom! > 10000 || left! >= right! || top! >= bottom!) return null;
+  return { page, left: left! / 100, top: top! / 100, width: (right! - left!) / 100, height: (bottom! - top!) / 100 };
 }

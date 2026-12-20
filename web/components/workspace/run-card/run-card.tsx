@@ -163,6 +163,9 @@ export function RunCard({
               />
             )}
             <ReviewPanel
+              key={doc.error.file_sha256 + doc.error.message}
+              source={sourceFile}
+              onAttach={onAttach}
               code={doc.error.code}
               message={doc.error.message}
               available={available}

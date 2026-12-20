@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { reviewRegion } from "@/lib/workspace/review";
 import { RotateCw } from "lucide-react";
 import { REVIEW_ACTIONS, reconcileCorrections, reviewReasonLabel, type ReviewRow } from "@/lib/workspace/review";
 import type { RefusalCode } from "@/lib/types";
 
 export function ReviewPanel({
+  source, onAttach,
   code,
   message,
   available,
@@ -13,12 +15,23 @@ export function ReviewPanel({
   onRerun,
 }: {
   code: RefusalCode;
+  source: File | undefined;
+  onAttach: () => void;
   message: string;
   available: boolean;
   disabled: boolean;
   onRerun: () => void;
 }) {
   const action = REVIEW_ACTIONS[code];
+  const region = code === "LOW_CONFIDENCE" ? reviewRegion(message) : null;
+  const [preview, setPreview] = useState("");
+  const showImage = region?.page === 1 && source && /^image\/(png|jpeg)$/.test(source.type);
+  useEffect(() => {
+    if (!showImage || !source) return;
+    const url = URL.createObjectURL(source);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [source, showImage]);
   const reason = reviewReasonLabel(code, message);
   const [open, setOpen] = useState(false);
   const [opening, setOpening] = useState("");
@@ -39,8 +52,18 @@ export function ReviewPanel({
       <p className="review-panel-line">
         <b>Release condition:</b> {action.releaseCondition}
       </p>
+      {region && (
+        <figure className="review-region">
+          <div className="review-page">
+            {showImage && preview && <img src={preview} alt="Original statement" />}
+            <span style={{ left: region.left + "%", top: region.top + "%", width: region.width + "%", height: region.height + "%" }} />
+          </div>
+          <figcaption>Page {region.page} · {showImage ? "Check the highlighted cell" : "Cell location on the original page (diagram)"}</figcaption>
+        </figure>
+      )}
       <div className="review-panel-actions">
-        <button type="button" className="btn btn-ghost btn-xs" onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="btn btn-ghost btn-xs" disabled={disabled} onClick={onAttach}>Attach corrected file</button>
+        <button type="button" className="btn btn-ghost btn-xs" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? "Hide check" : "Check reconciliation"}
         </button>
         {available && (
@@ -64,12 +87,12 @@ export function ReviewPanel({
               <input value={closing} onChange={(e) => setClosing(e.target.value)} placeholder="0.00" inputMode="decimal" />
             </label>
             <label>
-              <span>Signed adjustment</span>
+              <span>Net change (signed)</span>
               <input value={delta} onChange={(e) => setDelta(e.target.value)} placeholder="+0.00 / -0.00" inputMode="decimal" />
             </label>
           </div>
           {check && (
-            <p className={check.ok ? "review-status review-status--ok" : "review-status review-status--bad"}>
+            <p role="status" className={check.ok ? "review-status review-status--ok" : "review-status review-status--bad"}>
               {check.error
                 ? check.error
                 : check.ok
