@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, parseCents, reconcileCorrections, REVIEW_ACTIONS, reviewReasonLabel } from "@/lib/workspace/review";
+import { formatCents, parseCents, reconcileCorrections, REVIEW_ACTIONS, reviewReasonLabel, reviewRegion } from "@/lib/workspace/review";
 import type { RefusalCode } from "@/lib/types";
-import { reviewRegion } from "@/lib/workspace/review";
 
 it("validates amount grouping and source positions", () => {
   expect(parseCents("12,34")).toBeNull();
@@ -64,5 +63,22 @@ describe("workspace review guidance and exact reconciliation", () => {
     ]);
     expect(bad.ok).toBe(false);
     expect(bad.error).toContain("Bad cell");
+  });
+
+  it("parses normalized regions on both LOW_CONFIDENCE and PARSE_ERROR messages", () => {
+    expect(reviewRegion("page 5: a line with amounts is not a transaction row [region 2000,500,7667,650]")).toEqual({
+      page: 5,
+      left: 20,
+      top: 5,
+      width: 56.67,
+      height: 1.5,
+    });
+    expect(reviewRegion("page 2: OCR confidence below 0.3 on amount [region 5000,250,5667,375]")).toEqual({
+      page: 2,
+      left: 50,
+      top: 2.5,
+      width: 6.67,
+      height: 1.25,
+    });
   });
 });

@@ -130,7 +130,7 @@ export function reviewReasonLabel(code: RefusalCode, message: string): string | 
 }
 
 export function reviewRegion(message: string) {
-  const match = /^page ([1-9]\d{0,4}): OCR confidence .* \[region (\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})\]$/.exec(message);
+  const match = /^page ([1-9]\d{0,4}): .* \[region (\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})\]$/.exec(message);
   if (!match) return null;
   const [, page, left, top, right, bottom] = match.map(Number);
   if (right! > 10000 || bottom! > 10000 || left! >= right! || top! >= bottom!) return null;

@@ -300,6 +300,13 @@ def _money_tokens(line: list[Word]) -> list[Word]:
     return out
 
 
+def _region_tag(box, anchor) -> str:
+    sizes = (anchor.pw, anchor.ph) * 2
+    if all(0 <= pos <= size and size > 0 for pos, size in zip(box, sizes)) and box[0] < box[2] and box[1] < box[3]:
+        return " [region " + ",".join(str(round(10000 * pos / size)) for pos, size in zip(box, sizes)) + "]"
+    return ""
+
+
 def _direction(line: list[Word], aw: Word, cols) -> str:
     sfx = re.search(r"(Dr|Cr)$", aw.text, re.I)
     kinds = set()
@@ -312,12 +319,12 @@ def _direction(line: list[Word], aw: Word, cols) -> str:
             marker = marker.strip("|")
         if marker in _IND:
             if w.conf is not None and w.conf < OCR_MIN_MONEY_CONF:
-                raise Refusal("LOW_CONFIDENCE", f"page {aw.page}: low OCR confidence on debit/credit marker")
+                raise Refusal("LOW_CONFIDENCE", f"page {aw.page}: low OCR confidence on debit/credit marker{_region_tag((w.x0, w.y0, w.x1, w.y1), w)}")
             kinds.add(_IND[marker])
     if sfx:
         kinds.add(_IND[sfx.group(1).lower()])
     if len(kinds) != 1:
-        raise Refusal("PARSE_ERROR", f"page {aw.page}: the debit/credit marker next to {aw.text!r} is missing or ambiguous")
+        raise Refusal("PARSE_ERROR", f"page {aw.page}: the debit/credit marker next to {aw.text!r} is missing or ambiguous{_region_tag((aw.x0, aw.y0, aw.x1, aw.y1), aw)}")
     return kinds.pop()
 
 
@@ -455,7 +462,7 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
             def role_fn(w, c=cols, r=roles):
                 role = assign_column(w, c, r)
                 if role != _near(w, c, r):
-                    raise Refusal("LOW_CONFIDENCE", f"page {w.page}: ambiguous financial column")
+                    raise Refusal("LOW_CONFIDENCE", f"page {w.page}: ambiguous financial column{_region_tag((w.x0, w.y0, w.x1, w.y1), w)}")
                 return role
         else:
             model_used = True
@@ -480,7 +487,8 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
                 assigned += got
             elif money:
                 if not re.match(r"\s*(total|brought forward|carried forward|b/f|c/f)\b", text, re.I):
-                    raise Refusal("PARSE_ERROR", f"page {ln[0].page}: a line with amounts is not a transaction row")
+                    row_box = (min(w.x0 for w in ln), min(w.y0 for w in ln), max(w.x1 for w in ln), max(w.y1 for w in ln))
+                    raise Refusal("PARSE_ERROR", f"page {ln[0].page}: a line with amounts is not a transaction row{_region_tag(row_box, ln[0])}")
             else:
                 words = [w for w in ln if lo <= w.cx <= hi]
                 if words:
@@ -560,10 +568,7 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
                         )
                         # An independent read informs review but cannot override the primary confidence gate.
                         detail = f" (local second read: {check.status})"
-                    sizes = (anchor.pw, anchor.ph) * 2
-                    if all(0 <= pos <= size and size > 0 for pos, size in zip(box, sizes)):
-                        coords = ",".join(str(round(10000 * pos / size)) for pos, size in zip(box, sizes))
-                        detail += f" [region {coords}]"
+                    detail += _region_tag(box, anchor)
                     raise Refusal("LOW_CONFIDENCE", f"page {number}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}{detail}")
     receipt_method = "ocr" if method == "ocria" else method
     full_method = receipt_method + ("+model" if model_used else "")

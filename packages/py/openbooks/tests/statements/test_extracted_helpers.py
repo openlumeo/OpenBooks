@@ -470,3 +470,13 @@ def test_column_disagreement_refuses_in_extraction():
     page = [replace(token, x0=285, x1=440) if token.text == "10.00" else token for token in page]
     with pytest.raises(Refusal, match="ambiguous financial column"):
         pdf_front.extract_statement([page], Params(currency="INR", date_order="dmy"), "ocria")
+
+
+def test_parse_error_row_attaches_normalized_region():
+    page = [replace(token, pw=600, ph=800) for token in header_line() + [
+        Word("Mystery", 120, 40, 200, 52, 1, 0.99, 600, 800),
+        Word("12.34", 400, 40, 460, 52, 1, 0.99, 600, 800),
+    ]]
+    with pytest.raises(Refusal, match=r"a line with amounts is not a transaction row \[region 2000,500,7667,650\]") as exc:
+        pdf_front.extract_statement([page], Params(currency="INR", date_order="dmy"), "ocria")
+    assert exc.value.code == "PARSE_ERROR"
