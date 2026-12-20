@@ -46,6 +46,43 @@ def _near(w: Word, cols: dict[str, Word], roles: tuple[str, ...]) -> str:
     return min(roles, key=lambda r: min(abs(w.cx - cols[r].cx), abs(w.x1 - cols[r].x1)))
 
 
+def column_bounds(cols: dict[str, Word], roles: tuple[str, ...], page_width: float | None = None) -> dict[str, tuple[float, float]]:
+    """Horizontal [x0, x1] intervals derived from sorted header anchor midpoints."""
+    present = sorted((r for r in roles if r in cols), key=lambda r: cols[r].cx)
+    if not present:
+        return {}
+    bounds: dict[str, tuple[float, float]] = {}
+    for i, role in enumerate(present):
+        left = 0.0 if i == 0 else (cols[present[i - 1]].x1 + cols[role].x0) / 2.0
+        right = (page_width if page_width is not None else float("inf")) if i == len(present) - 1 else (cols[role].x1 + cols[present[i + 1]].x0) / 2.0
+        bounds[role] = (left, right)
+    return bounds
+
+
+def assign_column(w: Word, cols: dict[str, Word], roles: tuple[str, ...]) -> str:
+    """Assign a word to a role using header midpoint intervals, falling back to nearest anchor."""
+    bounds = column_bounds(cols, roles, getattr(w, "pw", None))
+    for role, (lo, hi) in bounds.items():
+        if lo <= w.cx < hi:
+            return role
+    return _near(w, cols, roles)
+
+
+def find_headers(lines: list[list[Word]]) -> list[tuple[int, tuple[str, dict[str, Word]]]]:
+    """Return every candidate header line on a page with its (mode, cols)."""
+    return [(i, h) for i, ln in enumerate(lines) if (h := _header_cols(ln))]
+
+
+def layout_review_reason(lines: list[list[Word]]) -> str | None:
+    """Distinguish multiple header candidates (AMBIGUOUS_LAYOUT) from a missing header without altering error codes."""
+    count = len(find_headers(lines))
+    if count > 1:
+        return "AMBIGUOUS_LAYOUT"
+    if count == 0:
+        return "MISSING_HEADER"
+    return None
+
+
 def find_header(lines: list[list[Word]]):
     """(line index, (mode, cols)) of the first line that is a table header, or None."""
     return next(((i, h) for i, ln in enumerate(lines) if (h := _header_cols(ln))), None)

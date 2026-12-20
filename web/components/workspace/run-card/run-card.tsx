@@ -12,6 +12,7 @@ import { AssertionsTab } from "./assertions-tab";
 import { EvidenceTab } from "./evidence-tab";
 import { JsonTab, docText } from "./json-tab";
 import { RefusalFix } from "./refusal-fix";
+import { ReviewPanel } from "./review-panel";
 import { ModelReading } from "./model-reading";
 
 type Tab = "data" | "checks" | "evidence" | "json";
@@ -161,6 +162,13 @@ export function RunCard({
                 onAttach={onAttach}
               />
             )}
+            <ReviewPanel
+              code={doc.error.code}
+              message={doc.error.message}
+              available={available}
+              disabled={recoveryDisabled}
+              onRerun={() => onRerun(file.index, {})}
+            />
           </div>
         )}
 
