@@ -301,10 +301,20 @@ def _money_tokens(line: list[Word]) -> list[Word]:
 
 def _direction(line: list[Word], aw: Word, cols) -> str:
     sfx = re.search(r"(Dr|Cr)$", aw.text, re.I)
+    kinds = set()
+    for w in line:
+        if abs(w.cx - cols.get("ind", aw).cx) >= 60:
+            continue
+        marker = w.text.lower()
+        # OCR can attach a vertical table rule to a marker in the indicator column.
+        if "ind" in cols and w.conf is not None:
+            marker = marker.strip("|")
+        if marker in _IND:
+            if w.conf is not None and w.conf < OCR_MIN_MONEY_CONF:
+                raise Refusal("LOW_CONFIDENCE", f"page {aw.page}: low OCR confidence on debit/credit marker")
+            kinds.add(_IND[marker])
     if sfx:
-        return _IND[sfx.group(1).lower()]
-    near = [w for w in line if w.text.lower() in _IND and abs(w.cx - (cols["ind"].cx if "ind" in cols else aw.cx)) < 60]
-    kinds = {_IND[w.text.lower()] for w in near}
+        kinds.add(_IND[sfx.group(1).lower()])
     if len(kinds) != 1:
         raise Refusal("PARSE_ERROR", f"page {aw.page}: the debit/credit marker next to {aw.text!r} is missing or ambiguous")
     return kinds.pop()

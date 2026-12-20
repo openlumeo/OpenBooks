@@ -324,3 +324,30 @@ def test_a_scan_without_the_ocr_extra_is_an_engine_problem_with_an_install_hint(
         process(f, INR, strict=True)
     doc = process(f, Params(currency="INR", ocr=False), strict=True)
     assert doc["status"] == "refused" and doc["error"]["code"] == "UNSUPPORTED_INPUT"
+
+
+def test_amount_suffix_must_agree_with_indicator_column():
+    from openbooks.statements.pdf_front import _direction
+
+    amount = Word("100.00Dr", 200, 0, 250, 10, 1)
+    marker = Word("CR", 100, 0, 115, 10, 1)
+    cols = {"ind": Word("Dr/Cr", 100, 20, 115, 30, 1)}
+    with pytest.raises(Refusal, match="ambiguous"):
+        _direction([marker, amount], amount, cols)
+    assert _direction([amount], amount, cols) == "debit"
+    assert _direction([Word("DR", 100, 0, 115, 10, 1), amount], amount, cols) == "debit"
+
+
+@pytest.mark.parametrize("token,expected", [("|DR", "debit"), ("CR|", "credit"), ("|CR|", "credit")])
+def test_ocr_indicator_table_rule(token, expected):
+    from openbooks.statements.pdf_front import _direction
+
+    amount = Word("100.00", 200, 0, 250, 10, 1)
+    cols = {"ind": Word("Dr/Cr", 100, 20, 115, 30, 1)}
+    marker = Word(token, 100, 0, 115, 10, 1, 0.95)
+    assert _direction([marker, amount], amount, cols) == expected
+    with pytest.raises(Refusal, match="confidence"):
+        _direction([Word(token, 100, 0, 115, 10, 1, 0.1), amount], amount, cols)
+    for invalid in (Word(token, 100, 0, 115, 10, 1), Word("DR|CR", 100, 0, 115, 10, 1, 0.95)):
+        with pytest.raises(Refusal, match="ambiguous"):
+            _direction([invalid, amount], amount, cols)
