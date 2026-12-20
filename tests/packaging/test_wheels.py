@@ -54,6 +54,8 @@ STATEMENTS_FILES = {
     "__init__.py",
     "assets.py",
     "calibration.py",
+    "cell_verify.py",
+    "dataset_split.py",
     "cdm.py",
     "encoder.py",
     "frontend.py",
