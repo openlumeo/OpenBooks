@@ -23,13 +23,12 @@ from openbooks.statements.ocr_providers import (
     tesseract_available,
 )
 from openbooks.statements.pdf_words import _EU, _MONEY, Word, _date_spans, _lines
-from openbooks.statements.scan_decimals import _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
+from openbooks.statements.scan_decimals import OCR_MIN_MONEY_CONF, _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
 from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, find_header  # noqa: F401
 
 MAX_PAGES, MAX_WORDS_PER_PAGE = 60, 20_000
 OCR_DPI, OCR_MAX_PX = 200, 3200
 OCR_MIN_DATE_CONF = 0.50
-OCR_MIN_MONEY_CONF = 0.30
 TEXT_LAYER_MIN_WORDS = 5
 KNOWN_CCY = {"INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"}
 _OPENING_LABEL = r"opening\s+balance|^(?:प्रारंभिक\s+शेष|প্রারম্ভিক\s+জের)(?=\s|:|$)"
@@ -241,7 +240,8 @@ def _read_words(path: Path | bytes, p: Params, session: OcrSession, settings: Pr
                 raise EngineFault(f"OCRia-nano-1 returned no positioned words for page {number}")
             if len(words) > MAX_WORDS_PER_PAGE:
                 raise Refusal("UNSUPPORTED_INPUT", f"page {number} has more than {MAX_WORDS_PER_PAGE} words")
-            pages[number - 1] = _repair_scan_decimal_commas(_join_split_amounts(words))
+            previous = pages[number - 2] if number > 1 and number - 1 in scan_pages else None
+            pages[number - 1] = _repair_scan_decimal_commas(_join_split_amounts(words), previous)
         _RUNS.engines = ("ocria-nano",)
     return pages, method
 

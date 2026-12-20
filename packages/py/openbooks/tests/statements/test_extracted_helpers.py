@@ -1,5 +1,6 @@
 """Edge cases for the helpers extracted from pdf_front, pdf_backend, parsers and cli. Each test documents what the helper does today."""
 import math
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -99,6 +100,84 @@ def test_near_picks_the_closest_role_by_centre_or_right_edge():
 
 def repaired_texts(words):
     return [x.text for x in scan_decimals._repair_scan_decimal_commas(words)]
+
+
+def grouped_scan(*rows):
+    words = header_line()
+    for i, row in enumerate(rows, 1):
+        words.extend(txn_line(i * 20, **row))
+    return [replace(word, conf=0.95) for word in words]
+
+
+def test_grouping_keeps_original_ocr_digits_boxes_and_confidence():
+    words = grouped_scan(dict(credit="12,345.00", balance="20,000.00"),
+                         dict(credit="10,000.00", balance="30,000.00"),
+                         dict(credit="62.079.62", balance="92,079.62"),
+                         dict(credit="10.00", balance="2.533.441.82"))
+    fixed = scan_decimals._repair_scan_decimal_commas(words)
+    for original, text in [("62.079.62", "62,079.62"), ("2.533.441.82", "2,533,441.82")]:
+        i = next(i for i, w in enumerate(words) if w.text == original)
+        assert fixed[i] == replace(words[i], text=text, orig=original)
+
+
+@pytest.mark.parametrize("last", ["7.000.00", "7.000.01"])
+def test_grouping_still_requires_exact_reconciliation(last):
+    from openbooks.core.gates import require_balance, run_gate
+
+    page = [w("Opening", 0, -20), w("Balance", 100, -20), w("10,000.00", 500, -20)]
+    page += grouped_scan(dict(debit="1,000.00", balance="9,000.00"),
+                         dict(debit="1,000.00", balance="8,000.00", date="02/01/2024"),
+                         dict(debit="1,000.00", balance=last, date="03/01/2024"))
+    page += [w("Closing", 0, 80), w("Balance", 100, 80), w("7,000.00", 500, 80)]
+    fixed = scan_decimals._repair_scan_decimal_commas(page)
+    data, _, _, _ = pdf_front.extract_statement([fixed], Params(currency="INR", date_order="dmy"), "ocr")
+    assert len(data["transactions"]) == 3
+    if last == "7.000.00":
+        require_balance(data, run_gate(data))
+    else:
+        with pytest.raises(Refusal) as refusal:
+            require_balance(data, run_gate(data))
+        assert refusal.value.code == "BALANCE_MISMATCH"
+
+
+@pytest.mark.parametrize("bad", ["12.34.56", "12.345.6", "1.23.456.78", "1.234,56", "-1.234.56"])
+def test_nonstandard_groups_are_untouched(bad):
+    words = grouped_scan(dict(debit="1.00", balance="1,200.00"), dict(debit="1.00", balance="1,199.00"),
+                         dict(debit="1.00", balance=bad))
+    assert scan_decimals._repair_scan_decimal_commas(words) == words
+
+
+def test_grouping_requires_unambiguous_rows_and_same_column_evidence():
+    example = dict(debit="1,200.00", balance="2,300.00")
+    second = dict(debit="1,100.00", balance="1,200.00")
+    target = dict(debit="1.00", balance="1.199.00")
+    uncertain = grouped_scan(example, second, target)
+    uncertain[-1] = replace(uncertain[-1], conf=0.1)
+    shifted = grouped_scan(example, second, target)
+    shifted[-2] = replace(shifted[-2], x0=100, x1=140)
+    for words in (grouped_scan(example, target),
+                  grouped_scan(example, second, dict(credit="1.199.00")),
+                  grouped_scan(example, second, dict(**target, credit="1.00")),
+                  grouped_scan(example, second, dict(debit="1.234,56"), target),
+                  grouped_scan(example, second, dict(debit="1,,000.00", balance="1.199.00")),
+                  shifted, uncertain):
+        assert scan_decimals._repair_scan_decimal_commas(words) == words
+
+
+def test_continuation_borrows_only_geometry_from_immediately_previous_scan():
+    previous = grouped_scan(dict(debit="1,123.45"), dict(debit="2,345.00"))
+    rows = grouped_scan(dict(debit="1,000.00"), dict(debit="2,000.00"),
+                        dict(debit="1.234.56"))[len(header_line()):]
+    rows = [replace(word, page=2) for word in rows]
+    repair = scan_decimals._repair_scan_decimal_commas
+    assert repair(rows, previous)[-2].text == "1,234.56"
+    assert repair(rows, None) == rows
+    assert repair(rows[-4:], previous) == rows[-4:]
+    for changes in ({"page": 3}, {"pw": 900}, {"ph": 800}):
+        changed = [replace(word, **changes) for word in rows]
+        assert repair(changed, previous) == changed
+    off_axis = rows[:-2] + [replace(rows[-2], x0=325, x1=365), rows[-1]]
+    assert repair(off_axis, previous) == off_axis
 
 
 def statement(*debits, ocr=None):
