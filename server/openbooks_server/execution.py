@@ -340,11 +340,16 @@ async def poll_roles(request: Request, cursor: int = 0) -> Response:
     return jobs.poll("roles", job_key(request, required=True), cursor)
 
 
+MAX_LINK_DOCS = 64
+
+
 @router.post("/v1/link")
 def post_link(body: dict) -> JSONResponse:
     docs = body.get("docs")
     if not isinstance(docs, list) or not all(isinstance(d, dict) for d in docs):
         raise HTTPException(422, "docs must be a list of openbooks.v1 documents")
+    if len(docs) > MAX_LINK_DOCS:
+        raise HTTPException(422, f"docs must contain at most {MAX_LINK_DOCS} documents")
     try:
         for doc in docs:
             if doc.get("schema_version") != SCHEMA_VERSION or doc.get("status") not in ("ok", "refused"):

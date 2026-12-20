@@ -130,3 +130,27 @@ def test_a_crashing_app_is_counted_as_status_500():
         crashing.get("/v1/health")
 
     assert 'openbooks_requests_total{route="/v1/health",status="500"}' in registry.render({})
+
+
+def test_security_headers_and_rate_limit(client, monkeypatch):
+    monkeypatch.setenv("OPENBOOKS_RATE_LIMIT_RPM", "1")
+    first = client.get("/v1/formats")
+    assert first.status_code == 200
+    assert first.headers["x-content-type-options"] == "nosniff"
+    assert first.headers["x-frame-options"] == "DENY"
+    assert first.headers["referrer-policy"] == "no-referrer"
+    assert first.headers["x-ratelimit-limit"] == "1"
+    second = client.get("/v1/formats")
+    assert second.status_code == 429
+    assert second.json()["error"] == "rate_limited"
+    assert int(second.headers["retry-after"]) >= 1
+    assert client.get("/healthz").status_code == 200
+
+
+def test_link_rejects_excess_documents_with_unified_error(client):
+    r = client.post("/v1/link", json={"docs": [{}] * 65})
+    assert r.status_code == 422
+    body = r.json()
+    assert body["error"] == "invalid_request"
+    assert "64" in body["message"] and body["detail"] == body["message"]
+    assert body["request_id"]

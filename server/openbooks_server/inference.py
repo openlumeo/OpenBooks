@@ -45,19 +45,22 @@ class OnnxNet:
         from openbooks.statements.encoder import MAXLEN
 
         self.maxlen = MAXLEN
-        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = max(1, min(os.cpu_count() or 1, 4))
+        self.session = ort.InferenceSession(str(path), sess_options=opts, providers=["CPUExecutionProvider"])
         self.dynamic = isinstance(self.session.get_inputs()[0].shape[1], str)
         self.identity = self.session.get_modelmeta().custom_metadata_map if self.dynamic else None
 
     def _padded(self, window: tuple, tokens: int) -> dict:
         feed = {}
         length = max(tokens, 2) if self.dynamic else self.maxlen
+        rows = window[0].shape[0]
         for name, tensor, fill in zip(("W", "S", "X", "pad", "R", "H"), window, ONNX_FILL):
             tensor = tensor.cpu()
             if length == tokens:
                 feed[name] = tensor.numpy()
                 continue
-            shape = (1, length - tokens, *tensor.shape[2:])
+            shape = (rows, length - tokens, *tensor.shape[2:])
             if fill is None:
                 extra = torch.zeros(shape, dtype=tensor.dtype)
                 extra[..., 0] = NOT_MONEY
@@ -68,6 +71,9 @@ class OnnxNet:
 
     def __call__(self, *batch):
         total, tokens = batch[0].shape[0], batch[0].shape[1]
+        if self.dynamic and total > 1:
+            role, vtype = self.session.run(["role_logits", "type_logits"], self._padded(batch, tokens))
+            return torch.from_numpy(role[:, :tokens]), torch.from_numpy(vtype[:, :tokens])
         roles, types = [], []
         for row in range(total):
             window = tuple(tensor[row:row + 1] for tensor in batch)

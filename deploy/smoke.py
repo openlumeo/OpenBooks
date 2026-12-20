@@ -4,9 +4,26 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import uuid
 from pathlib import Path
 from urllib.request import Request, urlopen
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _check_model_identity(identity: dict) -> None:
+    assert isinstance(identity, dict), identity
+    weights = identity.get("weights_sha256")
+    calibration = identity.get("calibration_sha256")
+    assert isinstance(weights, str) and _SHA256_RE.fullmatch(weights), identity
+    assert isinstance(calibration, str) and _SHA256_RE.fullmatch(calibration), identity
+    expected_weights = os.environ.get("OPENBOOKS_EXPECT_WEIGHTS_SHA256")
+    if expected_weights:
+        assert weights == expected_weights, (weights, expected_weights)
+    expected_cal = os.environ.get("OPENBOOKS_EXPECT_CALIBRATION_SHA256")
+    if expected_cal:
+        assert calibration == expected_cal, (calibration, expected_cal)
 
 
 def send(url: str, *, key: str, body: bytes | None = None, content_type: str | None = None):
@@ -62,6 +79,7 @@ def main() -> None:
     _, health_body = send(base + "/v1/health", key=key)
     health = json.loads(health_body)
     assert health["model_ready"] and health["ocr_available"] and health["model_identity"]
+    _check_model_identity(health["model_identity"])
 
     _, pdf = send(base + "/v1/samples/ok_pdf_text", key=key)
     document = receipt(base, key, "statement.pdf", pdf)
