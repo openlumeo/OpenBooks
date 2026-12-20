@@ -6,14 +6,14 @@ Source of the steps: docs/seo/research/04-dev-discovery-channels.md (section 2a)
 
 ## Facts from the repo
 
-- Server manifest: `packages/js/cli/server.json`. Name `io.github.Sagexd08/openbooks-mcp`, version `0.2.3`, npm package `@lumeo_hq/openbooks`, transport `stdio`.
-- npm ownership marker: `packages/js/cli/package.json` has `"mcpName": "io.github.Sagexd08/openbooks-mcp"`. The registry verifies npm packages through this field, not through a README line.
+- Server manifest: `packages/js/cli/server.json`. Name `io.github.openlumeo/openbooks-mcp`, version `0.2.3`, npm package `@lumeo_hq/openbooks`, transport `stdio`.
+- npm ownership marker: `packages/js/cli/package.json` has `"mcpName": "io.github.openlumeo/openbooks-mcp"`. The registry verifies npm packages through this field, not through a README line.
 - Version: `packages/js/cli/package.json` says `0.2.3`. The npm package must be published at that version before the registry listing points to it.
 - The Python package `openbooks-mcp` on PyPI is retired. Its `server.json` was removed; do not publish a PyPI release.
 
 ## Open decision before publishing: name casing
 
-The namespace uses the exact GitHub login, io.github.Sagexd08/openbooks-mcp, in server.json and in package.json `mcpName`; they must match each other. Run `mcp-publisher validate` to confirm.
+The namespace uses the exact GitHub login, io.github.openlumeo/openbooks-mcp, in server.json and in package.json `mcpName`; they must match each other. Run `mcp-publisher validate` to confirm.
 
 ## Steps (owner)
 
@@ -31,7 +31,7 @@ The namespace uses the exact GitHub login, io.github.Sagexd08/openbooks-mcp, in 
    ```
 5. Confirm the listing:
    ```bash
-   curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Sagexd08/openbooks-mcp"
+   curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.openlumeo/openbooks-mcp"
    ```
    Use the exact name you chose in the casing step.
 

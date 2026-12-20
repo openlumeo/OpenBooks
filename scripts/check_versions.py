@@ -29,8 +29,8 @@ platform_pins = wrapper.get("optionalDependencies", {})
 if not platform_pins:
     errors.append("packages/js/cli/package.json has no optionalDependencies: the platform packages are not pinned")
 for dep, spec in sorted(platform_pins.items()):
-    if spec != wrapper["version"]:
-        errors.append(f"packages/js/cli optionalDependencies {dep} is '{spec}', expected '{wrapper['version']}'")
+    if spec not in (wrapper["version"], f"workspace:{wrapper['version']}"):
+        errors.append(f"packages/js/cli optionalDependencies {dep} is '{spec}', expected '{wrapper['version']}' or 'workspace:{wrapper['version']}'")
     manifest = ROOT / "packages/js" / dep.rsplit("/", 1)[-1] / "package.json"
     if not manifest.is_file():
         errors.append(f"platform package {dep} has no manifest at {manifest.relative_to(ROOT).as_posix()}")
