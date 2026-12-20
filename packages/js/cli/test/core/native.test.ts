@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -39,6 +39,7 @@ function csvFile(name: string): string {
 }
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true });
   delete process.env[NATIVE_BINARY_ENV];
   delete process.env.FAKE_NATIVE_MODE;
@@ -197,6 +198,7 @@ describe("native routing", () => {
 
   it("reports a broken OPENBOOKS_NATIVE as a typed error", async () => {
     process.env[NATIVE_BINARY_ENV] = join(makeDir(), "missing");
+    vi.stubEnv("OPENBOOKS_PYTHON", undefined);
     const e = await runFile(csvFile("broken-override.csv")).catch((x: unknown) => x);
     expect(e).toMatchObject({ kind: "engine_not_installed" });
   });

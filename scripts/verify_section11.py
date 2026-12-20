@@ -44,10 +44,6 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
-def exists(rel):
-    return (ROOT / rel).exists()
-
-
 def engine_origin():
     info = probe("import json, openbooks, openbooks_lab; print(json.dumps({'ob': openbooks.__file__, 'lab': list(openbooks_lab.__path__)}))")
     inside = str(ROOT) in info["ob"] and bool(info["lab"]) and str(ROOT) in info["lab"][0]
@@ -127,15 +123,28 @@ def claim_batch():
 
 
 def claim_mcp():
-    cli_test = exists(f"{JS_CLI}/test/mcp/cli.test.ts")
-    server_test = exists(f"{JS_CLI}/test/mcp/server.test.ts")
-    node_modules = exists(f"{JS_CLI}/node_modules")
-    dist = exists(f"{JS_CLI}/dist/mcp/cli.js")
-    route = exists("web/app/api/agent/mcp/route.ts")
-    present = cli_test and server_test
-    reason = (f"smoke tests present ({present}); not run: node_modules={node_modules}, built dist={dist}, "
-              f"install needs npm registry (network); live endpoint route present={route}, not probed (network)")
-    return "GAP", reason
+    workspace = ROOT / "packages/js"
+    env = {**ENV, "OPENBOOKS_PYTHON": sys.executable}
+    commands = [
+        ["node", "node_modules/typescript/bin/tsc", "-b"],
+        ["node", "node_modules/vitest/vitest.mjs", "run", "cli/test/mcp/cli.test.ts", "-t", "stdio end to end", "--reporter=json"],
+    ]
+    for command in commands:
+        try:
+            result = subprocess.run(command, cwd=workspace, env=env, capture_output=True, text=True, timeout=180)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return "FAIL", f"MCP {command[1]}: {exc}"
+        if result.returncode:
+            return "FAIL", f"MCP {command[1]} exited {result.returncode}: {(result.stderr or result.stdout)[-400:]}"
+    try:
+        report = json.loads(result.stdout)
+        cases = [case for suite in report["testResults"] for case in suite["assertionResults"]
+                 if "stdio end to end" in case["ancestorTitles"]]
+        total = len(cases)
+        passed = sum(case["status"] == "passed" for case in cases)
+    except (ValueError, KeyError, TypeError):
+        return "FAIL", "MCP smoke returned an invalid test report"
+    return ("PASS" if passed == total and total >= 3 else "FAIL"), f"MCP CLI smoke: {passed}/{total} passed"
 
 
 def claim_docs():
