@@ -6,9 +6,9 @@ The server ships in the single npm package `@lumeo_hq/openbooks`, as the `openbo
 
 ## Quickstart
 
-Requires Node.js 20 or newer and Python 3.11 or newer.
+Requires Node.js 20 or newer. Bank CSV verification runs locally in Rust on Windows x64, macOS x64 or arm64, and Linux x64 or arm64 with glibc. Keep npm optional dependencies enabled. Other formats and unsupported platforms use the Python engine and require Python 3.11 or newer.
 
-1. Set up the engine once, in a terminal:
+1. For formats beyond bank CSV, set up the Python engine once in a terminal.
 
    ```bash
    npx -y @lumeo_hq/openbooks setup

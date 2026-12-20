@@ -1,6 +1,6 @@
 {
   "name": "@lumeo_hq/openbooks-win32-x64",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Open Books native verifier for Windows x64. Installed by @lumeo_hq/openbooks; do not install it on its own.",
   "license": "Apache-2.0",
   "os": ["win32"],

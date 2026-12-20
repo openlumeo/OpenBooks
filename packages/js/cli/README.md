@@ -12,7 +12,7 @@ One npm package ships everything: the `openbooks` CLI, the `openbooks-mcp` serve
 
 ## Install
 
-Requires Node.js 20 or newer and Python 3.11 or newer.
+Requires Node.js 20 or newer. Bank CSV verification runs locally in Rust on Windows x64, macOS x64 or arm64, and Linux x64 or arm64 with glibc. Keep npm optional dependencies enabled. Other formats and unsupported platforms use the Python engine and require Python 3.11 or newer.
 
 ```bash
 npm install -g @lumeo_hq/openbooks
