@@ -286,7 +286,7 @@ assignment. The heads can only add refusals (`LOW_CONFIDENCE`); the balance gate
 ## Releasing a new version (maintainers)
 
 Publishing is automated by `.github/workflows/publish-pypi.yml` with PyPI Trusted Publishing (no tokens). The PyPI project
-`openbooks` trusts `Sagexd08/OpenBooks`, workflow `publish-pypi.yml`, environment `pypi-openbooks`.
+`openbooks` trusts `openlumeo/OpenBooks`, workflow `publish-pypi.yml`, environment `pypi-openbooks`.
 
 1. Bump the version in `packages/py/openbooks/src/openbooks/_version.py`.
 2. Build and check locally: `python -m build --sdist --wheel packages/py/openbooks`, `twine check --strict dist/*`, and

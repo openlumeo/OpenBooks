@@ -1,7 +1,7 @@
 name: publish-pypi
 
 # Publishes the `openbooks` Python package to PyPI with Trusted Publishing (OIDC): no tokens in the repo or in secrets.
-# The PyPI project `openbooks` lists Sagexd08/OpenBooks, this workflow file (publish-pypi.yml) and the GitHub environment
+# The PyPI project `openbooks` lists openlumeo/OpenBooks, this workflow file (publish-pypi.yml) and the GitHub environment
 # `pypi-openbooks` as its trusted publisher. A PyPI version can never be re-uploaded, only yanked.
 # Until 0.1.0 the engine was split across six distributions (openbooks-core, -statements, -gateways, -tax, -doctor and the
 # openbooks meta package); since 0.2.0 everything ships in `openbooks` and the five others are no longer released.

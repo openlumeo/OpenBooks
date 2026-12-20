@@ -23,16 +23,16 @@
   ],
   "homepage": "https://books.openlumeo.com",
   "bugs": {
-    "url": "https://github.com/Sagexd08/openbooks-js/issues"
+    "url": "https://github.com/openlumeo/openbooks-js/issues"
   },
   "author": "Lumeo",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sagexd08/openbooks-js.git",
+    "url": "git+https://github.com/openlumeo/openbooks-js.git",
     "directory": "cli"
   },
-  "mcpName": "io.github.Sagexd08/openbooks-mcp",
+  "mcpName": "io.github.openlumeo/openbooks-mcp",
   "openbooks": {
     "engine": "0.2"
   },
