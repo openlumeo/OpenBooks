@@ -1,0 +1,199 @@
+INFERENCE AND OCR MAP - openbooks-native-engine
+Scope: read-only. Files read (line refs below are to these):
+  packages/py/openbooks/src/openbooks/statements/rust_inference.py (96 lines)
+  packages/py/openbooks/src/openbooks/statements/ocr_providers.py (519 lines)
+  packages/py/openbooks/src/openbooks/statements/ocr_prep.py (77 lines)
+  packages/rust/openbooks-ml/src/role_onnx.rs (315 lines)
+  packages/rust/openbooks-ml/src/lib.rs (55 lines)
+  plus Cargo.toml, assets.py, roles.py, pdf_backend.py, pdf_front.py, models/ listing (for the asset paths).
+
+=== 1. MODEL ASSET FILES AND WHERE THEY LOAD FROM ===
+
+Asset directory resolution (assets.py:24-37 models_dir, MODELS_DIR):
+  1) env OPENBOOKS_MODELS_DIR (assets.py:25-27)
+  2) packaged statements/data/ if roles_head.pt is there (assets.py:28-30)
+  3) repo models/ walking up from assets.py (assets.py:31-33)
+  Fallback: packaged dir (assets.py:34).
+  In this checkout: models/ holds roles_head.pt, roles_calibration.json, roles_manifest.json,
+  roles_model_card.json (Glob result). statements/data/ does not exist, so step 3 applies.
+
+a) roles_head.pt - torch checkpoint, int8 state under key "int8_state".
+   Named at assets.py:14 (WEIGHTS_NAME). Loaded in roles.py:153-211.
+   Torch path: torch.load(..., weights_only=True)["int8_state"] (roles.py:211), then encoder.RoleNet
+   and dequantize_state (roles.py:209). Used only when RustOnnxNet.configured() returns None (roles.py:203).
+   Weights sha256 (models/roles_manifest.json:79): d101e39610b74fa3195399a9e4aed89dad2916c2ac874284b08a38b6a0d31056
+
+b) roles_calibration.json - temperature, qhat, alpha per head; names weights_sha256.
+   Named at assets.py:14 (CALIBRATION_NAME). Read and bound to weights by sha256 in roles.py:153-203.
+   Calibration applied by roles.py:248-255.
+
+c) role-net.dynamic.onnx - ONNX graph for the Rust path (NOT PRESENT in models/ of this checkout).
+   DEFAULT_MODEL at rust_inference.py:13; resolved as MODELS_DIR / DEFAULT_MODEL (rust_inference.py:22, 47).
+   Overrides: OPENBOOKS_RUST_ONNX_MODEL (line 10). If the file is absent and the env var is unset,
+   configured() returns None (rust_inference.py:23-26) unless OPENBOOKS_RUST_REQUIRED=1 (line 24), which raises.
+   Digest: env OPENBOOKS_RUST_ONNX_SHA256 (line 12), else sidecar "<graph>.sha256" (line 31).
+   Runtime library: env OPENBOOKS_RUST_ORT_LIBRARY (line 11), else onnxruntime pip package capi lookup
+   (rust_inference.py:87-96: onnxruntime.dll / libonnxruntime.dylib / libonnxruntime.so*).
+   Threads: env OPENBOOKS_RUST_ONNX_THREADS, default 4 (line 39).
+
+d) models/roles_manifest.json:13 says models/jepa_encoder.pt is internal-only and was not loaded
+   (init is random scratch). That file is not in models/ of this checkout.
+
+e) No tesseract traineddata, no EasyOCR weights, and no .onnx file exist in this repo.
+   Tesseract uses whatever language data the system install carries (lang default "eng", ocr_providers.py:269).
+   EasyOCR fetches its own weights when Reader() is built (ocr_providers.py:314); this is library behavior,
+   not verified here.
+
+=== 2. RUST ONNX SURFACE (openbooks-ml) ===
+
+Feature gate (Cargo.toml):
+  [features] onnx = ["dep:ort"]          (Cargo.toml:11-12)
+  ort = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-22"], optional (Cargo.toml:22)
+  pyo3 = "=0.23.5", abi3-py311, extension-module (Cargo.toml:23)
+
+lib.rs gating:
+  mod balance, mod role_features, mod role_onnx: all #[cfg(feature = "onnx")] (lib.rs:4-10)
+  pub mod cache: ungated (lib.rs:6)
+  row_features (#[pyfunction]): ungated (lib.rs:12-47)
+  add_class::<role_onnx::RoleOnnx>(): only with onnx (lib.rs:52-53)
+  pymodule name: _openbooks_ml (lib.rs:50)
+
+Python-visible exports from the extension:
+  Function: row_features(boxes, money) -> list[[rank, count]]     (lib.rs:13)
+  Class:    RoleOnnx, #[pyclass(frozen, module="openbooks.statements._openbooks_ml")] (role_onnx.rs:67)
+            methods (#[pymethods] at role_onnx.rs:72):
+              new(runtime_path, model_path, model_sha256, weights_sha256, calibration_sha256, threads)  (role_onnx.rs:75-82)
+              logits(window) -> RoleLogits                                                             (role_onnx.rs:117)
+              predict_words(words, role_temp, role_qhat, type_temp, type_qhat)                         (role_onnx.rs:132)
+              resolve_chain(rows, opening=None, closing=None)                                          (role_onnx.rs:179-180)
+  Input struct: #[pyo3(from_item_all)] at role_onnx.rs:19-30 (row_features field at line 25).
+  Python import: `from ._openbooks_ml import RoleOnnx` (rust_inference.py:37), i.e. the built extension
+  must sit inside openbooks/statements/. Python calls used: predict_words (rust_inference.py:59),
+  resolve_chain (rust_inference.py:82). ImportError/OSError/RuntimeError/ValueError -> ModelUnavailable (rust_inference.py:42-43).
+
+Constructor checks (role_onnx.rs:84-111):
+  threads > 0; three digests are 64-char lowercase hex (lines 84-95)
+  reads the full model file into memory (line 99); sha256 must equal model_sha256 (lines 100-103)
+  load_runtime(runtime_path, threads) (line 105) - process-wide singleton; runtime path and thread count
+    cannot change after first load (lines 226-250, error at 234-237)
+  Session::builder(...).with_intra_threads(threads).commit_from_memory(&bytes) (lines 106-109)
+  check_contract(session, weights_sha256, calibration_sha256) (line 110, body 254-293)
+    - model custom metadata keys "weights_sha256" and "calibration_sha256" must match (lines 262-263)
+    - input/output names, dtypes and shapes must match the table below (lines 269-291)
+
+ONNX tensor names (role_onnx.rs:269-280):
+  Inputs (6):
+    W     Int64    [1, -1]      word tokens
+    S     Int64    [1, -1]      shape features
+    X     Int64    [1, -1, 4]   boxes
+    pad   Bool     [1, -1]      padding mask
+    R     Int64    [1, -1, 2]   row features (from row_features/role_features)
+    H     Int64    [1, -1, 3]   header features
+  Outputs (2):
+    role_logits  Float32 [1, -1, 6]   (read at role_onnx.rs:128 and 166)
+    type_logits  Float32 [1, -1, 4]   (read at role_onnx.rs:128 and 167)
+  Session run keys: ort::inputs! {"W","S","X","pad","R","H"} (role_onnx.rs:127, 165).
+  logits() rejects non-finite or wrong-shape output (role_onnx.rs:296-308).
+
+Rust-only modules used by RoleOnnx: role_features (Word, calibrate, windows; role_onnx.rs:14),
+  balance (resolve_unique_chain; role_onnx.rs:203). Python sends money as integer minor units:
+  rust_inference.py:66-84 (scaleb(2), must be integral), role label to int {debit:3, credit:4, balance:5} (line 76).
+
+=== 3. CALL CHAIN (Python) ===
+  roles.py:153 RoleModel.load -> roles.py:203 RustOnnxNet.configured(identity)
+    -> if not None: RoleOnnx(...) session, predict via roles.py:240 isinstance(self.net, RustOnnxNet)
+    -> else: torch path roles.py:205-220
+  ocr_providers.py: select_engine (391-397) -> TesseractEngine or EasyOcrEngine by provider config;
+    falls back to easyocr only if tesseract is unresolved and the easyocr spec is found (line 395).
+    ocr_pages (513-518) -> OcrSession.read_page (454-499) -> read_page_with (196-208) -> engine.read_page.
+  Page raster: pdf_front.py:101 page.render_rgb(scale) -> pdf_backend.py:125-130 (pypdfium2 render).
+  ocr_prep.prepare_for_ocr (ocr_prep.py:59-77) is defined here; no caller inside the three named files
+    (caller not traced in this pass).
+
+=== 4. EXTERNAL BINARIES AND ARGV ===
+
+Tesseract, resolved by _resolve_tesseract (ocr_providers.py:221-228):
+  a) env OPENBOOKS_TESSERACT_CMD, or the provider's cmd_env option (must be this name, lines 166-167)
+     (file path if it is a file, else shutil.which of the name)
+  b) shutil.which("tesseract")
+  c) C:\Program Files\Tesseract-OCR\tesseract.exe (ocr_providers.py:32)
+
+  Availability probe (ocr_providers.py:231-240):   [command, "--version"]
+  OCR call (ocr_providers.py:285-290):
+    [cmd, "stdin", "stdout", "-l", <lang default "eng">, "--psm", <psm default "6">,
+     "--dpi", str(round(scale * 72)), "tsv"]
+    stdin = grayscale PNG (compress_level=1), ocr_providers.py:282-283
+    timeout 60 s (lines 23, 288); env adds OMP_THREAD_LIMIT=1 (line 289)
+    nonzero exit -> ProviderError (line 296); timeout or OSError -> ProviderUnavailable (291-294)
+    stdout parsed by parse_tesseract_tsv (lines 244-259)
+
+Tesseract invoked outside the three named files (grep-verified, args not fully read):
+  packages/py/openbooks/src/openbooks/perception/tesseract.py:14-15   [binary, "stdin","stdout","-l","eng","--psm","7"]
+  packages/py/openbooks/src/openbooks/perception/table.py:87-90       [binary, "stdin","stdout","-l","eng","--psm","6","--dpi","300","tsv"]
+  packages/py/openbooks/src/openbooks/perception/table.py:158-170     subprocess.run with --psm and tsv
+  packages/py/openbooks/src/openbooks/perception/table.py:261-269     [binary, "stdin","stdout","-l","eng","--psm","7","tsv"]
+
+pdftoppm: zero occurrences anywhere under the repo (grep count 0). Rasterization is in-process via pypdfium2:
+  pdf_backend.py:125-130 (page.render(scale, rev_byteorder=True) -> numpy), pdf_backend.py:144-166 (fallback path).
+  perception/scan.py:190-194 also renders via pdfium.
+
+Other binaries: none in rust_inference.py, ocr_prep.py, or ocr_providers.py beyond tesseract --version and the tesseract OCR call.
+  Cloud OCR engines (CLOUD_ENGINES, ocr_providers.py:31) are remote, gated by allow_remote and OPENBOOKS_ALLOW_REMOTE_OCR=1 (lines 378-380); not traced further.
+
+=== 5. PYTHON PACKAGES ON THE OCR PATH ===
+
+ocr_providers.py
+  top-level: stdlib only (importlib, math, os, re, shutil, subprocess, threading, time, tomllib, io, pathlib, typing)
+             + openbooks.core.errors, openbooks.statements.pdf_words (lines 13-20)
+  lazy: PIL.Image (line 279, tesseract path; error text says install openbooks[scan])
+        easyocr (line 306), torch (line 307, 310 torch.cuda.is_available())
+        openbooks.statements.pdf_front (line 329, _OCR_AMOUNT and _ocr_fix; import cycle with pdf_front)
+  numpy: not referenced in this file.
+
+ocr_prep.py
+  top-level (lines 3-9): numpy as np, PIL Image and ImageOps; ImportError re-raised with "install openbooks[scan]".
+
+rust_inference.py
+  stdlib: os, sys, pathlib. openbooks.statements.assets (MODELS_DIR, ModelUnavailable).
+  lazy: onnxruntime (line 89; used ONLY to locate the capi shared library, not to run inference),
+        openbooks.statements._openbooks_ml (line 37; the Rust extension).
+
+Adjacent files on the same path (not named in the brief):
+  pdf_backend.py: pypdfium2 (lazy, line 26), numpy (line 145), PIL (line 166)
+  pdf_front.py: torch with noqa (line 77); roles.py: torch (lines 207, 223-224); encoder.py: torch (line 12)
+
+=== 6. WHAT A RUST PORT WOULD NEED TO REPLACE ===
+
+Rasterization (pypdfium2 page.render, pdf_backend.py:125-130 and 144-166; char boxes via FPDFText at pdf_backend.py:44-71):
+  need: PDFium bindings in Rust (pdfium-render or a direct FFI) giving RGB bitmap at a given scale plus char boxes.
+
+Image prep (ocr_prep.py, numpy + PIL):
+  need: grayscale, optional LANCZOS resize, skew estimate over +/-5 deg in 0.25 steps on a 1000 px side (ocr_prep.py:12-14, 41-57),
+        bilinear rotate with white fill, integral-image adaptive binarise radius 15 offset 10 (ocr_prep.py:16-17, 20-38),
+        10 px white border (ocr_prep.py:64, 77).
+  Crates would cover image, imageproc, or a hand port. Constants above are the parity target.
+
+Tesseract: keep subprocess (argv above) or bind libtesseract (leptess / tesseract-rs). TSV parser (ocr_providers.py:244-259)
+  must be ported; it encodes the coordinate scaling by scale.
+  Provider config (openbooks.providers.toml, TOML via tomllib, ocr_providers.py:129-183) and the secret-in-config rejection
+  (lines 138-146, SECRET_PREFIXES line 35) must be kept.
+
+EasyOCR (torch-based): no ONNX graph and no weights in the repo. A port needs det/rec ONNX models (not shipped) or the engine is dropped.
+  Note select_engine falls back to easyocr only when installed (line 395), so dropping it changes fallback behavior.
+
+Role model:
+  Rust ONNX path already exists (ort, load-dynamic). Missing from the checkout: role-net.dynamic.onnx and its .sha256 sidecar.
+  Torch fallback (roles_head.pt, encoder.RoleNet, dequantize_state) has no Rust equivalent here; a port needs the
+  int8 dequantization and the encoder graph (or an export to ONNX, not in repo).
+  Feature parity: Python encoder.windows/tensors vs Rust role_features (role_onnx.rs:14); tests/parity/gen_chain_cases.py exists.
+
+Calibration: calibration.py (Calibrator, prediction_set) is Python numerics; needs a Rust port for temperature, qhat, alpha.
+Balance resolution: already in Rust (balance.rs via resolve_unique_chain, role_onnx.rs:203); Python side converts to minor units.
+Concurrency and limits to keep: OCR deadline 300 s (ocr_providers.py:41), engine semaphores (lines 414-421),
+  remote page budget (lines 430, 501-505), MAX_WORDS_PER_PAGE 20000 (line 22).
+
+=== 7. UNVERIFIED OR NOT CHECKED ===
+- The Rust extension was not built and no test was run (read-only pass).
+- role-net.dynamic.onnx existence elsewhere (e.g. packaged wheel data/) was not checked; only models/ and statements/data/ were globbed.
+- pdf_front.py:77 torch import context and ocr_prep caller were not read.
+- easyocr weight download behavior is library knowledge, not checked in repo.

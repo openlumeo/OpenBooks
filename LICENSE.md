@@ -7,6 +7,7 @@ This is Lumeo's private repository. It contains two kinds of material.
 
 - `packages/py/openbooks`
 - `packages/js/*`
+- `packages/rust/*`
 - the model files `models/roles_head.pt`, `models/roles_calibration.json` and `models/roles_model_card.json`
 
 **Everything else is proprietary to Lumeo, all rights reserved**: `server/`, `web/`, `packages/py/openbooks-lab/`, `scripts/`,

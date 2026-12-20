@@ -1,0 +1,86 @@
+[
+  {
+    "id": "case-01",
+    "file": "balanced_ok.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "ok",
+    "expected_code": null
+  },
+  {
+    "id": "case-02",
+    "file": "tamper_one_cent.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "refused",
+    "expected_code": "BALANCE_MISMATCH"
+  },
+  {
+    "id": "case-03",
+    "file": "caller_opening_only.csv",
+    "flags": ["--currency", "INR", "--opening", "1000.00", "--date-order", "dmy"],
+    "expected_status": "refused",
+    "expected_code": "BALANCE_MISMATCH"
+  },
+  {
+    "id": "case-04",
+    "file": "conflicting_opening.csv",
+    "flags": ["--currency", "INR", "--opening", "900.00", "--date-order", "dmy"],
+    "expected_status": "refused",
+    "expected_code": "PARSE_ERROR"
+  },
+  {
+    "id": "case-05",
+    "file": "ambiguous_date.csv",
+    "flags": ["--currency", "INR"],
+    "expected_status": "refused",
+    "expected_code": "AMBIGUOUS_DATE"
+  },
+  {
+    "id": "case-06",
+    "file": "dmy_dates.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "ok",
+    "expected_code": null
+  },
+  {
+    "id": "case-07",
+    "file": "grouped_amounts.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "ok",
+    "expected_code": null
+  },
+  {
+    "id": "case-08",
+    "file": "parenthesised_debit.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "refused",
+    "expected_code": "PARSE_ERROR"
+  },
+  {
+    "id": "case-09",
+    "file": "duplicate_row.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "refused",
+    "expected_code": "BALANCE_MISMATCH"
+  },
+  {
+    "id": "case-10",
+    "file": "missing_header_balance.csv",
+    "flags": ["--currency", "INR", "--opening", "1000.00"],
+    "expected_status": "refused",
+    "expected_code": "UNKNOWN_LAYOUT"
+  },
+  {
+    "id": "case-11",
+    "file": "alternate_currency.csv",
+    "flags": ["--currency", "USD", "--date-order", "dmy"],
+    "expected_status": "ok",
+    "expected_code": null
+  },
+  {
+    "id": "case-12",
+    "file": "semicolon_delimited.csv",
+    "flags": ["--currency", "INR", "--date-order", "dmy"],
+    "expected_status": "ok",
+    "expected_code": null
+  }
+]

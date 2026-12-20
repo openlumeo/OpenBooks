@@ -100,3 +100,6 @@ docs/research/
 data/roles-training-v1/
 
 docs/evidence/landing-restructure/
+
+# Rust build output and native parity corpora
+target/

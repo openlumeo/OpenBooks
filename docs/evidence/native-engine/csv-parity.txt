@@ -1,0 +1,21 @@
+native-engine CSV parity report
+generated: 2026-12-20T01:51:22.535842+00:00
+binary: C:\Desktop\Lumeo\openbooks-native-engine\packages\rust\openbooks-verify\target\debug\openbooks-verify.exe
+cases: 12
+counts: MATCH=12
+
+mismatches: 0
+
+per case:
+  case-01 MATCH balanced_ok.csv flags=--currency INR --date-order dmy oracle=ok/- rust=ok/- oracle_matches_expectation=True
+  case-02 MATCH tamper_one_cent.csv flags=--currency INR --date-order dmy oracle=refused/BALANCE_MISMATCH rust=refused/BALANCE_MISMATCH oracle_matches_expectation=True
+  case-03 MATCH caller_opening_only.csv flags=--currency INR --opening 1000.00 --date-order dmy oracle=refused/BALANCE_MISMATCH rust=refused/BALANCE_MISMATCH oracle_matches_expectation=True
+  case-04 MATCH conflicting_opening.csv flags=--currency INR --opening 900.00 --date-order dmy oracle=refused/PARSE_ERROR rust=refused/PARSE_ERROR oracle_matches_expectation=True
+  case-05 MATCH ambiguous_date.csv flags=--currency INR oracle=refused/AMBIGUOUS_DATE rust=refused/AMBIGUOUS_DATE oracle_matches_expectation=True
+  case-06 MATCH dmy_dates.csv flags=--currency INR --date-order dmy oracle=ok/- rust=ok/- oracle_matches_expectation=True
+  case-07 MATCH grouped_amounts.csv flags=--currency INR --date-order dmy oracle=ok/- rust=ok/- oracle_matches_expectation=True
+  case-08 MATCH parenthesised_debit.csv flags=--currency INR --date-order dmy oracle=refused/PARSE_ERROR rust=refused/PARSE_ERROR oracle_matches_expectation=True
+  case-09 MATCH duplicate_row.csv flags=--currency INR --date-order dmy oracle=refused/BALANCE_MISMATCH rust=refused/BALANCE_MISMATCH oracle_matches_expectation=True
+  case-10 MATCH missing_header_balance.csv flags=--currency INR --opening 1000.00 oracle=refused/UNKNOWN_LAYOUT rust=refused/UNKNOWN_LAYOUT oracle_matches_expectation=True
+  case-11 MATCH alternate_currency.csv flags=--currency USD --date-order dmy oracle=ok/- rust=ok/- oracle_matches_expectation=True
+  case-12 MATCH semicolon_delimited.csv flags=--currency INR --date-order dmy oracle=ok/- rust=ok/- oracle_matches_expectation=True
