@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "open-books-web",
+  "minify": true,
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-10",
   "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env", "fetch_redirect_error"],
