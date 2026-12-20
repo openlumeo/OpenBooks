@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/landing/site-footer";
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="ob-docs">
-      <RootProvider theme={{ attribute: ["class", "data-theme"], defaultTheme: "dark", enableSystem: false, storageKey: THEME_STORAGE_KEY }}>
+      <RootProvider theme={{ attribute: ["class", "data-theme"], defaultTheme: "light", enableSystem: false, storageKey: THEME_STORAGE_KEY }}>
         <DocsLayout
           tree={docs.getPageTree()}
           nav={{

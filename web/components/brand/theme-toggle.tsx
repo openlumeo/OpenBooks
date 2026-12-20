@@ -7,8 +7,8 @@ import { THEME_STORAGE_KEY } from "./theme-script";
 type Theme = "dark" | "light";
 
 function readTheme(): Theme {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {

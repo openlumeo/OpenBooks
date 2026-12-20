@@ -1,18 +1,22 @@
-.page { margin: auto; max-width: 840px; padding: 48px 20px 96px; color: var(--text); font: 500 16px/1.55 var(--font-body); overflow-wrap: anywhere; }
-.page h1, .page h2 { font: 600 26px/1.2 var(--font-sans); letter-spacing: -.03em; }
-.page h1 { font-size: clamp(32px, 5vw, 48px); margin-top: 24px; }
+.page { margin: auto; max-width: 744px; padding: clamp(44px, 7vw, 96px) 20px 96px; color: var(--text); font: 400 16px/1.55 var(--font-inter), sans-serif; overflow-wrap: anywhere; }
+.page h1, .page h2 { font: 400 26px/1.2 var(--font-inter), sans-serif; letter-spacing: -.03em; }
+.page h1 { font: 400 clamp(34px, 5vw, 58px)/1.1 "Geist Pixel", monospace; letter-spacing: -.025em; }
 .page p { color: var(--text-muted); margin: 10px 0 18px; }
 .page a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .page section { padding-block: 28px; margin-top: 20px; border-top: 1px solid var(--hairline); }
 .page progress { width: 100%; accent-color: var(--accent); }
 .page pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); padding: 16px; margin-bottom: 16px; }
-.page button, .page input { padding: 10px 14px; min-height: 44px; border: 1px solid var(--text-muted); background: var(--surface); color: var(--text); font: inherit; }
-.page button { cursor: pointer; }
+.page button, .page input { padding: 10px 14px; min-height: 44px; border: 1px solid color-mix(in srgb, var(--text) 26%, var(--surface)); background: var(--surface); color: var(--text); font: inherit; }
+.page button { cursor: pointer; font-size: 14px; }
 .page button:disabled { opacity: .6; cursor: default; }
-.page form button { background: var(--accent); color: var(--bg); }
+.page form button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page [role="alert"] { color: var(--unmatched); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
 .row > :first-child { flex: 1 1 240px; min-width: 0; }
 .row p { margin: 0; }
 .row input { display: block; width: 100%; margin-top: 6px; }
+
+.page button:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+.page [role="status"]:not(:empty) { margin-block: 12px; color: var(--text-muted); }
+.page pre { border: 1px solid var(--rule); font-size: 14px; }

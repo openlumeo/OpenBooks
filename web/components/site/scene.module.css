@@ -1,0 +1,48 @@
+.scene {
+  margin: 0;
+  min-width: 0;
+}
+
+.frame {
+  position: relative;
+  padding: 1.5rem var(--site-gutter);
+  margin-inline: calc(-1 * var(--site-gutter));
+  background: var(--surface);
+  border-block: 1px solid var(--site-rule);
+  overflow: hidden;
+}
+
+.flush .frame {
+  margin-inline: 0;
+  border: 1px solid var(--site-rule);
+}
+
+.bare {
+  padding: 0;
+}
+
+.frame :global(svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+@media (min-width: 48rem) {
+  .frame {
+    margin-inline: 0;
+    padding: 2.5rem;
+    border: 1px solid var(--site-rule);
+  }
+
+  .bare {
+    padding: 0;
+  }
+}
+
+.caption {
+  margin-top: 0.625rem;
+  font-size: var(--site-text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Download, Split, Square } from "lucide-react";
-import { LumeoMark } from "@/components/brand/lumeo-mark";
+import { AgentMark, runActivity } from "./agent-mark";
 import ThinkingState from "@/components/loading/thinking-state";
 import { RunCard } from "./run-card/run-card";
 import { docText } from "./run-card/json-tab";
@@ -10,13 +10,12 @@ import { groupAmount } from "@/lib/ledger";
 import { Markdown } from "@/lib/markdown";
 import type { AnswerTurn, LinksTurn, RunParams, RunTurn, UserAskTurn, UserRunTurn } from "@/lib/types";
 
-function Who({ label, at }: { label: string; at: number }) {
+function Who({ label, at, working = false }: { label: string; at: number; working?: boolean }) {
   return (
     <span className="turn-agent-who">
-      <LumeoMark size={18} />
-      <span className="mono-label">
-        {label} · {fmtTime(at)}
-      </span>
+      <AgentMark working={working} />
+      <span>{label}</span>
+      <time dateTime={new Date(at).toISOString()}>{fmtTime(at)}</time>
     </span>
   );
 }
@@ -75,7 +74,7 @@ export function RunView({
   return (
     <section className="turn" aria-labelledby={headingId}>
       <div className="turn-agent-head">
-        <Who label="Open Books" at={turn.at} />
+        <Who label="Open Books" at={turn.at} working={turn.state === "running"} />
       </div>
       <div className="batch-review">
         <div className="batch-review-head">
@@ -85,7 +84,7 @@ export function RunView({
               {turn.files.length} {turn.files.length === 1 ? "file" : "files"}
               {waiting ? ` · ${waiting} awaiting results` : ""}
             </p>
-            {turn.state === "running" && <ThinkingState className="batch-thinking" />}
+            {turn.state === "running" && <ThinkingState label={runActivity(turn.files)} showGrid={false} className="batch-thinking" />}
           </div>
           {turn.state === "running" && (
             <button type="button" className="btn btn-ghost btn-xs" onClick={onStop}>
@@ -170,7 +169,7 @@ export function AnswerView({ turn, onStop }: { turn: AnswerTurn; onStop: () => v
   return (
     <section className="turn" aria-label="Answer">
       <div className="turn-agent-head">
-        <Who label="Open Books" at={turn.at} />
+        <Who label="Open Books" at={turn.at} working={turn.state === "streaming"} />
         {turn.state === "streaming" && (
           <button type="button" className="btn btn-ghost btn-xs" onClick={onStop}>
             <Square size={12} /> Stop

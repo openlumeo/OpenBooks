@@ -1,0 +1,93 @@
+.page {
+  padding-bottom: var(--site-gap);
+}
+
+.header {
+  padding-top: 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .header {
+    padding-top: 4rem;
+  }
+}
+
+.lede {
+  margin-top: 1.25rem;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* ---------- Prose: document styles for raw children (legacy PublicPage) ---------- */
+.prose {
+  margin-top: var(--site-gap);
+}
+
+.prose > section,
+.prose > ol > li,
+.prose > ul > li {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--site-rule);
+}
+
+.prose > section:last-child,
+.prose > ol > li:last-child,
+.prose > ul > li:last-child {
+  border-bottom: 1px solid var(--site-rule);
+}
+
+.prose ol,
+.prose ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose h2 {
+  font-family: var(--site-font-display);
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.prose h3 {
+  font-size: var(--site-text-h3);
+}
+
+.prose p {
+  margin-top: 0.625rem;
+  max-width: 40rem;
+  color: var(--text-muted);
+}
+
+.prose p + a,
+.prose p + p {
+  margin-top: 0.75rem;
+}
+
+.prose a {
+  display: inline-block;
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--site-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color var(--site-dur) var(--site-ease), text-decoration-color var(--site-dur) var(--site-ease);
+}
+
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.prose h2 a {
+  display: inline;
+}

@@ -32,18 +32,14 @@ export function Sidebar({
     <aside className="ob-sidebar" data-open={open} aria-label="Threads">
       <div className="ob-sidebar-head">
         <a
-          href="/app"
-          aria-label="Open Books by Lumeo, new run"
-          onClick={(e) => {
-            e.preventDefault();
-            onNew();
-          }}
+          href="/"
+          aria-label="Open Books by Lumeo, home"
         >
           <BrandLockup />
         </a>
         <button
           type="button"
-          className="btn btn-primary-landing btn-sm ob-new hero-cta-btn"
+          className="btn btn-primary-landing btn-sm ob-new"
           onClick={onNew}
           disabled={ws.busy}
         >

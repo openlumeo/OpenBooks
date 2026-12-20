@@ -13,7 +13,7 @@ Use the workspace to check a few files by hand, review their checks and evidence
 
 1. Open the sample picker and add **Bank statement CSV** and **Bank CSV without an opening balance**. The picker supplies the parameters configured for each fixture.
 2. Run the batch. The first statement releases. The second refuses because it needs an opening balance.
-3. Open the refused card. Enter `1000.00` in **Opening balance** and rerun that file. Use this amount for the sample. For real files, verify the opening balance against an authoritative source.
+3. Inspect the reason on the refused card. Request an export with the printed opening balance. Entering the amount manually cannot prove it.
 
 ## 2. Inspect and export a release
 
@@ -42,7 +42,8 @@ When Q&A is enabled, you can ask about released files in the current thread. Try
 
 The refused card shows the code and message from the engine.
 
-- `PARSE_ERROR`: a required value, such as the opening balance, is missing or unreadable. Supply the verified value in **Params** and rerun.
+- `AMBIGUOUS_DATE`: confirm the date order and set it in **Params**.
+- `PARSE_ERROR`: check source fields and supplied parameters for missing or conflicting values.
 - `BALANCE_MISMATCH`: a check failed or no independent balance was found. Compare the file with the original export before retrying.
 - `UNKNOWN_LAYOUT`: no supported layout matched the file. Compare it with the [format matrix](/docs/formats).
 - `UNSUPPORTED_INPUT`: the file type, size or structure is not supported. Check whether a PDF is locked.

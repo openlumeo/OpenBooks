@@ -1,0 +1,47 @@
+.section { margin-block: 8px clamp(52px, 6vw, 82px); }
+.head, .values { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.head { padding-block: 10px 16px; }
+.head h2 { font: 400 clamp(21px, 2vw, 25px)/1.2 var(--font-inter), sans-serif; letter-spacing: -.045em; }
+.head time, .values { color: var(--text-muted); font-size: 13px; }
+.packages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--site-rule);
+  padding-block: 24px;
+}
+.stat { --ink: var(--accent); padding-right: 28px; }
+.stat + .stat { --ink: var(--accent-2); padding-inline: 28px 0; border-left: 1px solid var(--site-rule); }
+.stat a { font-size: 15px; letter-spacing: -.02em; }
+.stat a span, .stat a:hover { color: var(--ink); }
+.values { align-items: end; margin-top: 20px; font-variant-numeric: tabular-nums; }
+.values strong {
+  display: block;
+  font: 400 clamp(36px, 4vw, 46px)/1 "Geist Pixel", monospace;
+  letter-spacing: -.04em;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.week { text-align: right; white-space: nowrap; }
+.chart { display: flex; height: 40px; justify-content: flex-end; margin-bottom: 10px; }
+.chart span { width: 18px; display: flex; align-items: end; position: relative; padding-left: 4px; }
+.chart i {
+  width: 100%;
+  background: color-mix(in srgb, var(--ink) 59%, var(--bg));
+  mask-image: repeating-linear-gradient(to top, black 0 4px, transparent 4px 5px);
+}
+.chart span:is(:focus, :hover) i, .chart span:last-child i { background: var(--ink); }
+.chart span:is(:focus, :hover)::after {
+  content: attr(data-note); position: absolute; bottom: calc(100% + 6px); right: -8px;
+  z-index: 1; background: var(--surface); color: var(--text); border: 1px solid var(--site-rule);
+  padding: 6px 10px; font-size: 12px; white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .packages { grid-template-columns: 1fr; padding: 0; }
+  .stat, .stat + .stat { padding: 18px 0; border-left: 0; }
+  .stat + .stat { border-top: 1px solid var(--site-rule); }
+  .values { margin-top: 10px; }
+  .head { flex-wrap: wrap; }
+  .chart { height: 32px; }
+  .chart span { width: 16px; }
+  .head time, .values { font-size: 12px; }
+}

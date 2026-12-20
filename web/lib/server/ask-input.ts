@@ -85,7 +85,7 @@ const Refused = z.object({
   status: z.literal("refused"),
   data: z.null(),
   error: z.looseObject({
-    code: z.enum(["UNKNOWN_LAYOUT", "UNSUPPORTED_INPUT", "PARSE_ERROR", "BALANCE_MISMATCH", "LOW_CONFIDENCE", "OUTPUT_INVALID"]),
+    code: z.enum(["UNKNOWN_LAYOUT", "UNSUPPORTED_INPUT", "AMBIGUOUS_DATE", "PARSE_ERROR", "BALANCE_MISMATCH", "LOW_CONFIDENCE", "OUTPUT_INVALID"]),
     message: Text,
     file_sha256: Sha,
   }),

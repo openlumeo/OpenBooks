@@ -87,22 +87,24 @@ export default function ThinkingState({
   label,
   verbs = THINKING_VERBS,
   variant = "Drive",
+  showGrid = true,
   showElapsed = true,
   className = "",
 }: {
   label?: string;
   verbs?: readonly string[];
   variant?: ThinkingVariant;
+  showGrid?: boolean;
   showElapsed?: boolean;
   className?: string;
 }) {
   const elapsed = useElapsed();
-  const verb = useRotatingVerb(verbs);
+  const verb = useRotatingVerb(label ? [] : verbs);
   const shown = label ?? verb;
 
   return (
     <span role="status" className={`${styles.root} ${className}`}>
-      <PixelGrid variant={variant} />
+      {showGrid && <PixelGrid variant={variant} />}
       <span className="sr-only">{label ?? "Working"}</span>
       <span aria-hidden="true" className={styles.label}>
         <span key={shown} className={styles.verb}>

@@ -1,0 +1,123 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0;
+  font-family: var(--site-font-body);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--site-dur) var(--site-ease),
+    border-color var(--site-dur) var(--site-ease),
+    color var(--site-dur) var(--site-ease),
+    box-shadow var(--site-dur) var(--site-ease),
+    transform var(--site-dur) var(--site-ease),
+    text-decoration-color var(--site-dur) var(--site-ease);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
+.md {
+  min-height: 2.75rem;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.9375rem;
+}
+
+.sm {
+  min-height: 2.25rem;
+  padding: 0.4375rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* Primary: accent fill, the only element allowed a shadow, and only on hover. */
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 90%, var(--accent-lift));
+  border-color: color-mix(in srgb, var(--accent) 90%, var(--accent-lift));
+  transform: translateY(-1px);
+  box-shadow: var(--site-button-shadow);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Secondary: hairline frame on the page ground. */
+.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--site-rule-strong);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+/* Text: underlined link with a trailing arrow. */
+.text {
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  gap: 0.35rem;
+  font-size: var(--site-text-sm);
+  color: var(--text);
+}
+
+.text .label {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--site-rule-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--site-dur) var(--site-ease);
+}
+
+.text:hover {
+  color: var(--accent);
+}
+
+.text:hover .label {
+  text-decoration-color: currentColor;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.icon :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
+
+.arrow {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  transition: transform var(--site-dur) var(--site-ease);
+}
+
+.text .arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.button:hover .arrow {
+  transform: translateX(2px);
+}

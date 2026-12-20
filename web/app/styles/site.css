@@ -1,0 +1,348 @@
+/*
+ * Marketing site foundation (Interfaze structure, Lumeo brand).
+ *
+ * Everything here is scoped to the `.site` wrapper rendered by
+ * app/(marketing)/layout.tsx, so docs and the workspace app keep their own
+ * component styles. Marketing pages paint Lumeo LIGHT by default; a visitor
+ * who explicitly picked dark (`:root[data-theme="dark"]`, written by the theme
+ * toggle / theme-script) gets Lumeo dark instead.
+ *
+ * Layering: tokens and browser-surface rules are unlayered (they only set
+ * custom properties or pseudo-elements). Element defaults live in
+ * `@layer components` so Tailwind utilities (in `utilities`) still win, while
+ * `.site h2` beats the bare `h2` resets in app.css by specificity.
+ *
+ * Helper classes for other workers (plain markup, no component needed):
+ *   .site-col      centred 48rem column with gutters
+ *   .site-wide     centred 64rem column with gutters (hero demo, marquee, CTA)
+ *   .site-display  H1 display type (Geist Sans)
+ *   .site-h2       section heading type (Geist Sans 600)
+ *   .site-muted    second line of a two-tone heading / muted text
+ *   .site-lede     one-sentence lede under an H1
+ *   .site-mono     Geist Mono + tabular figures (amounts, code, ledger rows)
+ *   .site-link     underlined inline text link
+ */
+
+/* ---------- Tokens: Lumeo light (default for marketing) ---------- */
+.site {
+  color-scheme: light;
+
+  --bg: #f7f9f6;
+  --surface: #ffffff;
+  --surface-2: #eef2ed;
+  --text: #0b0f08;
+  --text-muted: #52605a;
+  --text-faint: #5e6b65;
+  --accent: #0e6a47;
+  --accent-2: #6e4fa6;
+  --unmatched: #c0574f;
+  --on-accent: #ffffff;
+  --accent-lift: #000000;
+  --mint: #ade6c4;
+  --mint-soft: #e7f4ec;
+  --lav: #ad8fd5;
+  --lav-soft: #f0e9f7;
+  --rule: #dbe2da;
+  --hairline: var(--rule);
+  --hairline-soft: #e8ede7;
+  --shadow-color: rgba(11, 15, 8, 0.06);
+
+  /* Site-specific tokens */
+  --site-rule: #dbe2da;
+  --site-rule-strong: #b9c4b8;
+  --site-accent-tint: color-mix(in srgb, var(--accent) 8%, transparent);
+  --site-unmatched-tint: color-mix(in srgb, var(--unmatched) 9%, transparent);
+  --site-code-bg: #ffffff;
+  --site-button-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+
+  --site-col: 48rem;
+  --site-wide: 64rem;
+  --site-gutter: 1.25rem;
+  --site-gap: 3rem;
+  --site-head-gap: 1.5rem;
+
+  --site-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --site-dur: 160ms;
+  --site-dur-slow: 320ms;
+
+  --site-font-display: var(--font-geist-sans), system-ui, sans-serif;
+  --site-font-body: var(--font-inter), system-ui, sans-serif;
+  --site-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --site-text-body: 0.9375rem;
+  --site-text-sm: 0.875rem;
+  --site-text-xs: 0.8125rem;
+  --site-text-code: 0.8125rem;
+  --site-text-h2: clamp(1.625rem, 1.35rem + 1vw, 2rem);
+  --site-text-h3: 1.0625rem;
+  --site-text-display: clamp(2.125rem, 1.45rem + 2.9vw, 3.25rem);
+
+  /* Kept so legacy helpers inside .site (e.g. .container) stay sane */
+  --ease: var(--site-ease);
+  --dur: var(--site-dur);
+}
+
+@media (min-width: 48rem) {
+  .site {
+    --site-gap: 5rem;
+    --site-text-body: 1rem;
+  }
+}
+
+/* ---------- Tokens: Lumeo dark, only when explicitly chosen ---------- */
+:root[data-theme="dark"] .site {
+  color-scheme: dark;
+
+  --bg: #0b0f08;
+  --surface: #141b13;
+  --surface-2: #1e2820;
+  --text: #eef0f3;
+  --text-muted: rgba(238, 240, 243, 0.64);
+  --text-faint: rgba(238, 240, 243, 0.56);
+  --accent: #ade6c4;
+  --accent-2: #ad8fd5;
+  --unmatched: #e6adad;
+  --on-accent: #0b0f08;
+  --accent-lift: #ffffff;
+  --mint-soft: rgba(173, 230, 196, 0.12);
+  --lav-soft: rgba(173, 143, 213, 0.14);
+  --rule: rgba(238, 240, 243, 0.12);
+  --hairline-soft: rgba(238, 240, 243, 0.06);
+  --shadow-color: rgba(0, 0, 0, 0.6);
+
+  --site-rule: rgba(238, 240, 243, 0.12);
+  --site-rule-strong: rgba(238, 240, 243, 0.26);
+  --site-accent-tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  --site-unmatched-tint: color-mix(in srgb, var(--unmatched) 12%, transparent);
+  --site-code-bg: #141b13;
+  --site-button-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Page canvas (overscroll, viewport scrollbar) ---------- */
+:root:has(.site) {
+  background: #f7f9f6;
+  color-scheme: light;
+  scrollbar-color: #b9c4b8 #f7f9f6;
+  scroll-padding-top: 1.5rem;
+}
+
+:root[data-theme="dark"]:has(.site) {
+  background: #0b0f08;
+  color-scheme: dark;
+  scrollbar-color: rgba(238, 240, 243, 0.26) #0b0f08;
+}
+
+:root:has(.site) body {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.site) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Brand artwork: show the light cut on the light default ---------- */
+:root:not([data-theme="dark"]) .site .brand-asset--light {
+  display: block;
+}
+
+:root:not([data-theme="dark"]) .site .brand-asset--dark {
+  display: none;
+}
+
+/* ---------- Browser surfaces ---------- */
+.site {
+  caret-color: var(--accent);
+  accent-color: var(--accent);
+}
+
+.site ::selection {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+}
+
+/* ---------- Base element styles ---------- */
+@layer components {
+  /* Focus ring and scrollbars live in the layer so component modules can override them. */
+  .site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .site * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--site-rule-strong) transparent;
+  }
+
+  .site *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .site *::-webkit-scrollbar-thumb {
+    background: var(--site-rule-strong);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .site *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .site {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--site-font-body);
+    font-size: var(--site-text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .site > main {
+    flex: 1 0 auto;
+  }
+
+  .site :where(h1, h2) {
+    font-family: var(--site-font-display);
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .site :where(h3, h4) {
+    font-family: var(--site-font-body);
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .site :where(p, li, dd) {
+    text-wrap: pretty;
+  }
+
+  .site :where(code, kbd, samp, pre) {
+    font-family: var(--site-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site :where(a) {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  .site :where(strong, b) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .site :where(hr) {
+    border: 0;
+    border-top: 1px solid var(--site-rule);
+    margin: 0;
+  }
+
+  .site :where(input, select, textarea) {
+    border-radius: 0;
+  }
+
+  .site .skip-link {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--site-font-body);
+  }
+
+  /* ---------- Helper classes ---------- */
+  .site-col,
+  .site-wide {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--site-gutter);
+  }
+
+  .site-col {
+    max-width: calc(var(--site-col) + 2 * var(--site-gutter));
+  }
+
+  .site-wide {
+    max-width: calc(var(--site-wide) + 2 * var(--site-gutter));
+  }
+
+  .site-display {
+    font-family: var(--site-font-display);
+    font-size: var(--site-text-display);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .site-h2 {
+    font-family: var(--site-font-display);
+    font-size: var(--site-text-h2);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .site-muted {
+    color: var(--text-muted);
+  }
+
+  .site-two-tone-rest {
+    display: block;
+    color: var(--text-muted);
+  }
+
+  .site-lede {
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 40rem;
+  }
+
+  .site-mono {
+    font-family: var(--site-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-link {
+    color: var(--text);
+    text-decoration-line: underline;
+    text-decoration-color: var(--site-rule-strong);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--site-dur) var(--site-ease), color var(--site-dur) var(--site-ease);
+  }
+
+  .site-link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- Scene contract (see components/site/scene.tsx) ----------
+ * Scene sets data-armed once it has first been ≥25% in view and data-playing
+ * only while it is. Author animations under `[data-armed]` so that with no JS
+ * (or reduced motion) the SVG shows its static final state; anything still
+ * running pauses whenever the scene leaves the viewport.
+ */
+.site [data-scene]:not([data-playing]) * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
