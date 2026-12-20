@@ -34,12 +34,17 @@ class RustOnnxNet:
         if not runtime or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             raise ModelUnavailable("Rust ONNX requires OPENBOOKS_RUST_ORT_LIBRARY and a valid model digest.")
         try:
+            threads = int(os.environ.get("OPENBOOKS_RUST_ONNX_THREADS", "4"))
+        except ValueError as error:
+            raise ModelUnavailable("OPENBOOKS_RUST_ONNX_THREADS must be a positive integer.") from error
+        if threads < 1:
+            raise ModelUnavailable("OPENBOOKS_RUST_ONNX_THREADS must be a positive integer.")
+        try:
             from ._openbooks_ml import RoleOnnx
 
-            threads = int(os.environ.get("OPENBOOKS_RUST_ONNX_THREADS", "4"))
             return cls(RoleOnnx(runtime, graph, digest, identity["weights_sha256"],
                                 identity["calibration_sha256"], threads))
-        except (ImportError, OSError, RuntimeError, ValueError) as error:
+        except (ImportError, OSError, RuntimeError, ValueError, OverflowError) as error:
             raise ModelUnavailable(f"Cannot load Rust ONNX inference ({type(error).__name__}). Check the runtime and graph digests.") from error
 
     @staticmethod

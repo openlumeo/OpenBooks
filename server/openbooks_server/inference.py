@@ -170,7 +170,9 @@ def predict_batched(model: RoleModel, pages, timings: dict | None = None) -> Pre
     if isinstance(model.net, RustOnnxNet):
         preds = model.predict(pages)
         if timings is not None:
+            # The native call includes calibration, leaving no separate Python stage.
             timings["model"] = time.perf_counter() - t0
+            timings["calibration"] = 0.0
         return preds
     logits = logits_batched(model, words)
     t1 = time.perf_counter()
@@ -244,7 +246,7 @@ def infer_file(path: Path, params: Params, model: RoleModel, timings: dict | Non
             "abstain_rate": round(abstained / n, 4) if n else 0.0,
             "by_role": by_role,
             "inference_ms": round(ms, 1),
-            "device": str(model.dev),
+            "device": str(model.dev or "cpu"),
         },
         "model": model.identity,
     }

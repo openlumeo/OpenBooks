@@ -11,6 +11,16 @@ from openbooks.statements.assets import ModelUnavailable
 rust = pytest.importorskip("openbooks.statements.rust_inference")
 
 
+@pytest.mark.parametrize("value", ["0", "-1", "", "1.5", "abc"])
+def test_invalid_threads_rejected_before_native_load(monkeypatch, value):
+    monkeypatch.setenv(rust.MODEL_ENV, "candidate.onnx")
+    monkeypatch.setenv(rust.RUNTIME_ENV, "runtime")
+    monkeypatch.setenv(rust.DIGEST_ENV, "a" * 64)
+    monkeypatch.setenv("OPENBOOKS_RUST_ONNX_THREADS", value)
+    with pytest.raises(ModelUnavailable, match="OPENBOOKS_RUST_ONNX_THREADS"):
+        rust.RustOnnxNet.configured({})
+
+
 def test_rust_model_requires_runtime_and_digest_when_selected(monkeypatch):
     monkeypatch.delenv(rust.MODEL_ENV, raising=False)
     assert rust.RustOnnxNet.configured({}) is None
