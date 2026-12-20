@@ -220,7 +220,9 @@ fn released_document_carries_source_evidence_per_cell() {
     .expect("document is JSON");
 
     let evidence = doc["evidence"].as_object().expect("evidence is an object");
-    assert_eq!(evidence.len(), 6);
+    assert_eq!(evidence.len(), 7);
+    assert_eq!(evidence["batch-1.opening"]["row"], 2);
+    assert_eq!(evidence["batch-1.opening"]["raw_text"], "1000.00");
 
     let salary_amount = &doc["evidence"]["txn-00001.amount"];
     assert_eq!(salary_amount["row"], 3);

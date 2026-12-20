@@ -218,15 +218,15 @@ def test_mt_fields_of_empty_text_is_empty():
 
 def test_mt_fields_join_continuation_lines_and_drop_blank_and_dash_lines():
     text = ":86:first\n\n-\nsecond\n-}\n"
-    assert parsers._mt_fields(text) == [["86", "first\nsecond"]]
+    assert parsers._mt_fields(text) == [("86", "first\nsecond", 1)]
 
 
 def test_mt_fields_treat_cr_and_crlf_line_endings_alike():
-    assert parsers._mt_fields(":20:A\r\n:25:X\r:62F:C") == [["20", "A"], ["25", "X"], ["62F", "C"]]
+    assert parsers._mt_fields(":20:A\r\n:25:X\r:62F:C") == [("20", "A", 1), ("25", "X", 2), ("62F", "C", 3)]
 
 
 def test_text_before_the_first_tag_is_ignored():
-    assert parsers._mt_fields("{1:F01BANK}\nno tag here\n:20:A") == [["20", "A"]]
+    assert parsers._mt_fields("{1:F01BANK}\nno tag here\n:20:A") == [("20", "A", 3)]
 
 
 def test_statements_need_a_20_tag_before_anything_else_counts():
@@ -353,3 +353,21 @@ def test_link_without_a_linker_is_a_usage_message_not_a_crash(monkeypatch, capsy
     monkeypatch.setattr(cli, "default_registry", lambda: NoLinker())
     rc = cli._link(argparse.Namespace(files=[], out="links.json"))
     assert rc != 0 and "no linker is installed" in capsys.readouterr().err
+
+
+def test_mt940_evidence_points_to_physical_tag_rows():
+    text = "{1:header}\r\n:20:S1\r\n:25:123\n:60F:C260101INR1000,00\n\n:61:2601050105C500,00NTRFNONREF//B1\n:86:Salary\ncontinued\n:62F:C260105INR1500,00"
+    _, ev = parsers.parse_mt940(text, P)
+    assert {k.split(".")[-1]: v["row"] for k, v in ev.items()} == {
+        "opening": 4, "period_start": 4, "closing": 9, "period_end": 9, "date": 6, "amount": 6,
+    }
+
+
+def test_printed_csv_opening_has_source_row(tmp_path):
+    from openbooks.pipeline import process
+
+    path = tmp_path / "statement.csv"
+    path.write_text("Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance\n01/01/2026,Opening balance,,,1000.00\n02/01/2026,Salary,,500.00,1500.00\n", encoding="utf8")
+    doc = process(path, Params(currency="INR", date_order="dmy"))
+    opening = doc["evidence"]["batch-1.opening"]
+    assert opening["row"] == 2 and opening["raw_text"] == "1000.00"

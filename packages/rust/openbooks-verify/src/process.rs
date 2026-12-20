@@ -181,6 +181,15 @@ pub fn process_bytes(name: &str, bytes: &[u8], params: &Params) -> Result<Value,
 
 fn evidence_document(statement: &Statement) -> Value {
     let mut evidence = Map::new();
+    if let Some((row, raw)) = &statement.printed_opening {
+        evidence.insert(
+            "batch-1.opening".into(),
+            json!({
+                "page": null, "bbox": null, "row": row, "raw_text": raw,
+                "method": "parser", "provenance": "SOURCE_OBSERVED"
+            }),
+        );
+    }
     for t in &statement.txns {
         let cells = [
             ("date", &t.raw.date),

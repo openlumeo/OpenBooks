@@ -51,7 +51,7 @@ def record_date_order(ev, order: str, provenance: str) -> None:
     evidence(ev, "batch-1", "date_order", None, order, provenance=provenance)
 
 
-def statement_doc(recs, cur, account, opening, *, method="parser", opening_loc=None, stated_closing=None, noops=(),
+def statement_doc(recs, cur, account, opening, *, method="parser", opening_loc=None, opening_row=None, stated_closing=None, noops=(),
                   date_order=None):
     """Shared by CSV, PDF and scan paths. Each rec may carry loc={field: (page, bbox, conf)}.
     opening=None means derived from the first row (not independent). stated_closing=(Decimal, raw, loc)."""
@@ -89,7 +89,7 @@ def statement_doc(recs, cur, account, opening, *, method="parser", opening_loc=N
         batch["stated_closing"] = money(stated_closing[0], cur)
     data["batches"].append(batch)
     put("batch-1", "opening", "derived from first row balance" if derived else (
-        "supplied by caller" if opening_loc is None else opening_loc[1]), loc=None if opening_loc is None else opening_loc[0],
+        "supplied by caller" if opening_loc is None else opening_loc[1]), row=opening_row, loc=None if opening_loc is None else opening_loc[0],
         provenance=opening_prov.value)
     first, last = recs[0], recs[-1]
     put("batch-1", "closing", last["bal_raw"], last["row"], last.get("loc", {}).get("balance"))

@@ -45,6 +45,7 @@ pub struct Statement {
     pub account_number: Option<String>,
     pub currency: String,
     pub opening: Decimal,
+    pub printed_opening: Option<(usize, String)>,
     pub opening_derived: bool,
     pub opening_provenance: Provenance,
     pub closing: Decimal,
@@ -102,7 +103,7 @@ fn printed_opening(n: usize, row: &[String], idx: &Cols) -> Result<Option<Decima
 struct Opening<'a> {
     rows: Vec<(usize, &'a [String])>,
     value: Option<Decimal>,
-    printed: bool,
+    printed: Option<(usize, String)>,
 }
 
 fn opening_for<'a>(
@@ -124,7 +125,7 @@ fn opening_for<'a>(
             Ok(Opening {
                 rows: body,
                 value: p.opening,
-                printed: false,
+                printed: None,
             })
         }
         Some(printed) => {
@@ -146,7 +147,7 @@ fn opening_for<'a>(
             Ok(Opening {
                 rows: rest,
                 value: Some(printed),
-                printed: true,
+                printed: Some((first_n, first[idx["balance"]].trim().to_owned())),
             })
         }
     }
@@ -263,7 +264,7 @@ fn build_statement(
     currency: String,
     account_number: Option<String>,
     opening: Option<Decimal>,
-    printed: bool,
+    printed: Option<(usize, String)>,
 ) -> Result<Statement, Failure> {
     if recs[0].date > recs[recs.len() - 1].date {
         recs.reverse();
@@ -283,7 +284,7 @@ fn build_statement(
     };
     let opening_provenance = if derived {
         Provenance::DeterministicallyDerived
-    } else if printed {
+    } else if printed.is_some() {
         Provenance::SourceObserved
     } else {
         Provenance::CallerSupplied
@@ -311,6 +312,7 @@ fn build_statement(
         account_number,
         currency,
         opening: opening_value,
+        printed_opening: printed,
         opening_derived: derived,
         opening_provenance,
         closing,
