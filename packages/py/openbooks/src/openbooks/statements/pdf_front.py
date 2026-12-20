@@ -549,17 +549,22 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
         for rec in (*recs, *noops):
             for field in ("amount", "balance"):
                 if field in rec["loc"] and (conf := rec["loc"][field][2]) is not None and conf < OCR_MIN_MONEY_CONF:
+                    number, box, _ = rec["loc"][field]
+                    anchor = pages[number - 1][0]
                     detail = ""
                     if method == "ocria" and source is not None:
-                        number, box, _ = rec["loc"][field]
                         raw = rec["amt_raw" if field == "amount" else "bal_raw"]
                         check = verify_financial_cell(
-                            raw, conf, lambda: _reread_cell(source, number, box, pages[number - 1][0]),
+                            raw, conf, lambda: _reread_cell(source, number, box, anchor),
                             page=number, box=tuple(box), min_conf=OCR_MIN_MONEY_CONF,
                         )
                         # An independent read informs review but cannot override the primary confidence gate.
                         detail = f" (local second read: {check.status})"
-                    raise Refusal("LOW_CONFIDENCE", f"page {rec['page']}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}{detail}")
+                    sizes = (anchor.pw, anchor.ph) * 2
+                    if all(0 <= pos <= size and size > 0 for pos, size in zip(box, sizes)):
+                        coords = ",".join(str(round(10000 * pos / size)) for pos, size in zip(box, sizes))
+                        detail += f" [region {coords}]"
+                    raise Refusal("LOW_CONFIDENCE", f"page {number}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}{detail}")
     receipt_method = "ocr" if method == "ocria" else method
     full_method = receipt_method + ("+model" if model_used else "")
     data, ev = statement_doc(recs, cur, p.account, opening, method=full_method,

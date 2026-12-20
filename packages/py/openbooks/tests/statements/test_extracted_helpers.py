@@ -456,11 +456,13 @@ def test_printed_csv_opening_has_source_row(tmp_path):
 def test_ocria_reread_informs_review_without_overriding_refusal(monkeypatch, tmp_path, value, status):
     page = header_line() + txn_line(20, debit="10.00")
     page = [replace(token, conf=0.1) if token.text == "10.00" else token for token in page]
+    page = [replace(token, pw=600, ph=800) for token in page]
     monkeypatch.setattr(pdf_front, "read_words", lambda *a: ([page], "ocria"))
     monkeypatch.setattr(pdf_front, "_reread_cell", lambda *a: (value, 0.98))
     with pytest.raises(Refusal, match=status) as exc:
         pdf_front.extract_document(tmp_path / "scan.pdf", Params(currency="INR", opening=Decimal("110"), date_order="dmy"))
     assert exc.value.code == "LOW_CONFIDENCE"
+    assert exc.value.message.endswith("[region 5000,250,5667,375]")
 
 
 def test_column_disagreement_refuses_in_extraction():
