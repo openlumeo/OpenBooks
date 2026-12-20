@@ -67,7 +67,7 @@ describe("parseNDJSON", () => {
 describe("stages", () => {
   it("maps every refusal code to the diagram stage it stops at", () => {
     const want: Record<RefusalCode, string> = {
-      UNSUPPORTED_INPUT: "detect", UNKNOWN_LAYOUT: "detect", PARSE_ERROR: "parse",
+      UNSUPPORTED_INPUT: "detect", UNKNOWN_LAYOUT: "detect", PARSE_ERROR: "parse", AMBIGUOUS_DATE: "parse",
       LOW_CONFIDENCE: "parse", BALANCE_MISMATCH: "balance", OUTPUT_INVALID: "balance",
     };
     for (const [code, stage] of Object.entries(want)) expect(stageForRefusal(code as RefusalCode)).toBe(stage);

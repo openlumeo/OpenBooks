@@ -5,9 +5,9 @@
 }
 
 .inner {
-  max-width: var(--content-max);
+  max-width: calc(55rem + 40px);
   margin: 0 auto;
-  padding: 56px var(--gutter) 24px;
+  padding: 36px 20px 24px;
 }
 
 .top {
@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 380px;
+  max-width: 215px;
 }
 
 .statement {
@@ -43,12 +43,11 @@
 
 .heading {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-inter);
+  font-size: 16px;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  letter-spacing: -0.025em;
+  color: var(--text);
 }
 
 .list {
@@ -60,7 +59,7 @@
 .link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--text-muted);
@@ -79,9 +78,6 @@
   color: var(--text);
 }
 
-.wordmark {
-  margin-top: 56px;
-}
 
 .bottom {
   display: flex;
@@ -97,7 +93,7 @@
 
 @media (min-width: 768px) {
   .inner {
-    padding-top: 72px;
+    padding-top: 40px;
   }
 
   .top {
@@ -107,11 +103,8 @@
   }
 
   .cols {
-    grid-template-columns: repeat(2, minmax(160px, auto));
-    gap: 72px;
+    grid-template-columns: repeat(3, minmax(112px, auto));
+    gap: clamp(24px, 4vw, 60px);
   }
 
-  .wordmark {
-    margin-top: 72px;
-  }
 }

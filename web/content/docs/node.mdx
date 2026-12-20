@@ -22,7 +22,6 @@ try {
   const results = await runFiles(["january.csv", "february.csv"], {
     currency: "INR",
     dateOrder: "dmy",
-    opening: "1000.00",
     runTimeoutMs: 120_000,
   });
   for (const result of results) {

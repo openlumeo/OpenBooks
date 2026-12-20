@@ -1,0 +1,7 @@
+.list{display:inline-flex;flex-wrap:wrap;gap:4px;padding:0;border:0;background:transparent}
+.tab{appearance:none;position:relative;border:0;border-radius:0;background:transparent;padding:6px 12px;font-family:var(--font-mono);font-size:12px;line-height:18px;letter-spacing:.02em;color:var(--text-muted);cursor:pointer;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.tab:hover{color:var(--text);background:var(--surface)}
+.tab[data-on="true"]{background:var(--surface-2);color:var(--text)}
+.tab[data-on="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.tab{transition:none}}

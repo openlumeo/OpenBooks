@@ -1,0 +1,59 @@
+.section {
+  padding-top: var(--site-gap);
+  scroll-margin-top: 1rem;
+}
+
+.flush {
+  padding-top: 0;
+}
+
+/* Interfaze header grid: title / intro / link stacked on mobile; at ≥48rem the
+   link moves to the right and sits on the H2's baseline. */
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "intro"
+    "link";
+  row-gap: 0.625rem;
+  padding-bottom: var(--site-head-gap);
+}
+
+.title {
+  grid-area: title;
+}
+
+.intro {
+  grid-area: intro;
+  max-width: 37.5rem;
+  color: var(--text-muted);
+  font-size: var(--site-text-body);
+  line-height: 1.6;
+}
+
+.link {
+  grid-area: link;
+  padding-top: 0.25rem;
+}
+
+@media (min-width: 48rem) {
+  .header {
+    grid-template-columns: minmax(0, 40rem) auto;
+    grid-template-areas:
+      "title link"
+      "intro .";
+    column-gap: 2rem;
+    align-items: baseline;
+  }
+
+  .link {
+    justify-self: end;
+    padding-top: 0;
+    white-space: nowrap;
+  }
+}
+
+.body {
+  position: relative;
+}

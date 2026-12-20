@@ -3,16 +3,16 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Inter } from "next/font/google";
 import { ThemeScript } from "@/components/brand/theme-script";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, socialImage, statementSummary } from "@/lib/site";
 import "./globals.css";
+import "./styles/paper.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: { default: "Open Books by Lumeo", template: "%s | Open Books" },
-  description:
-    "Open Books turns bank statements, settlements and tax documents into JSON only when its arithmetic proves it, or a typed refusal that says why.",
+  description: statementSummary,
   applicationName: "Open Books",
   keywords: [
     "bank statement parser",
@@ -36,9 +36,9 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Open Books by Lumeo",
     locale: "en_IN",
-    images: [{ url: "/og.png", width: 1920, height: 1080, alt: "Open Books by Lumeo: financial documents to proven JSON" }],
+    images: [socialImage],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", images: [socialImage] },
 };
 
 export const viewport: Viewport = {
@@ -52,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

@@ -1,0 +1,120 @@
+.list {
+  border-top: 1px solid var(--site-rule);
+}
+
+.item {
+  border-bottom: 1px solid var(--site-rule);
+  scroll-margin-top: 1.5rem;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 3.25rem;
+  padding-block: 0.875rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline-offset: 2px;
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.question {
+  font-family: var(--site-font-body);
+  font-size: var(--site-text-body);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.summary:hover .question {
+  color: var(--accent);
+}
+
+/* Plus → minus: two 1px bars; the vertical one collapses when open. */
+.icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--text-muted);
+}
+
+.icon::before,
+.icon::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+  transition: transform var(--site-dur-slow) var(--site-ease);
+}
+
+.icon::after {
+  transform: rotate(90deg);
+}
+
+.item[open] .icon::after {
+  transform: rotate(90deg) scaleX(0);
+}
+
+.summary:hover .icon {
+  color: var(--accent);
+}
+
+.answer {
+  padding-bottom: 1.125rem;
+  max-width: 40rem;
+  color: var(--text-muted);
+  font-size: var(--site-text-body);
+  line-height: 1.6;
+}
+
+.answer > * + * {
+  margin-top: 0.75rem;
+}
+
+.answer a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--site-rule-strong);
+}
+
+.answer a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+/* Smooth open where the platform can animate to `auto`. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .item {
+    interpolate-size: allow-keywords;
+  }
+
+  .item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--site-dur-slow) var(--site-ease),
+      content-visibility var(--site-dur-slow) allow-discrete;
+  }
+
+  .item[open]::details-content {
+    height: auto;
+  }
+}

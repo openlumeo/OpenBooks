@@ -9,6 +9,7 @@
 @import "./styles/app.css";
 @import "./styles/landing.css";
 @import "./styles/docs.css";
+@import "./styles/site.css";
 
 @theme inline {
   --color-bg: var(--bg);

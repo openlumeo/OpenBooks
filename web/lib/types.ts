@@ -3,6 +3,7 @@ export type Money = { amount: string; currency: string };
 export type RefusalCode =
   | "UNKNOWN_LAYOUT"
   | "UNSUPPORTED_INPUT"
+  | "AMBIGUOUS_DATE"
   | "PARSE_ERROR"
   | "BALANCE_MISMATCH"
   | "LOW_CONFIDENCE"
