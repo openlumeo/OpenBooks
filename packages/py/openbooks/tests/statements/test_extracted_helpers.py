@@ -450,3 +450,21 @@ def test_printed_csv_opening_has_source_row(tmp_path):
     doc = process(path, Params(currency="INR", date_order="dmy"))
     opening = doc["evidence"]["batch-1.opening"]
     assert opening["row"] == 2 and opening["raw_text"] == "1000.00"
+
+
+@pytest.mark.parametrize("value,status", [("10.00", "confirmed"), ("10.01", "mismatch")])
+def test_ocria_reread_informs_review_without_overriding_refusal(monkeypatch, tmp_path, value, status):
+    page = header_line() + txn_line(20, debit="10.00")
+    page = [replace(token, conf=0.1) if token.text == "10.00" else token for token in page]
+    monkeypatch.setattr(pdf_front, "read_words", lambda *a: ([page], "ocria"))
+    monkeypatch.setattr(pdf_front, "_reread_cell", lambda *a: (value, 0.98))
+    with pytest.raises(Refusal, match=status) as exc:
+        pdf_front.extract_document(tmp_path / "scan.pdf", Params(currency="INR", opening=Decimal("110"), date_order="dmy"))
+    assert exc.value.code == "LOW_CONFIDENCE"
+
+
+def test_column_disagreement_refuses_in_extraction():
+    page = header_line() + txn_line(20, debit="10.00")
+    page = [replace(token, x0=285, x1=440) if token.text == "10.00" else token for token in page]
+    with pytest.raises(Refusal, match="ambiguous financial column"):
+        pdf_front.extract_statement([page], Params(currency="INR", date_order="dmy"), "ocria")

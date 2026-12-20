@@ -69,3 +69,13 @@ def test_split_by_bank_template_prevents_leakage():
     splits["test"].append(dict(splits["train"][0]))
     with pytest.raises(ValueError, match="template leakage"):
         assert_no_template_leakage(splits)
+
+
+@pytest.mark.parametrize("amount", ["0.00", "10.00"])
+def test_verifier_requires_matching_direction(amount):
+    result = verify_financial_cell(amount + " Dr", 0.2, lambda: (amount + " Cr", 0.99))
+    assert result.status == "mismatch"
+
+
+def test_invalid_verifier_confidence():
+    assert verify_financial_cell("1", 0.2, lambda: ("1", float("nan"))).status == "low_confidence"

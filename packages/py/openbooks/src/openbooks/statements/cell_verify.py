@@ -5,6 +5,7 @@ independent OCR pass matches the exact decimal value above the confidence thresh
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -59,8 +60,12 @@ def verify_financial_cell(
     ver_val = _parse_money(ver_text)
     if ver_val is None:
         return CellCheck(page, box, raw_text, ver_text, "mismatch", primary_conf, ver_conf)
-    if ver_val != primary_val:
+    def marker(text: str) -> str:
+        suffix = text.strip()[-2:].lower()
+        return suffix if suffix in ("dr", "cr") else ""
+
+    if marker(raw_text) != marker(ver_text) or ver_val != primary_val:
         return CellCheck(page, box, raw_text, ver_text, "mismatch", primary_conf, ver_conf)
-    if ver_conf is None or ver_conf < min_conf:
+    if ver_conf is None or not math.isfinite(ver_conf) or not min_conf <= ver_conf <= 1:
         return CellCheck(page, box, raw_text, ver_text, "low_confidence", primary_conf, ver_conf)
     return CellCheck(page, box, raw_text, ver_text, "confirmed", primary_conf, ver_conf)

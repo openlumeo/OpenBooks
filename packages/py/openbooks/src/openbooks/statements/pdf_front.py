@@ -18,13 +18,14 @@ from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.gates import OPENING_NOT_EVIDENCE
 from openbooks.core.normalise import resolve_date_order, to_date, to_dec
 from openbooks.core.params import Params
+from openbooks.statements.cell_verify import verify_financial_cell
 from openbooks.statements.ocr_providers import (
     PROVIDER_ENV, ConfigError, OcrRun, OcrSession, PageInput, ProviderSettings, load_settings, select_engine,
     tesseract_available,
 )
 from openbooks.statements.pdf_words import _EU, _MONEY, Word, _date_spans, _lines
 from openbooks.statements.scan_decimals import OCR_MIN_MONEY_CONF, _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
-from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, find_header  # noqa: F401
+from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, assign_column, find_header  # noqa: F401
 
 MAX_PAGES, MAX_WORDS_PER_PAGE = 60, 20_000
 OCR_DPI, OCR_MAX_PX = 200, 3200
@@ -451,7 +452,11 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
         mode, cols = hdr if hdr else ("split", None)
         if cols is not None:
             roles = ("debit", "credit", "balance") if mode == "split" else ("amount", "balance")
-            role_fn = lambda w, c=cols, r=roles: _near(w, c, r)  # noqa: E731
+            def role_fn(w, c=cols, r=roles):
+                role = assign_column(w, c, r)
+                if role != _near(w, c, r):
+                    raise Refusal("LOW_CONFIDENCE", f"page {w.page}: ambiguous financial column")
+                return role
         else:
             model_used = True
         lo, hi = _desc_window(cols)
@@ -485,7 +490,30 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
     return recs, noops, assigned, model_used
 
 
-def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=None):
+def _reread_cell(path, number, box, anchor):
+    """Read only the first disputed OCRia cell using a separate local recognizer."""
+    from .ocr_providers import ProviderConfig, TesseractEngine
+    from .pdf_backend import open_document
+
+    engine = TesseractEngine(ProviderConfig("tesseract", "tesseract", {}, {"psm": "7"}, False), os.environ)
+    with _DOCUMENT_LOCK:
+        doc = open_document(path, image=path.suffix.lower() in (".png", ".jpg", ".jpeg"))
+        try:
+            page = next(pg for i, pg in enumerate(doc.pages(), 1) if i == number)
+            image = page.render_rgb(min(300 / 72, OCR_MAX_PX / max(page.width, page.height)))
+        finally:
+            doc.close()
+    height, width = image.shape[:2]
+    x, y, right, bottom = box
+    crop = image[max(0, math.floor(y * height / anchor.ph)):math.ceil(bottom * height / anchor.ph),
+                 max(0, math.floor(x * width / anchor.pw)):math.ceil(right * width / anchor.pw)]
+    words = engine.read_page(crop, 1, number, (crop.shape[1], crop.shape[0]))
+    if len(words) == 1:
+        return words[0].text, words[0].conf
+    return None
+
+
+def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=None, *, source=None):
     """Returns (data, evidence, assigned, model_used). preds is consulted only when no header is found."""
     all_lines = [_lines(pg) for pg in pages]
     flat = [ln for lines in all_lines for ln in lines]
@@ -521,7 +549,17 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
         for rec in (*recs, *noops):
             for field in ("amount", "balance"):
                 if field in rec["loc"] and (conf := rec["loc"][field][2]) is not None and conf < OCR_MIN_MONEY_CONF:
-                    raise Refusal("LOW_CONFIDENCE", f"page {rec['page']}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}")
+                    detail = ""
+                    if method == "ocria" and source is not None:
+                        number, box, _ = rec["loc"][field]
+                        raw = rec["amt_raw" if field == "amount" else "bal_raw"]
+                        check = verify_financial_cell(
+                            raw, conf, lambda: _reread_cell(source, number, box, pages[number - 1][0]),
+                            page=number, box=tuple(box), min_conf=OCR_MIN_MONEY_CONF,
+                        )
+                        # An independent read informs review but cannot override the primary confidence gate.
+                        detail = f" (local second read: {check.status})"
+                    raise Refusal("LOW_CONFIDENCE", f"page {rec['page']}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}{detail}")
     receipt_method = "ocr" if method == "ocria" else method
     full_method = receipt_method + ("+model" if model_used else "")
     data, ev = statement_doc(recs, cur, p.account, opening, method=full_method,
@@ -543,7 +581,7 @@ def extract_document(path: Path, p: Params):
         if model is None:
             raise Refusal("UNSUPPORTED_INPUT", "--model needs the model assets (roles_head.pt and roles_calibration.json): reinstall openbooks, or set OPENBOOKS_MODELS_DIR")
         preds = model.predict(pages)
-    data, ev, assigned, full_method = extract_statement(pages, p, method, preds)
+    data, ev, assigned, full_method = extract_statement(pages, p, method, preds, source=path)
     if preds is not None:
         from .roles import crosscheck
 
