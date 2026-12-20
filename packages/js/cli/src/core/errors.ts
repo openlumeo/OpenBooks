@@ -1,5 +1,6 @@
 export type EngineErrorKind =
   | "python_not_found"
+  | "not_ported"
   | "engine_not_installed"
   | "engine_version"
   | "engine_fault"
@@ -19,4 +20,4 @@ export class EngineError extends Error {
   }
 }
 
-export const INSTALL_HINT = "run once: npx -y @lumeo_hq/openbooks setup (it creates its own Python environment in ~/.openbooks)";
+export const INSTALL_HINT = "run once: npx -y @lumeo_hq/openbooks setup (it installs the Python engine in its own environment in ~/.openbooks, no pip step by hand)";

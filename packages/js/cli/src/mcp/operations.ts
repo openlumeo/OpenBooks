@@ -32,7 +32,7 @@ export type Doc = Record<string, unknown>;
 type Documents = Map<string, Doc>;
 
 const INSTALL_FIX =
-  "Ask the user to run this once in a terminal: npx -y @lumeo_hq/openbooks setup (it installs the engine in its own environment in ~/.openbooks; " +
+  "Bank CSV verifies without Python; other layouts need the Python engine. Ask the user to run this once in a terminal: npx -y @lumeo_hq/openbooks setup (it installs the engine in its own environment in ~/.openbooks; " +
   "add --scan for scans and photos). Then call doctor again; the server does not need a restart.";
 const ROOT_TIP =
   "To verify the user's own files, restart this server with --root <folder>. In a terminal, " +

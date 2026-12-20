@@ -31,7 +31,7 @@ else {
     const name = mode === "wrong_file" ? "0".repeat(64) : sha;
     const doc = mode === "bad_doc" ? { schema_version: "openbooks.v1", status: "refused", data: null }
       : { schema_version: "openbooks.v1", status: "refused", data: null, error: {
-          code, message: noTorch ? "--model needs PyTorch (torch is missing): pip install \"openbooks[scan]\"" : basename(f), file_sha256: mode === "wrong_hash" ? "0".repeat(64) : sha,
+          code, message: noTorch ? "Cannot load the model checkpoint (ModuleNotFoundError). Check roles_head.pt and the PyTorch installation." : basename(f), file_sha256: mode === "wrong_hash" ? "0".repeat(64) : sha,
         } };
     const target = join(out, `${name}.json`);
     writeFileSync(target, JSON.stringify(doc));

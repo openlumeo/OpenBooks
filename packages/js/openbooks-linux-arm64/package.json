@@ -1,0 +1,11 @@
+{
+  "name": "@lumeo_hq/openbooks-linux-arm64",
+  "version": "0.3.2",
+  "description": "Open Books native verifier for Linux arm64 (glibc). Installed by @lumeo_hq/openbooks; do not install it on its own.",
+  "license": "Apache-2.0",
+  "os": ["linux"],
+  "cpu": ["arm64"],
+  "libc": ["glibc"],
+  "files": ["bin"],
+  "publishConfig": { "access": "public" }
+}

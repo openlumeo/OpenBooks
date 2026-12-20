@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -258,10 +257,11 @@ describe("setup", () => {
     expect(c.out().trim()).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it("the postinstall hook never fails the npm install and does nothing in a source checkout", () => {
-    const r = spawnSync(process.execPath, [join(here, "../scripts/postinstall.mjs")], { encoding: "utf8" });
-    expect(r.status).toBe(0);
-    expect(r.stdout).toBe("");
+  it("runs no npm lifecycle script, so installing the package never runs pip", () => {
+    const pkg = JSON.parse(readFileSync(join(here, "../package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts.postinstall).toBeUndefined();
+    expect(pkg.scripts.preinstall).toBeUndefined();
+    expect(pkg.scripts.install).toBeUndefined();
   });
 });
 

@@ -2,6 +2,7 @@
   "name": "openbooks-js-workspace",
   "private": true,
   "type": "module",
+  "license": "Apache-2.0",
   "engines": { "node": ">=20" },
   "scripts": {
     "sync-schema": "pnpm --filter @lumeo_hq/openbooks run sync-schema",

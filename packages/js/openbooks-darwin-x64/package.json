@@ -1,0 +1,10 @@
+{
+  "name": "@lumeo_hq/openbooks-darwin-x64",
+  "version": "0.3.2",
+  "description": "Open Books native verifier for macOS x64. Installed by @lumeo_hq/openbooks; do not install it on its own.",
+  "license": "Apache-2.0",
+  "os": ["darwin"],
+  "cpu": ["x64"],
+  "files": ["bin"],
+  "publishConfig": { "access": "public" }
+}
