@@ -119,14 +119,11 @@ def claim_decimal():
 
 def claim_batch():
     preflight = f"{PY}/core/test_cli_inputs.py::test_one_bad_path_stops_the_whole_batch_before_anything_is_written"
-    mixed = f"{PY}/core/test_cli_inputs.py::test_a_refusal_and_a_release_in_one_batch_exit_1_but_both_are_written"
+    mixed = f"{PY}/core/test_cli_inputs.py::test_mixed_batch_writes_no_documents"
     ok_pre, sum_pre = pytest_run([preflight])
     ok_mix, sum_mix = pytest_run([mixed])
-    if ok_mix:
-        verdict = "FAIL"
-    else:
-        verdict = "PASS" if ok_pre else "FAIL"
-    return verdict, f"bad input path test: {sum_pre}; refusal+release batch test (passes = outputs still written beside a refusal): {sum_mix}"
+    verdict = "PASS" if ok_pre and ok_mix else "FAIL"
+    return verdict, f"bad input path test: {sum_pre}; refusal+release batch test: {sum_mix}"
 
 
 def claim_mcp():

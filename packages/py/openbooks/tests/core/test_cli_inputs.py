@@ -280,20 +280,21 @@ def test_the_output_folder_holds_only_finished_json_files(good, tmp_path, capsys
 
 def test_the_output_name_is_the_hash_of_the_input_and_differs_per_content(good, tmp_path, capsys):
     other = tmp_path / "other.csv"
-    other.write_text(GOOD.replace("D100,00", "D100,01"), encoding="utf-8")
+    other.write_text(GOOD.replace("STMT001", "STMT002"), encoding="utf-8")
     out = tmp_path / "o"
     code(["run", str(good), str(other), *RUN, "--out", str(out)], capsys)
     assert len(list(out.glob("*.json"))) == 2
 
 
 @needs_a_provider
-def test_a_refusal_and_a_release_in_one_batch_exit_1_but_both_are_written(good, tmp_path, capsys):
+def test_mixed_batch_writes_no_documents(good, tmp_path, capsys):
     bad = tmp_path / "bad.csv"
     bad.write_text(GOOD.replace("950,00", "951,00"), encoding="utf-8")
     rc, out, _ = code(["run", str(good), str(bad), *RUN, "--out", str(tmp_path / "o"), "--machine"], capsys)
     lines = [json.loads(x) for x in out.splitlines() if '"engine"' not in x]
     assert rc == 1 and [x["status"] for x in lines] == ["ok", "refused"]
-    assert len(list((tmp_path / "o").glob("*.json"))) == 2
+    assert not list((tmp_path / "o").glob("*.json"))
+    assert all(line["output"] is None for line in lines)
 
 
 def test_the_output_folder_being_a_file_is_an_engine_problem_not_a_refusal(good, tmp_path, capsys):

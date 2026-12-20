@@ -316,7 +316,7 @@ async function runPython(inputs: Input[], opts: RunOptions, plan: PythonPlan): P
     runFlags.push("--large-local");
   }
   const results: RunResult[] = [];
-  for (const batch of splitBatches(inputs)) {
+  for (const batch of engine.info.atomic_batches ? inputs.map(input => [input]) : splitBatches(inputs)) {
     checkAborted(opts.signal);
     const dir = await mkdtemp(resolve(tmpdir(), "openbooks-"));
     try {

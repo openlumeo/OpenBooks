@@ -157,7 +157,7 @@ const NEXT_STEPS = [
 
 async function runAndReport(files: string[], flags: RunFlags, runner: Runner, io: IO): Promise<number> {
   const results = await runner(files, toOptions(flags));
-  if (flags.out) {
+  if (flags.out && (results.length === 1 || results.every(r => r.kind === "released"))) {
     await mkdir(flags.out, { recursive: true });
     for (const r of results) {
       const sha = r.kind === "released" ? r.document.file.sha256 : r.document.error.file_sha256;

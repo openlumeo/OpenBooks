@@ -18,6 +18,7 @@ export interface EngineInfo {
   frontends: string[];
   linker: boolean;
   max_local_file_bytes?: number;
+  atomic_batches?: boolean;
 }
 
 export interface Engine {
