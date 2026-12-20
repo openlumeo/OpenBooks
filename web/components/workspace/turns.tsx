@@ -88,7 +88,7 @@ export function RunView({
           </div>
           {turn.state === "running" && (
             <button type="button" className="btn btn-ghost btn-xs" onClick={onStop}>
-              <Square size={12} /> Stop
+              <Square size={12} /> Stop run
             </button>
           )}
           {turn.state !== "running" && done.length > 0 && (
@@ -100,7 +100,7 @@ export function RunView({
               }
               title="Saves one JSON per file"
             >
-              <Download size={14} /> Export JSON ({done.length})
+              <Download size={14} /> Download JSON ({done.length})
             </button>
           )}
         </div>
@@ -172,7 +172,7 @@ export function AnswerView({ turn, onStop }: { turn: AnswerTurn; onStop: () => v
         <Who label="Open Books" at={turn.at} working={turn.state === "streaming"} />
         {turn.state === "streaming" && (
           <button type="button" className="btn btn-ghost btn-xs" onClick={onStop}>
-            <Square size={12} /> Stop
+            <Square size={12} /> Stop response
           </button>
         )}
       </div>

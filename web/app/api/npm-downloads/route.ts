@@ -1,4 +1,5 @@
 import { lifetimeTotal, packages, parseWeek } from "@/lib/npm-downloads";
+import { limitOr429 } from "@/lib/server/limiter";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,9 @@ async function read(path: string) {
   return response.json();
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const limited = await limitOr429(req, "npmDownloadsRead");
+  if (limited) return limited;
   const results = await Promise.all(packages.map(async (name) => {
     try {
       const week = parseWeek(name, await read("range/last-week/" + name));

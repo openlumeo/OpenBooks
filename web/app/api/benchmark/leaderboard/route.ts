@@ -1,7 +1,10 @@
 import { jsonError, NO_STORE_HEADERS } from "@/lib/http";
 import { LEADERBOARD_CACHE, loadLeaderboard } from "@/lib/benchmark/runtime";
+import { limitOr429 } from "@/lib/server/limiter";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const limited = await limitOr429(req, "benchmarkLeaderboardRead");
+  if (limited) return limited;
   try {
     const entries = await loadLeaderboard();
     return Response.json(
