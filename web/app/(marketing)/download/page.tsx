@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 const page = {
   path: "/download",
   title: "Download the Open Books agent kit",
-  description: "Get the MCP client configs, verification skills, synthetic sample statements and local benchmark for Open Books.",
+  description: "Download Open Books MCP client configurations, verification skills and synthetic bank statements to test your setup and run the benchmark locally.",
 };
 export const metadata = pageMetadata(page);
 

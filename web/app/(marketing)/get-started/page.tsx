@@ -6,7 +6,7 @@ import styles from "./page.module.css";
 const page = {
   path: "/get-started",
   title: "Connect your AI agent to Open Books",
-  description: "Set up the Open Books MCP server and verify the connection with a synthetic bank statement.",
+  description: "Set up the Open Books MCP server, connect your AI client and verify a synthetic bank statement before working with your own financial files.",
 };
 export const metadata = pageMetadata(page);
 

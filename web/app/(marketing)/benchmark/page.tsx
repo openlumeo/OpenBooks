@@ -10,7 +10,7 @@ export const revalidate = 300;
 const page = {
   path: "/benchmark",
   title: "Agent benchmark leaderboard",
-  description: "Compare how agents handle bank statements, tampered files and injected instructions on the same set of tasks.",
+  description: "Compare how AI agents verify bank statements, detect tampered files and respond to injected instructions using the same set of financial tasks.",
 };
 export const metadata = pageMetadata(page);
 
