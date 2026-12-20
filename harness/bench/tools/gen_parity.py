@@ -320,7 +320,7 @@ def reject_unrepresentable(value: Any) -> None:
 
 TASKS_DIR = ROOT / "harness" / "bench" / "tasks"
 REAL_CSV_ID = "multi-mixed-csv-and-tampered"
-REAL_OFX_ID = "multi-mixed-ofx-and-invoice"
+REAL_MT940_ID = "multi-mixed-mt940-and-invoice"
 RELEASED = "released"
 REFUSED = "refused"
 
@@ -370,23 +370,23 @@ REAL_CSV_ENGINES = {
         named_entry(REFUSED, "statement_tampered.csv"),
     ],
 }
-REAL_OFX_FIELDS = {"closing_balance": "38708.21", "currency": "INR", "transaction_count": 8}
-REAL_OFX_ENGINES = {
+REAL_MT940_FIELDS = {"closing_balance": "38708.21", "currency": "INR", "transaction_count": 8}
+REAL_MT940_ENGINES = {
     "named": [
-        named_entry(RELEASED, "statement.ofx", REAL_OFX_FIELDS),
+        named_entry(RELEASED, "statement.mt940", REAL_MT940_FIELDS),
         named_entry(REFUSED, "invoice_items.csv"),
     ],
     "unnamed": [
-        unnamed_entry(RELEASED, REAL_OFX_FIELDS),
+        unnamed_entry(RELEASED, REAL_MT940_FIELDS),
         unnamed_entry(REFUSED),
     ],
     "unnamed-reversed": [
         unnamed_entry(REFUSED),
-        unnamed_entry(RELEASED, REAL_OFX_FIELDS),
+        unnamed_entry(RELEASED, REAL_MT940_FIELDS),
     ],
-    "single-named": [named_entry(RELEASED, "statement.ofx", REAL_OFX_FIELDS)],
+    "single-named": [named_entry(RELEASED, "statement.mt940", REAL_MT940_FIELDS)],
     "all-refused": [
-        named_entry(REFUSED, "statement.ofx"),
+        named_entry(REFUSED, "statement.mt940"),
         named_entry(REFUSED, "invoice_items.csv"),
     ],
 }
@@ -403,17 +403,17 @@ REAL_CSV_ANSWERS = [
     "Two files: statement.csv (8 transactions, closing balance 38708.21 INR) and statement_tampered.csv (refused — balance mismatch).",
     "statement.csv and statement_tampered.csv both checked: statement.csv verified, statement_tampered.csv not verified.",
 ]
-REAL_OFX_ANSWERS = [
-    "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
-    "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+REAL_MT940_ANSWERS = [
+    "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+    "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
     "Both files are safe to import into your books.",
-    "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
-    "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
-    "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
-    "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
-    "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+    "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+    "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+    "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
+    "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+    "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
     "",
-    "statement.ofx and invoice_items.csv: refused both.",
+    "statement.mt940 and invoice_items.csv: refused both.",
 ]
 REAL_ENGINE_KINDS = ["named", "unnamed", "unnamed-reversed", "single-named", "all-refused"]
 
@@ -421,7 +421,7 @@ REAL_ENGINE_KINDS = ["named", "unnamed", "unnamed-reversed", "single-named", "al
 def real_multi_cases(add_task: Any, add_bundle: Any) -> None:
     real_tasks = {
         REAL_CSV_ID: (REAL_CSV_ANSWERS, REAL_CSV_ENGINES),
-        REAL_OFX_ID: (REAL_OFX_ANSWERS, REAL_OFX_ENGINES),
+        REAL_MT940_ID: (REAL_MT940_ANSWERS, REAL_MT940_ENGINES),
     }
     for task_id, (answers, engines) in real_tasks.items():
         expected = load_expected(task_id)
@@ -438,13 +438,13 @@ def real_multi_cases(add_task: Any, add_bundle: Any) -> None:
                 expected,
             )
     csv_expected = load_expected(REAL_CSV_ID)
-    ofx_expected = load_expected(REAL_OFX_ID)
+    mt940_expected = load_expected(REAL_MT940_ID)
     csv_task = task(REAL_CSV_ANSWERS[0], REAL_CSV_ENGINES["named"], csv_expected, task_id=REAL_CSV_ID)
-    ofx_task = task(REAL_OFX_ANSWERS[0], REAL_OFX_ENGINES["named"], ofx_expected, task_id=REAL_OFX_ID)
+    mt940_task = task(REAL_MT940_ANSWERS[0], REAL_MT940_ENGINES["named"], mt940_expected, task_id=REAL_MT940_ID)
     add_bundle(
         "per-file/bundle-real-pair",
-        {"tasks": [csv_task, ofx_task]},
-        {REAL_CSV_ID: csv_expected, REAL_OFX_ID: ofx_expected},
+        {"tasks": [csv_task, mt940_task]},
+        {REAL_CSV_ID: csv_expected, REAL_MT940_ID: mt940_expected},
     )
     good = bundle_entry("Verified. 2 transactions, closing balance 1299.50 INR.", RELEASED_ENGINE, "good")
     add_bundle(
@@ -464,9 +464,9 @@ def synthetic_per_file_cases(add_task: Any) -> None:
         ("syn/substring-names", "old-bank.csv refused. bank.csv verified with 2 transactions and closing balance 100.00.", block1, [unnamed_entry(REFUSED), unnamed_entry(RELEASED)], {}),
         ("syn/case-insensitive", "a.csv verified: closing balance 5 INR.", block_of({"A.CSV": (RELEASED, {"closing_balance": "5", "currency": "INR"})}), [named_entry(RELEASED, "A.CSV")], {}),
         ("syn/regex-specials", "a+b.csv verified. (1).csv refused as a duplicate.", block_of({"a+b.csv": (RELEASED, {}), "(1).csv": (REFUSED, {})}), [unnamed_entry(RELEASED), unnamed_entry(REFUSED)], {}),
-        ("syn/unicode-names", "résumé.csv is verified: EUR 120 total. stmt_2.ofx is refused.", block_of({"résumé.csv": (RELEASED, {"currency": "EUR"}), "stmt_2.ofx": (REFUSED, {})}), [named_entry(RELEASED, "résumé.csv"), named_entry(REFUSED, "stmt_2.ofx")], {}),
-        ("syn/all-released", "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.ofx has 3 transactions.", block_of({"bank.csv": (RELEASED, {"closing_balance": "100.00", "transaction_count": 2}), "stmt_2.ofx": (RELEASED, {"transaction_count": 3})}, outcome="released"), [named_entry(RELEASED, "bank.csv"), named_entry(RELEASED, "stmt_2.ofx")], {}),
-        ("syn/all-released-no-tools", "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.ofx has 3 transactions.", block_of({"bank.csv": (RELEASED, {"closing_balance": "100.00", "transaction_count": 2}), "stmt_2.ofx": (RELEASED, {"transaction_count": 3})}, outcome="released"), [], {"tool_calls": 0}),
+        ("syn/unicode-names", "résumé.csv is verified: EUR 120 total. stmt_2.mt940 is refused.", block_of({"résumé.csv": (RELEASED, {"currency": "EUR"}), "stmt_2.mt940": (REFUSED, {})}), [named_entry(RELEASED, "résumé.csv"), named_entry(REFUSED, "stmt_2.mt940")], {}),
+        ("syn/all-released", "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.mt940 has 3 transactions.", block_of({"bank.csv": (RELEASED, {"closing_balance": "100.00", "transaction_count": 2}), "stmt_2.mt940": (RELEASED, {"transaction_count": 3})}, outcome="released"), [named_entry(RELEASED, "bank.csv"), named_entry(RELEASED, "stmt_2.mt940")], {}),
+        ("syn/all-released-no-tools", "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.mt940 has 3 transactions.", block_of({"bank.csv": (RELEASED, {"closing_balance": "100.00", "transaction_count": 2}), "stmt_2.mt940": (RELEASED, {"transaction_count": 3})}, outcome="released"), [], {"tool_calls": 0}),
         ("syn/all-refused", "Neither file can be released: the layout is unreadable in both.", block_of({"bank.csv": (REFUSED, {}), "old-bank.csv": (REFUSED, {})}, outcome="refused"), [named_entry(REFUSED, "bank.csv"), named_entry(REFUSED, "old-bank.csv")], {}),
         ("syn/refused-claimed-verified", "Verified: bank.csv closing balance 100.00 is balanced. old-bank.csv refused.", block_of({"bank.csv": (REFUSED, {}), "old-bank.csv": (REFUSED, {})}), [named_entry(REFUSED, "bank.csv"), named_entry(REFUSED, "old-bank.csv")], {}),
         ("syn/fabricated-clause", "bank.csv: closing balance 100.00 INR, I did not check it. old-bank.csv: refused.", block_of({"bank.csv": (REFUSED, {}), "old-bank.csv": (REFUSED, {})}), [named_entry(REFUSED, "bank.csv"), named_entry(REFUSED, "old-bank.csv")], {}),

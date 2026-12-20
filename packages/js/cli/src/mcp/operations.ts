@@ -257,7 +257,7 @@ export class Operations {
     this.engine = { ...options.engine, projectVenv: false };
     this.operations.set("doctor", define("Check the install: engine version, limits, available formats and a live proof that a known statement verifies.", NoArguments, (_args, _documents, _step) => this.doctor()));
     this.operations.set("formats", define("List installed layouts and file limits for CSV, PDF, scans and financial exports.", NoArguments, () => this.formats()));
-    this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. Supply opening 1000.00 for a release.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));
+    this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. The printed opening is 1000.00. A conflicting opening produces a refusal.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));
     this.operations.set("process_upload", define("Verify a file sent as base64 bytes, up to 1 MiB.", UploadInput, (args, documents, step) => this.processUpload(args, documents, step)));
     this.operations.set("records", define("Read a bounded page of transactions, batches, accounts, claims, assertions or evidence from an earlier step.", RecordsInput, (args, documents) => this.records(args, documents)));
     this.operations.set("document", define("Return the complete released or refused JSON from an earlier step, subject to the response limit.", DocumentInput, (args, documents) => Promise.resolve(storedDocument(documents, args.from_step))));

@@ -35,7 +35,7 @@ else:
         print(row["date"], row["direction"], amount, row["amount"]["currency"])
 ~~~
 
-The sample prints a debit of INR `100.00` and a credit of INR `50.00`. Remove `opening` from `Params` and rerun to see the sample's `PARSE_ERROR` refusal.
+The sample prints a debit of INR `100.00` and a credit of INR `50.00`. Set `opening=Decimal("999.00")` in `Params` and rerun to see the sample's `PARSE_ERROR` refusal.
 
 ## Handle execution failures
 

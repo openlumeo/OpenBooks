@@ -1,3 +1,4 @@
+import { SAMPLE_STATEMENT } from "../../src/mcp/constants.js";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -44,6 +45,13 @@ afterEach(() => {
 describe.skipIf(!realPython)("with the real engine", () => {
   const opts = { python: realPython!, currency: "INR", dateOrder: "dmy" as const, opening: "1000.00" };
   const mt = { python: realPython!, currency: "INR", dateOrder: "dmy" as const };
+
+  it("releases the MCP sample with independently printed balances", async () => {
+    const doc = await runFile(file("sample.csv", SAMPLE_STATEMENT), opts);
+    expect(doc.kind).toBe("released");
+    const conflict = await runFile(file("conflict.csv", SAMPLE_STATEMENT), { ...opts, opening: "999.00" });
+    expect(conflict).toMatchObject({ kind: "refused", code: "PARSE_ERROR" });
+  });
 
   it("keeps per-file document options and preserves ordered decisions", async () => {
     const outcomes = [];

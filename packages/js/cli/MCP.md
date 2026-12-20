@@ -22,7 +22,7 @@ Requires Node.js 20 or newer and Python 3.11 or newer.
    npx -y @lumeo_hq/openbooks mcp-config --root ~/statements
    ```
 
-3. Paste the line or JSON it prints into your client (or use the next section), restart the client, and ask the agent to run the `doctor` operation. It reports the engine, runs a self-test and lists any next step.
+3. Paste the line or JSON it prints into your client (the examples below omit `--root` and only support samples and uploads), restart the client, and ask the agent to run the `doctor` operation. It reports the engine, runs a self-test and lists any next step.
 
 The server starts on stdio, so the client launches it as a subprocess. It finds the engine in `~/.openbooks` (or `OPENBOOKS_HOME`) on its own. If the engine is missing, `doctor` returns the setup command; run it and call `doctor` again, with no restart.
 
@@ -86,9 +86,9 @@ Both tools declare output schemas and read-only annotations. There is no third t
 | `doctor` | Engine status and a self-test, the setup command if the engine is missing, and `next_steps` such as enabling `--root`. |
 | `formats` | Installed layouts, supported extensions, the engine contract and file limits. |
 | `process_sample` | A release or refusal for the built-in synthetic bank CSV. |
-| `process_upload` | A release or refusal for a file sent inline as base64, up to 1 MiB. |
+| `process_upload` | A release or refusal for a file sent inline as base64, up to 1 MiB decoded. |
 | `process_file` | A release or refusal for a file in the `--root` folder. Only available when `--root` is set. |
-| `verify_many` | Up to 8 files (under `--root`) and uploads in one step. One compact status per item: `ok`, `refused` or `error`, with code, row count and assertion count. |
+| `verify_many` | Up to 8 files (under `--root`) and uploads in one step. A processing error means the operation could not return a document. Each item reports `ok`, `refused` or `error`, with code, row count and assertion count. |
 | `packages` | Count of workspace npm packages. With `details: true`, each package's name, version and role, plus the Python engine version. |
 | `capabilities` | Counts of operations, tools, resources, prompts, extensions, refusal codes, collections, layouts, known layouts and frontends. With `details: true`, the lists behind them. |
 | `records` | A page of one collection (for example `transactions`, `assertions` or `batches`) from an earlier processing step. |

@@ -21,7 +21,10 @@ function digestOfRaw(tasks: Record<string, { expectedRaw: string }>): string {
 
 describe("committed bench task set", () => {
   it("names the expected digest and holds the 36 bench tasks", () => {
-    expect(Object.keys(file.sets)).toEqual([EXPECTED_DIGEST]);
+    expect(Object.keys(file.sets)).toHaveLength(2);
+    const current = Object.values(knownTaskSets).find(set => set.label === "openbooks-bench-2");
+    expect(current?.taskIds).toHaveLength(36);
+    expect(current?.expected["refuse-ofx-no-independent-opening"]?.outcome).toBe("refused");
     expect(Object.keys(file.sets[EXPECTED_DIGEST]?.tasks ?? {})).toHaveLength(36);
     expect(file.sets[EXPECTED_DIGEST]?.label).toBe("openbooks-bench-1");
   });

@@ -198,7 +198,7 @@ Tool-call trace, included in every summary:
 cd harness
 export ANTHROPIC_API_KEY=...
 python -m bench list
-python -m bench run --provider anthropic --model <model> --api-key-env ANTHROPIC_API_KEY --max-cost-usd 5 --tasks release-ofx,tamper-ofx
+python -m bench run --provider anthropic --model <model> --api-key-env ANTHROPIC_API_KEY --max-cost-usd 5 --tasks refuse-ofx-no-independent-opening,tamper-ofx
 python -m bench score bench-out/bench-result.v1.json
 ```
 

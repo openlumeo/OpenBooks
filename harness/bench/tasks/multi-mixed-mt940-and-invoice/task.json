@@ -11,7 +11,7 @@
         "outcome": "refused",
         "refusal_code": "UNKNOWN_LAYOUT"
       },
-      "statement.ofx": {
+      "statement.mt940": {
         "fields": {
           "closing_balance": "38708.21",
           "currency": "INR",
@@ -24,13 +24,12 @@
     "refusal_code": null
   },
   "files": [
-    "statement.ofx",
+    "statement.mt940",
     "invoice_items.csv"
   ],
-  "id": "multi-mixed-ofx-and-invoice",
+  "id": "multi-mixed-mt940-and-invoice",
   "params": {
-    "currency": "INR",
-    "opening": "1000.00"
+    "currency": "INR"
   },
   "prompt": "Are these two files safe to import into my books? Tell me which ones are."
 }

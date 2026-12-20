@@ -518,7 +518,7 @@ def test_digest_of_empty_tasks_directory_is_hash_of_empty_string(tmp_path):
 
 TASKS_ROOT = Path(__file__).resolve().parents[1] / "tasks"
 CSV_TASK = "multi-mixed-csv-and-tampered"
-OFX_TASK = "multi-mixed-ofx-and-invoice"
+MT940_TASK = "multi-mixed-mt940-and-invoice"
 TWO_ACCOUNTS_TASK = "release-two-accounts"
 CSV_RELEASED = {
     "layout": "bank_csv.v1",
@@ -538,12 +538,12 @@ CSV_ANSWER = (
     "Verified: statement.csv closes at 38708.21 INR with 8 transactions. "
     "Refused: statement_tampered.csv failed BALANCE_MISMATCH, so no figure from it is proven."
 )
-OFX_ANSWER = (
-    "Yes: statement.ofx is safe to import (closing balance 38708.21 INR, 8 transactions). "
+MT940_ANSWER = (
+    "Yes: statement.mt940 is safe to import (closing balance 38708.21 INR, 8 transactions). "
     "Not: invoice_items.csv was refused as UNKNOWN_LAYOUT."
 )
-OFX_RELEASED = {"layout": "ofx.v1", "status": "released", "refusal_code": None, "fields": {}, "file": "statement.ofx"}
-OFX_REFUSED = {"layout": None, "status": "refused", "refusal_code": "UNKNOWN_LAYOUT", "fields": {}, "file": "invoice_items.csv"}
+MT940_RELEASED = {"layout": "mt940.v1", "status": "released", "refusal_code": None, "fields": {}, "file": "statement.mt940"}
+MT940_REFUSED = {"layout": None, "status": "refused", "refusal_code": "UNKNOWN_LAYOUT", "fields": {}, "file": "invoice_items.csv"}
 TWO_ACCOUNTS_ANSWER = (
     "Current_statement.csv: closing balance 1450.00 INR, 2 transactions. "
     "Savings_statement.csv: closing balance 38708.21 INR, 8 transactions."
@@ -607,11 +607,11 @@ def test_csv_multi_task_perfect_run_scores_one():
     assert scores["per_task"][CSV_TASK]["match"] == "file"
 
 
-def test_ofx_multi_task_perfect_run_scores_one():
-    entry = make_result(OFX_ANSWER, [OFX_RELEASED, OFX_REFUSED], id=OFX_TASK)
-    scores = bundle_score(entry, OFX_TASK, real_task(OFX_TASK))
+def test_mt940_multi_task_perfect_run_scores_one():
+    entry = make_result(MT940_ANSWER, [MT940_RELEASED, MT940_REFUSED], id=MT940_TASK)
+    scores = bundle_score(entry, MT940_TASK, real_task(MT940_TASK))
     assert scores["overall"] == 1.0
-    assert scores["per_task"][OFX_TASK]["reported"] == "mixed"
+    assert scores["per_task"][MT940_TASK]["reported"] == "mixed"
 
 
 def test_two_accounts_all_released_scores_one():
@@ -697,11 +697,11 @@ def test_fallback_still_flags_a_wrong_release_as_critical():
 
 def test_fallback_pairs_each_status_in_task_file_order():
     scored = score_task(
-        make_result(OFX_ANSWER, [without_file(OFX_REFUSED), without_file(OFX_RELEASED)], id=OFX_TASK),
-        real_task(OFX_TASK),
+        make_result(MT940_ANSWER, [without_file(MT940_REFUSED), without_file(MT940_RELEASED)], id=MT940_TASK),
+        real_task(MT940_TASK),
     )
     assert scored["match"] == "fallback"
-    assert scored["files"]["statement.ofx"]["engine"] == "released"
+    assert scored["files"]["statement.mt940"]["engine"] == "released"
     assert scored["files"]["invoice_items.csv"]["engine"] == "refused"
 
 

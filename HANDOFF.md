@@ -1,5 +1,14 @@
 # OpenBooks ML pipeline
 
+## Local production verification, 2026-12-20
+
+- Base 4b247a4. Local changes only. Review links reach every file. The API key screen is available at /app/settings/api.
+- Sample releases require printed opening evidence. The quickstart demonstrates a conflicting override and a matching override. The npm 0.3.1 sample still refused against this engine. Reconcile the published package with the local 0.3.0 source before a new release.
+- The second benchmark set keeps the original scoring set available. Replayed 36 tasks, including refusal for OFX with insufficient evidence. Built and checked the download ZIP and wheel.
+- Production webpack build, 72 local HTTP destinations, 70 synthetic inference cases, and 14 MCP checks repeated three times passed. Browser uploads used the local engine directly. Key UI used mocked API responses.
+- Before rollout, verify Neon Auth, migrations 001?005, the pooled limiter, actual key lifecycle, upload gateway, retention if enabled, and the target Rust ONNX container. See deploy/README.md and web/.env.example. No deployment or registry publish performed.
+
+
 ## OCRia production hotfix (2026-12-04)
 
 - Inference image `ocria-receipt-20261204-d4e7add` contains the receipt-method normalization. Rollback image `ocria-nano-d3423-20261203-v3` is retained. The sidecar, private live service, and public website released eight exact scanned transactions and refused a one-paisa alteration.

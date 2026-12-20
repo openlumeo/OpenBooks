@@ -149,7 +149,7 @@ export function RunCard({
         )}
 
         {doc?.status === "refused" && (
-          <div className="refusal">
+          <div id={`${id}-refusal`} tabIndex={-1} className="refusal">
             <p className="refusal-meaning">{REFUSAL_MEANING[doc.error.code]}</p>
             <p className="refusal-msg">{doc.error.message}</p>
             {fixesFor(doc.error.message).length > 0 && (
@@ -184,6 +184,7 @@ export function RunCard({
                     tabRefs.current[i] = el;
                   }}
                   role="tab"
+                  data-tab={t.id}
                   type="button"
                   id={`${base}-tab-${t.id}`}
                   aria-controls={`${base}-panel-${t.id}`}

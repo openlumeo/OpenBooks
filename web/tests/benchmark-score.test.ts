@@ -182,7 +182,7 @@ describe("task-set loader", () => {
     tasksDigest(Object.fromEntries(Object.entries(raw).map(([id, text]) => [id, encoder.encode(text)])));
 
   it("loads the committed task-sets file with its single bench set", () => {
-    expect(Object.values(knownTaskSets).map((set) => set.label)).toEqual(["openbooks-bench-1"]);
+    expect(Object.values(knownTaskSets).map((set) => set.label)).toEqual(["openbooks-bench-1", "openbooks-bench-2"]);
   });
 
   it("rejects a set whose digest does not match its raw expectations", () => {

@@ -106,7 +106,7 @@ Send these arguments to `execute`. It processes two versions of the sample and r
 ~~~json
 {
   "steps": [
-    { "id": "missing", "operation": "process_sample" },
+    { "id": "conflict", "operation": "process_sample", "arguments": { "opening": "999.00" } },
     { "id": "statement", "operation": "process_sample", "arguments": { "opening": "1000.00" } },
     { "id": "balance", "operation": "records", "arguments": { "from_step": "statement", "collection": "batches" } },
     { "id": "checks", "operation": "records", "arguments": { "from_step": "statement", "collection": "assertions" } }
@@ -114,7 +114,7 @@ Send these arguments to `execute`. It processes two versions of the sample and r
 }
 ~~~
 
-The first step is refused with a `PARSE_ERROR` because the opening balance is missing. The second releases the sample, and the balance record shows the closing amount. Use `records` with `offset` and `limit` to retrieve only the items you need. For evidence, use `prefix` to match a record ID such as `txn-00001.`.
+The first step is refused with a `PARSE_ERROR` because the supplied opening differs from the printed amount. The second releases the sample, and the balance record shows the closing amount. Use `records` with `offset` and `limit` to retrieve only the items you need. For evidence, use `prefix` to match a record ID such as `txn-00001.`.
 
 ### Process a local export
 

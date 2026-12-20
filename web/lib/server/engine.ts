@@ -5,7 +5,8 @@ import { limitOr429 } from "@/lib/server/limiter";
 const JOB_HEADER = "x-openbooks-job";
 const JOB_KEY = /^[a-f0-9]{32}$/;
 
-const ENGINE_URL = (process.env.OPENBOOKS_ENGINE_URL ?? "http://127.0.0.1:8765").replace(/\/+$/, "");
+const DEFAULT_ENGINE = process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:8765";
+const ENGINE_URL = (process.env.OPENBOOKS_ENGINE_URL?.trim() ?? DEFAULT_ENGINE).replace(/\/+$/, "");
 
 const ENGINE_KEY = process.env.OPENBOOKS_ENGINE_KEY ?? "";
 
@@ -25,6 +26,9 @@ function canRetry(error: unknown, method: string): boolean {
 }
 
 export async function engineFetch(path: `/v1/${string}`, init: RequestInit = {}) {
+  if (process.env.NODE_ENV === "production" && (!ENGINE_URL || !ENGINE_KEY.trim())) {
+    throw new Error("OPENBOOKS_ENGINE_URL and OPENBOOKS_ENGINE_KEY are required in production");
+  }
   const headers = new Headers(init.headers);
   headers.set("user-agent", "OpenBooks/1.0");
   if (ENGINE_KEY) headers.set("x-openbooks-key", ENGINE_KEY);
@@ -51,6 +55,13 @@ export function relay(upstream: Response, extra: Record<string, string> = {}): R
   const media = upstream.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   if (upstream.body && (!media || !ENGINE_MEDIA.has(media))) {
     void upstream.body.cancel().catch(() => undefined);
+    if (upstream.status === 413) return jsonError(413, "too_large", "The engine rejected the upload size.", NO_STORE_HEADERS);
+    if (upstream.status === 429) {
+      const retry = upstream.headers.get("retry-after");
+      return jsonError(429, "rate_limited", "Too many requests. Please try again later.", {
+        ...NO_STORE_HEADERS, ...(retry ? { "retry-after": retry } : {}),
+      });
+    }
     return engineDown();
   }
   const headers = new Headers();

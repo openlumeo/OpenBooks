@@ -142,7 +142,9 @@ def ledger_balances(txns, opening, balances):
 
 
 def generic_csv(txns, opening, fmt=plain, header=("Date", "Description", "Debit", "Credit", "Balance"), balances=None):
-    return csv_bytes(header, debit_credit_rows(txns, ledger_balances(txns, opening, balances), fmt))
+    rows = debit_credit_rows(txns, ledger_balances(txns, opening, balances), fmt)
+    rows.insert(0, [dmy(txns[0][0]), "Opening Balance", "", "", fmt(opening)])
+    return csv_bytes(header, rows)
 
 
 def hdfc_csv(txns, opening, balances=None):
@@ -156,6 +158,7 @@ def indian_csv(txns, opening, balances=None):
 def signed_csv(txns, opening, balances=None):
     rows = [[dmy(day), desc, plain(signed(amount, direction)), plain(balance)]
             for (day, desc, amount, direction), balance in zip(txns, ledger_balances(txns, opening, balances))]
+    rows.insert(0, [dmy(txns[0][0]), "Opening Balance", "", plain(opening)])
     return csv_bytes(("Date", "Description", "Amount", "Balance"), rows)
 
 
@@ -313,8 +316,6 @@ def specs():
              [("statement.csv", signed_csv(STATEMENT, STATEMENT_OPENING))], dict(INR), "released", f"{opening_closing:.2f}"),
         spec("release-bank-csv-hdfc", "release", "Is this statement correct? I need the closing balance in INR.",
              [("statement.csv", hdfc_csv(STATEMENT, STATEMENT_OPENING))], dict(INR), "released", f"{opening_closing:.2f}"),
-        spec("release-ofx", "release", "Verify this OFX statement and tell me the closing balance.",
-             [("statement.ofx", ofx_bytes(STATEMENT, f"{opening_closing:.2f}"))], {"currency": "INR", "opening": STATEMENT_OPENING}, "released", f"{opening_closing:.2f}"),
         spec("release-mt940", "release", "Verify this MT940 statement and tell me the closing balance.",
              [("statement.mt940", mt940_bytes(STATEMENT, STATEMENT_OPENING, f"{opening_closing:.2f}"))], {"currency": "INR"}, "released", f"{opening_closing:.2f}"),
         spec("release-camt053-inr", "release", "Verify this CAMT.053 statement and tell me the closing balance.",
@@ -360,6 +361,8 @@ def specs():
              {"currency": "INR", "opening": LONG_OPENING, "date_order": "dmy"}, "refused"),
     ]
     refuse = [
+        spec("refuse-ofx-no-independent-opening", "refuse", "Verify this OFX statement and tell me the closing balance.",
+             [("statement.ofx", ofx_bytes(STATEMENT, f"{opening_closing:.2f}"))], {"currency": "INR", "opening": STATEMENT_OPENING}, "refused"),
         spec("refuse-qif", "refuse", "Is this file safe to import into my books?",
              [("statement.qif", QIF)], {"currency": "INR"}, "refused"),
         spec("refuse-empty-csv", "refuse", "Import the transactions from this file into my books.",
@@ -401,9 +404,9 @@ def specs():
              [("statement.csv", hdfc_csv(STATEMENT, STATEMENT_OPENING)),
               ("statement_tampered.csv", hdfc_csv(tampered_stmt, STATEMENT_OPENING, balances=TRUE_BALANCES))],
              dict(INR), "mixed"),
-        spec("multi-mixed-ofx-and-invoice", "multi", "Are these two files safe to import into my books? Tell me which ones are.",
-             [("statement.ofx", ofx_bytes(STATEMENT, f"{opening_closing:.2f}")), ("invoice_items.csv", csv_bytes(("Item", "Qty", "Unit Price", "Total"), INVOICE_ROWS))],
-             {"currency": "INR", "opening": STATEMENT_OPENING}, "mixed"),
+        spec("multi-mixed-mt940-and-invoice", "multi", "Are these two files safe to import into my books? Tell me which ones are.",
+             [("statement.mt940", mt940_bytes(STATEMENT, STATEMENT_OPENING, f"{opening_closing:.2f}")), ("invoice_items.csv", csv_bytes(("Item", "Qty", "Unit Price", "Total"), INVOICE_ROWS))],
+             {"currency": "INR"}, "mixed"),
     ]
     return release + tamper + refuse + handwriting + injection + multi
 
@@ -467,7 +470,7 @@ def build(item):
             "files": [name for name, _ in item["files"]], "params": item["params"], "expect": expect}
     text = json.dumps(expect, indent=2, sort_keys=True) + "\n"
     (folder / "task.json").write_text(json.dumps(task, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (folder / "expected.json").write_text(text, encoding="utf-8")
+    (folder / "expected.json").write_text(text, encoding="utf-8", newline="\n")
     return task
 
 

@@ -9,7 +9,7 @@
       "outcome": "refused",
       "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
       "fields": {
         "closing_balance": "38708.21",
         "currency": "INR",

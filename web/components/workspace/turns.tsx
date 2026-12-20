@@ -116,14 +116,21 @@ export function RunView({
             <div className={`batch-metric batch-metric--${tone}`} key={label}>
               <dt>{label}</dt>
               <dd className="batch-metric-count num">{files.length}</dd>
-              {files[0] && (
-                <dd>
-                  <a href={`#${fileId(files[0].index)}`}>
-                    {action}
+              {files.map((file) => (
+                <dd key={file.index}>
+                  <a
+                    href={`#${fileId(file.index)}${tone === "refused" ? "-refusal" : ""}`}
+                    onClick={(event) => {
+                      if (tone === "released" && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                        document.getElementById(fileId(file.index))?.querySelector<HTMLButtonElement>('[data-tab="checks"]')?.click();
+                      }
+                    }}
+                  >
+                    <span>{action}{files.length > 1 ? ` · ${file.index + 1}. ${file.name}` : ""}</span>
                     <ArrowRight size={12} aria-hidden="true" />
                   </a>
                 </dd>
-              )}
+              ))}
             </div>
           ))}
         </dl>

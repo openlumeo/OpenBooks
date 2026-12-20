@@ -24,7 +24,10 @@ Docker Compose runs Caddy, the Next.js website, and the Python engine on the sam
 Point the website DNS record at the host and make ports 80 and 443 available to Caddy. With Docker Engine and the Compose plugin installed, run these commands from the repository root:
 
 ```sh
+# Set DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_COOKIE_SECRET and OPENBOOKS_ENGINE_KEY in the host environment.
+# OPENBOOKS_UPLOAD_SECRET defaults to the shared engine key. Use a separate secret for direct uploads.
 export OPENBOOKS_SITE_ADDRESS=books.example.com
+python deploy/build-public-assets.py
 docker compose config --quiet
 docker compose up -d --build --wait
 node deploy/smoke.mjs "https://$OPENBOOKS_SITE_ADDRESS"

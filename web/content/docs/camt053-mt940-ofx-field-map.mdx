@@ -78,7 +78,7 @@ A text file over 64 MiB is refused with `UNSUPPORTED_INPUT`, because `.xml` is a
 ## How Open Books handles these formats
 
 - MT940 is read as `mt940.v1`, and OFX and QFX as `ofx.v1`. CAMT.053 is read as `camt053.v1`.
-- OFX has no opening balance element, so the opening balance must be supplied with `--opening`.
+- OFX has no opening balance element, so `--opening` enables an arithmetic check. A supplied amount alone cannot establish independent coverage. Use an export with a printed opening balance for verification.
 - Multiple `Stmt` elements in one document are supported. Each becomes its own batch.
 - The opening plus signed movements check is described in [how verification works](/docs/how-verification-works).
 

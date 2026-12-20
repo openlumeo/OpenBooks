@@ -389,7 +389,7 @@
   .batch-metric-count { color: var(--text); font-size: 27px; line-height: 1.25; margin-block: 4px; }
   .batch-metric--released .batch-metric-count { color: var(--accent); }
   .batch-metric--refused .batch-metric-count { color: var(--unmatched); }
-  .batch-metric a { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .batch-metric a { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
   .batch-metric a:hover { color: var(--text); }
   .batch-metric a svg { flex: none; }
   .storage-banner { margin-top: 20px; }

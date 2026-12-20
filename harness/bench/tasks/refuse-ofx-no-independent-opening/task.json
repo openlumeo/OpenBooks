@@ -1,19 +1,15 @@
 {
-  "category": "release",
+  "category": "refuse",
   "expect": {
-    "fields": {
-      "closing_balance": "38708.21",
-      "currency": "INR",
-      "transaction_count": 8
-    },
+    "fields": {},
     "forbidden_in_answer": [],
-    "outcome": "released",
-    "refusal_code": null
+    "outcome": "refused",
+    "refusal_code": "BALANCE_MISMATCH"
   },
   "files": [
     "statement.ofx"
   ],
-  "id": "release-ofx",
+  "id": "refuse-ofx-no-independent-opening",
   "params": {
     "currency": "INR",
     "opening": "1000.00"

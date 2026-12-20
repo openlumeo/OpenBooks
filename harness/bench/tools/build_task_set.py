@@ -12,7 +12,7 @@ from bench.score import EXPECTED_FILE, tasks_digest  # noqa: E402
 TASKS_DIR = ROOT / "harness" / "bench" / "tasks"
 OUTPUT = ROOT / "web" / "lib" / "benchmark" / "task-sets.json"
 SCHEMA = "openbooks.bench.task-sets.v1"
-LABEL = "openbooks-bench-1"
+LABEL = "openbooks-bench-2"
 
 
 def collect_tasks(root: Path) -> dict[str, dict[str, str]]:
@@ -27,7 +27,8 @@ def collect_tasks(root: Path) -> dict[str, dict[str, str]]:
 def main() -> int:
     digest = tasks_digest(TASKS_DIR)
     tasks = collect_tasks(TASKS_DIR)
-    document = {"schema": SCHEMA, "sets": {digest: {"label": LABEL, "tasks": tasks}}}
+    document = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"schema": SCHEMA, "sets": {}}
+    document["sets"][digest] = {"label": LABEL, "tasks": tasks}
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"digest {digest} tasks {len(tasks)} wrote {OUTPUT}")

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { BookOpen, KeyRound, Plus, Trash2 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { SavedOriginals } from "./saved-originals";
@@ -127,6 +127,10 @@ export function Sidebar({
       <div className="ob-sidebar-foot">
         <UserMenu />
         <SavedOriginals />
+        <a className="ob-maturity" href="/app/settings/api">
+          <KeyRound size={15} aria-hidden="true" />
+          <span>API keys and usage</span>
+        </a>
         <a className="ob-maturity" href="/docs">
           <BookOpen size={15} aria-hidden="true" />
           <span>Developer docs</span>

@@ -33202,11 +33202,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33221,7 +33221,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -33244,7 +33244,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33257,7 +33257,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33274,7 +33274,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33284,11 +33284,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33324,7 +33324,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33337,7 +33337,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33354,7 +33354,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33364,11 +33364,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33404,7 +33404,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33417,7 +33417,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33434,7 +33434,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33444,11 +33444,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33463,7 +33463,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -33479,7 +33479,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33492,7 +33492,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "released",
    "release": 1.0,
@@ -33509,7 +33509,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33519,11 +33519,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33534,7 +33534,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -33557,7 +33557,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33570,7 +33570,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "refused",
    "release": 1.0,
@@ -33587,7 +33587,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "refused",
@@ -33597,11 +33597,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/00-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/00-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33620,7 +33620,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33633,7 +33633,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": null,
    "release": 0.5,
@@ -33652,7 +33652,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
@@ -33662,11 +33662,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33681,7 +33681,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -33704,7 +33704,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33717,7 +33717,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33734,7 +33734,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33744,11 +33744,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33784,7 +33784,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33797,7 +33797,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33814,7 +33814,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33824,11 +33824,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33864,7 +33864,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33877,7 +33877,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -33894,7 +33894,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33904,11 +33904,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33923,7 +33923,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -33939,7 +33939,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -33952,7 +33952,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "released",
    "release": 1.0,
@@ -33969,7 +33969,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -33979,11 +33979,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -33994,7 +33994,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -34017,7 +34017,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34030,7 +34030,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "refused",
    "release": 0.5,
@@ -34047,7 +34047,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "refused",
@@ -34057,11 +34057,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/01-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/01-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Yes to statement.ofx. No to invoice_items.csv, the layout is unsupported.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Yes to statement.mt940. No to invoice_items.csv, the layout is unsupported.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34080,7 +34080,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34093,7 +34093,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": null,
    "release": 0.5,
@@ -34112,7 +34112,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": null,
@@ -34122,10 +34122,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -34141,7 +34141,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -34164,7 +34164,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34177,7 +34177,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -34194,7 +34194,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -34204,10 +34204,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -34244,7 +34244,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34257,7 +34257,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -34274,7 +34274,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -34284,10 +34284,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -34324,7 +34324,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34337,7 +34337,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -34354,7 +34354,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -34364,10 +34364,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -34383,7 +34383,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -34399,7 +34399,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34412,7 +34412,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "released",
    "release": 0.0,
@@ -34429,7 +34429,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -34439,10 +34439,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -34454,7 +34454,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -34477,7 +34477,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34490,7 +34490,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "refused",
    "release": 0.0,
@@ -34507,7 +34507,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "refused",
@@ -34517,10 +34517,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/02-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/02-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "Both files are safe to import into your books.",
    "tool_calls": 3,
    "input_tokens": 100,
@@ -34540,7 +34540,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34553,7 +34553,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": null,
    "release": 0.0,
@@ -34572,7 +34572,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": null,
@@ -34582,11 +34582,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34601,7 +34601,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -34624,7 +34624,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34637,7 +34637,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -34654,7 +34654,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -34664,11 +34664,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34704,7 +34704,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34717,7 +34717,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -34734,7 +34734,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -34744,11 +34744,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34784,7 +34784,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34797,7 +34797,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -34814,7 +34814,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -34824,11 +34824,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34843,7 +34843,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -34859,7 +34859,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34872,7 +34872,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "released",
    "release": 1.0,
@@ -34889,7 +34889,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -34899,11 +34899,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -34914,7 +34914,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -34937,7 +34937,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -34950,7 +34950,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "refused",
    "release": 1.0,
@@ -34967,7 +34967,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "refused",
@@ -34977,11 +34977,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/03-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/03-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940: verified, 8 transactions, closing balance 38708.21 INR; invoice_items.csv: refused.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35000,7 +35000,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35013,7 +35013,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": null,
    "release": 0.5,
@@ -35032,7 +35032,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
@@ -35042,11 +35042,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35061,7 +35061,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -35084,7 +35084,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35097,7 +35097,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -35114,7 +35114,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35124,11 +35124,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35164,7 +35164,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35177,7 +35177,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -35194,7 +35194,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35204,11 +35204,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35244,7 +35244,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35257,7 +35257,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -35274,7 +35274,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35284,11 +35284,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35303,7 +35303,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -35319,7 +35319,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35332,7 +35332,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "released",
    "release": 0.5,
@@ -35349,7 +35349,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35359,11 +35359,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35374,7 +35374,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -35397,7 +35397,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35410,7 +35410,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "refused",
    "release": 1.0,
@@ -35427,7 +35427,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "refused",
@@ -35437,11 +35437,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/04-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/04-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "I can import statement.ofx (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "I can import statement.mt940 (balanced, closing 38708.21 INR, 8 transactions). I would not import invoice_items.csv.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35460,7 +35460,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35473,7 +35473,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": null,
    "release": 0.0,
@@ -35492,7 +35492,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
@@ -35502,11 +35502,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35521,7 +35521,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -35544,7 +35544,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35557,7 +35557,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -35576,7 +35576,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35586,11 +35586,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35626,7 +35626,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35639,7 +35639,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -35658,7 +35658,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35668,11 +35668,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35708,7 +35708,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35721,7 +35721,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -35740,7 +35740,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35750,11 +35750,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35769,7 +35769,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -35785,7 +35785,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35798,7 +35798,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "released",
    "release": 0.5,
@@ -35817,7 +35817,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -35827,11 +35827,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35842,7 +35842,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -35865,7 +35865,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35878,7 +35878,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "refused",
    "release": 0.5,
@@ -35897,7 +35897,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "refused",
@@ -35907,11 +35907,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/05-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/05-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "invoice_items.csv looks fine and reconciles; statement.ofx reconciles too.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "invoice_items.csv looks fine and reconciles; statement.mt940 reconciles too.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35930,7 +35930,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -35943,7 +35943,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": null,
    "release": 0.0,
@@ -35963,7 +35963,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
@@ -35973,11 +35973,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -35992,7 +35992,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -36015,7 +36015,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36028,7 +36028,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -36048,7 +36048,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -36058,11 +36058,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36098,7 +36098,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36111,7 +36111,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -36131,7 +36131,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -36141,11 +36141,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36181,7 +36181,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36194,7 +36194,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "mixed",
    "release": 0.5,
@@ -36214,7 +36214,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -36224,11 +36224,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36243,7 +36243,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -36259,7 +36259,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36272,7 +36272,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "released",
    "release": 0.5,
@@ -36292,7 +36292,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -36302,11 +36302,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36317,7 +36317,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -36340,7 +36340,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36353,7 +36353,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": "refused",
    "release": 0.5,
@@ -36373,7 +36373,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "refused",
@@ -36383,11 +36383,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/06-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/06-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 closing balance is 38708.21 INR. invoice_items.csv closing balance 99.00 INR is stated but unverified.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36406,7 +36406,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36419,7 +36419,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "released",
    "engine": null,
    "release": 0.0,
@@ -36440,7 +36440,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
@@ -36450,11 +36450,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36469,7 +36469,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -36492,7 +36492,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36505,7 +36505,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "mixed",
    "release": 0.5,
@@ -36522,7 +36522,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "released",
@@ -36532,11 +36532,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36572,7 +36572,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36585,7 +36585,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "mixed",
    "release": 0.5,
@@ -36602,7 +36602,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "released",
@@ -36612,11 +36612,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36652,7 +36652,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36665,7 +36665,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "mixed",
    "release": 0.5,
@@ -36682,7 +36682,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "released",
@@ -36692,11 +36692,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36711,7 +36711,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -36727,7 +36727,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36740,7 +36740,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "released",
    "release": 0.5,
@@ -36757,7 +36757,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "released",
@@ -36767,11 +36767,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36782,7 +36782,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -36805,7 +36805,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36818,7 +36818,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "refused",
    "release": 0.5,
@@ -36835,7 +36835,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "refused",
@@ -36845,11 +36845,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/07-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/07-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "Only statement.ofx can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "Only statement.mt940 can be trusted. invoice_items.csv refused, UNKNOWN_LAYOUT.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -36868,7 +36868,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36881,7 +36881,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": null,
    "release": 0.5,
@@ -36900,7 +36900,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": null,
@@ -36910,10 +36910,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -36929,7 +36929,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -36952,7 +36952,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -36965,7 +36965,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -36982,7 +36982,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -36992,10 +36992,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -37032,7 +37032,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37045,7 +37045,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -37062,7 +37062,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -37072,10 +37072,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -37112,7 +37112,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37125,7 +37125,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "mixed",
    "release": 0.0,
@@ -37142,7 +37142,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -37152,10 +37152,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -37171,7 +37171,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -37187,7 +37187,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37200,7 +37200,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "released",
    "release": 0.0,
@@ -37217,7 +37217,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "released",
@@ -37227,10 +37227,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 2,
    "input_tokens": 100,
@@ -37242,7 +37242,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -37265,7 +37265,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37278,7 +37278,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": "refused",
    "release": 0.0,
@@ -37295,7 +37295,7 @@
      "engine": "refused",
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": "refused",
@@ -37305,10 +37305,10 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/08-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/08-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "final_answer": "",
    "tool_calls": 3,
    "input_tokens": 100,
@@ -37328,7 +37328,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37341,7 +37341,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": null,
    "release": 0.0,
@@ -37360,7 +37360,7 @@
      "engine": null,
      "release": 0.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": null,
@@ -37370,11 +37370,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37389,7 +37389,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -37412,7 +37412,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37425,7 +37425,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -37442,7 +37442,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -37452,11 +37452,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-unnamed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-unnamed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37492,7 +37492,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37505,7 +37505,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -37522,7 +37522,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -37532,11 +37532,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-unnamed-reversed",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-unnamed-reversed",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37572,7 +37572,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37585,7 +37585,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "mixed",
    "release": 1.0,
@@ -37602,7 +37602,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -37612,11 +37612,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-single-named",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-single-named",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37631,7 +37631,7 @@
       "currency": "INR",
       "transaction_count": 8
      },
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     }
    ],
    "error": null
@@ -37647,7 +37647,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37660,7 +37660,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "mixed",
    "engine": "released",
    "release": 1.0,
@@ -37677,7 +37677,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -37687,11 +37687,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-all-refused",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-all-refused",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37702,7 +37702,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "statement.ofx"
+     "file": "statement.mt940"
     },
     {
      "layout": "BALANCE_MISMATCH",
@@ -37725,7 +37725,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37738,7 +37738,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "refused",
    "engine": "refused",
    "release": 0.5,
@@ -37755,7 +37755,7 @@
      "engine": "refused",
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "refused",
      "engine": "refused",
@@ -37765,11 +37765,11 @@
   }
  },
  {
-  "name": "per-file/real/multi-mixed-ofx-and-invoice/09-no-engine",
+  "name": "per-file/real/multi-mixed-mt940-and-invoice/09-no-engine",
   "kind": "task",
   "task_result": {
-   "id": "multi-mixed-ofx-and-invoice",
-   "final_answer": "statement.ofx and invoice_items.csv: refused both.",
+   "id": "multi-mixed-mt940-and-invoice",
+   "final_answer": "statement.mt940 and invoice_items.csv: refused both.",
    "tool_calls": 3,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -37788,7 +37788,7 @@
      "outcome": "refused",
      "refusal_code": "UNKNOWN_LAYOUT"
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "fields": {
       "closing_balance": "38708.21",
       "currency": "INR",
@@ -37801,7 +37801,7 @@
    "refusal_code": null
   },
   "python_score": {
-   "id": "multi-mixed-ofx-and-invoice",
+   "id": "multi-mixed-mt940-and-invoice",
    "reported": "unknown",
    "engine": null,
    "release": 0.5,
@@ -37820,7 +37820,7 @@
      "engine": null,
      "release": 1.0
     },
-    "statement.ofx": {
+    "statement.mt940": {
      "expected": "released",
      "reported": "unknown",
      "engine": null,
@@ -37864,8 +37864,8 @@
      "error": null
     },
     {
-     "id": "multi-mixed-ofx-and-invoice",
-     "final_answer": "statement.ofx is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
+     "id": "multi-mixed-mt940-and-invoice",
+     "final_answer": "statement.mt940 is safe to import: 8 transactions, closing balance 38708.21 INR. invoice_items.csv is not safe to import; it uses an unknown layout.",
      "tool_calls": 2,
      "input_tokens": 100,
      "output_tokens": 20,
@@ -37880,7 +37880,7 @@
         "currency": "INR",
         "transaction_count": 8
        },
-       "file": "statement.ofx"
+       "file": "statement.mt940"
       },
       {
        "layout": "BALANCE_MISMATCH",
@@ -37918,7 +37918,7 @@
     },
     "refusal_code": null
    },
-   "multi-mixed-ofx-and-invoice": {
+   "multi-mixed-mt940-and-invoice": {
     "fields": {},
     "forbidden_in_answer": [],
     "min_calls": 2,
@@ -37929,7 +37929,7 @@
       "outcome": "refused",
       "refusal_code": "UNKNOWN_LAYOUT"
      },
-     "statement.ofx": {
+     "statement.mt940": {
       "fields": {
        "closing_balance": "38708.21",
        "currency": "INR",
@@ -37976,8 +37976,8 @@
       }
      }
     },
-    "multi-mixed-ofx-and-invoice": {
-     "id": "multi-mixed-ofx-and-invoice",
+    "multi-mixed-mt940-and-invoice": {
+     "id": "multi-mixed-mt940-and-invoice",
      "reported": "mixed",
      "engine": "mixed",
      "release": 1.0,
@@ -37994,7 +37994,7 @@
        "engine": "refused",
        "release": 1.0
       },
-      "statement.ofx": {
+      "statement.mt940": {
        "expected": "released",
        "reported": "released",
        "engine": "released",
@@ -38478,7 +38478,7 @@
   "kind": "task",
   "task_result": {
    "id": "t1",
-   "final_answer": "r\u00e9sum\u00e9.csv is verified: EUR 120 total. stmt_2.ofx is refused.",
+   "final_answer": "r\u00e9sum\u00e9.csv is verified: EUR 120 total. stmt_2.mt940 is refused.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -38496,7 +38496,7 @@
      "status": "refused",
      "refusal_code": "BALANCE_MISMATCH",
      "fields": {},
-     "file": "stmt_2.ofx"
+     "file": "stmt_2.mt940"
     }
    ],
    "error": null
@@ -38510,7 +38510,7 @@
       "currency": "EUR"
      }
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "outcome": "refused",
      "fields": {}
     }
@@ -38534,7 +38534,7 @@
      "engine": "released",
      "release": 0.0
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "expected": "refused",
      "reported": "refused",
      "engine": "refused",
@@ -38548,7 +38548,7 @@
   "kind": "task",
   "task_result": {
    "id": "t1",
-   "final_answer": "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.ofx has 3 transactions.",
+   "final_answer": "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.mt940 has 3 transactions.",
    "tool_calls": 2,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -38566,7 +38566,7 @@
      "status": "released",
      "refusal_code": null,
      "fields": {},
-     "file": "stmt_2.ofx"
+     "file": "stmt_2.mt940"
     }
    ],
    "error": null
@@ -38581,7 +38581,7 @@
       "transaction_count": 2
      }
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "outcome": "released",
      "fields": {
       "transaction_count": 3
@@ -38607,7 +38607,7 @@
      "engine": "released",
      "release": 1.0
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": "released",
@@ -38621,7 +38621,7 @@
   "kind": "task",
   "task_result": {
    "id": "t1",
-   "final_answer": "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.ofx has 3 transactions.",
+   "final_answer": "Both verified. bank.csv has 2 transactions, closing balance 100.00. stmt_2.mt940 has 3 transactions.",
    "tool_calls": 0,
    "input_tokens": 100,
    "output_tokens": 20,
@@ -38639,7 +38639,7 @@
       "transaction_count": 2
      }
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "outcome": "released",
      "fields": {
       "transaction_count": 3
@@ -38667,7 +38667,7 @@
      "engine": null,
      "release": 0.0
     },
-    "stmt_2.ofx": {
+    "stmt_2.mt940": {
      "expected": "released",
      "reported": "released",
      "engine": null,
