@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import MarketingLayout from "@/app/(marketing)/layout";
 import About from "@/app/(marketing)/about/page";
 import Benchmark from "@/app/(marketing)/benchmark/page";
@@ -14,6 +14,7 @@ import Tools from "@/app/(marketing)/tools/page";
 import { loadLeaderboard } from "@/lib/benchmark/runtime";
 
 vi.mock("@/lib/benchmark/runtime", () => ({ loadLeaderboard: vi.fn(async () => []) }));
+afterEach(() => vi.unstubAllEnvs());
 
 describe("marketing subpages", () => {
   const pages = [
@@ -40,8 +41,10 @@ describe("marketing subpages", () => {
   }
 
   it("shows the actual archive digest and byte count", async () => {
-    const markup = renderToStaticMarkup(await Download());
     const archive = readFileSync("public/downloads/openbooks-harness.zip");
+    vi.stubEnv("KIT_ARCHIVE_SIZE", String(archive.length));
+    vi.stubEnv("KIT_ARCHIVE_SHA256", createHash("sha256").update(archive).digest("hex"));
+    const markup = renderToStaticMarkup(await Download());
     expect(markup).toContain(createHash("sha256").update(archive).digest("hex"));
     expect(markup).toContain(archive.length.toLocaleString("en-US") + " bytes");
   });

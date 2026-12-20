@@ -1,5 +1,3 @@
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
 import { ButtonLink, CodeTabs, FinalCta, KVList, Section, SitePage, SpecCards } from "@/components/site";
 import { CHECK_PROMPT, KIT_HREF, STDIO_ARGS, STDIO_COMMAND } from "@/components/onboard/onboard-data";
 import { pageMetadata } from "@/lib/site";
@@ -11,20 +9,11 @@ const page = {
 };
 export const metadata = pageMetadata(page);
 
-const archiveName = path.basename(KIT_HREF);
-const archivePath = path.join(process.cwd(), "public", KIT_HREF);
-
-async function loadChecksum() {
-  try {
-    const hash = await readFile(archivePath + ".sha256", "utf8");
-    return hash.match(/^([a-f0-9]{64})(?:\s|$)/i)?.[1];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-}
+const archiveName = KIT_HREF.split("/").pop()!;
 
 export default async function DownloadPage() {
-  const [{ size }, digest] = await Promise.all([stat(archivePath), loadChecksum()]);
+  const archiveSize = Number(process.env.KIT_ARCHIVE_SIZE);
+  const digest = process.env.KIT_ARCHIVE_SHA256;
   return (
     <SitePage
       {...page}
@@ -37,7 +26,7 @@ export default async function DownloadPage() {
         <SpecCards columns={1} cards={[{
           title: <code>{archiveName}</code>,
           rows: [
-            { key: "Size", value: size.toLocaleString("en-US") + " bytes" },
+            { key: "Size", value: archiveSize.toLocaleString("en-US") + " bytes" },
             ...(digest ? [{ key: "SHA-256", value: digest }] : []),
           ],
         }]} />

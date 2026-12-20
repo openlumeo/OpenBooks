@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
 import { createMDX } from "fumadocs-mdx/next";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const archive = readFileSync(path.join(process.cwd(), "public/downloads/openbooks-harness.zip"));
+const checksum = readFileSync(path.join(process.cwd(), "public/downloads/openbooks-harness.zip.sha256"), "utf8").match(/^([a-f0-9]{64})\s/i)?.[1];
+const archiveDigest = createHash("sha256").update(archive).digest("hex");
+if (!checksum || checksum.toLowerCase() !== archiveDigest) throw new Error("Agent kit checksum does not match archive");
 
 export const CSP = [
   "default-src 'self'",
@@ -15,6 +23,7 @@ export const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  env: { KIT_ARCHIVE_SIZE: String(archive.length), KIT_ARCHIVE_SHA256: archiveDigest },
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
