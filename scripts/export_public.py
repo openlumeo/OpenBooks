@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INCLUDE = [
     "packages/py/openbooks/**",
     "packages/js/**",
+    "packages/rust/openbooks-verify/**",
     "models/roles_head.pt",
     "models/roles_calibration.json",
     "models/roles_model_card.json",
@@ -31,6 +32,7 @@ EXCLUDE = [
     "packages/py/openbooks/tests/test_script_fixes.py",
     "**/node_modules/**",
     "**/dist/**",
+    "packages/rust/openbooks-verify/target/**",
     "**/__pycache__/**",
     "**/*.egg-info/**",
     "**/.pytest_cache/**",
@@ -70,6 +72,7 @@ SCAN_ALLOW = {
 }
 TEXT_SUFFIXES = {
     ".py",
+    ".rs",
     ".ts",
     ".mjs",
     ".json",
