@@ -27,7 +27,7 @@ export function extractObLiveKeyIds(text: string): string[] {
   return Array.from(ids);
 }
 
-export type ApiIdentity = { ownerId: string; keyId?: string };
+export type ApiIdentity = { ownerId: string; keyId?: string; scopes?: string[] };
 export type ApiIdempotencyResult = "reserved" | "pending" | "accepted" | "conflict";
 
 export async function withApiRequestId(
@@ -87,13 +87,13 @@ export async function bearerIdentity(req: Request): Promise<ApiIdentity | null> 
   const match = TOKEN.exec(token);
   if (!match) return null;
   const sql = apiDatabase();
-  const rows = await sql`select id, owner_id, key_hash from public.api_v1_keys where id = ${match[1]} and revoked_at is null` as unknown as { id: string; owner_id: string; key_hash: string }[];
+  const rows = await sql`select id, owner_id, key_hash, scopes from public.api_v1_keys where id = ${match[1]} and revoked_at is null and (expires_at is null or expires_at > now())` as unknown as { id: string; owner_id: string; key_hash: string; scopes: string[] }[];
   const row = rows[0];
   if (!row) return null;
   const actual = createHash("sha256").update(token).digest();
   const expected = Buffer.from(row.key_hash, "hex");
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
-  return { ownerId: row.owner_id, keyId: row.id };
+  return { ownerId: row.owner_id, keyId: row.id, scopes: row.scopes };
 }
 
 export function newApiKey() {

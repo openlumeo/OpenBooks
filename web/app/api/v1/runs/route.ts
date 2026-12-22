@@ -1,7 +1,7 @@
 import { jsonError, NO_STORE_HEADERS } from "@/lib/http";
 import { limitOr429 } from "@/lib/server/limiter";
 import { createHash, randomBytes } from "node:crypto";
-import { acceptIdempotency, apiError, bearerIdentity, hashIdempotencyKey, releaseIdempotency, reserveCall, reserveIdempotency, settleCall, withApiRequestId } from "@/lib/server/api-v1";
+import { acceptIdempotency, apiError, bearerIdentity, hasScope, hashIdempotencyKey, releaseIdempotency, reserveCall, reserveIdempotency, settleCall, withApiRequestId } from "@/lib/server/api-v1";
 import { engineDown, engineFetch, relay } from "@/lib/server/engine";
 
 export const dynamic = "force-dynamic";
@@ -114,6 +114,7 @@ async function postRun(req: Request, requestId: string): Promise<Response> {
   let identity;
   try { identity = await bearerIdentity(req); } catch { return apiError(503, "api_unavailable", "API authentication is temporarily unavailable."); }
   if (!identity?.keyId) return apiError(401, "unauthorized", "Provide a valid bearer API key.");
+  if (!hasScope(identity.scopes, "runs:write")) return apiError(403, "insufficient_scope", "This API key does not have the runs:write scope.");
   const raw = await readBounded(req);
   if (raw instanceof Response) return raw;
   const form = await validateForm(req, raw, contentType);

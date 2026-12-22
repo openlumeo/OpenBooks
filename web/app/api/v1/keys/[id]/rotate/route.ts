@@ -60,23 +60,25 @@ async function rotateKey(req: Request, ctx: { params: Promise<{ id: string }> },
 
     const sql = apiDatabase();
     const expiresAt = new Date(Date.now() + parsed.graceHours * 3_600_000).toISOString();
-    const oldRows = (await sql`
-      update public.api_v1_keys
-      set expires_at = ${expiresAt}::timestamptz
-      where id = ${id} and owner_id = ${identity.ownerId} and revoked_at is null
-      returning id, name, scopes, monthly_cap
-    `) as unknown as { id: string; name: string; scopes: string[]; monthly_cap: number | null }[];
-    const oldKey = oldRows[0];
-    if (!oldKey) return apiErrorWithRequestId(404, "not_found", "API key not found.", requestId);
-
     const nextKey = newApiKey();
-    const inserted = (await sql`
-      insert into public.api_v1_keys (id, owner_id, name, key_hash, prefix, scopes, monthly_cap, rotated_from)
-      values (${nextKey.id}, ${identity.ownerId}, ${oldKey.name}, ${nextKey.hash}, ${nextKey.prefix}, ${oldKey.scopes}, ${oldKey.monthly_cap}, ${oldKey.id})
-      returning id, name, prefix, created_at, rotated_from
-    `) as unknown as { id: string; name: string; prefix: string; created_at: string; rotated_from: string }[];
-    const created = inserted[0];
-    if (!created) throw new Error("Key rotation returned no result");
+    const rows = (await sql`
+      with expired as (
+        update public.api_v1_keys
+        set expires_at = ${expiresAt}::timestamptz
+        where id = ${id} and owner_id = ${identity.ownerId} and revoked_at is null and (expires_at is null or expires_at > now())
+        returning id, name, scopes, monthly_cap
+      ),
+      replacement as (
+        insert into public.api_v1_keys (id, owner_id, name, key_hash, prefix, scopes, monthly_cap, rotated_from)
+        select ${nextKey.id}, ${identity.ownerId}, expired.name, ${nextKey.hash}, ${nextKey.prefix}, expired.scopes, expired.monthly_cap, expired.id
+        from expired
+        returning id, name, prefix, created_at, rotated_from
+      )
+      select replacement.id, replacement.name, replacement.prefix, replacement.created_at, replacement.rotated_from, expired.id as previous_key_id
+      from replacement cross join expired
+    `) as unknown as { id: string; name: string; prefix: string; created_at: string; rotated_from: string; previous_key_id: string }[];
+    const created = rows[0];
+    if (!created) return apiErrorWithRequestId(404, "not_found", "API key not found.", requestId);
 
     return Response.json(
       {
@@ -85,7 +87,7 @@ async function rotateKey(req: Request, ctx: { params: Promise<{ id: string }> },
         prefix: created.prefix,
         created_at: created.created_at,
         rotated_from: created.rotated_from,
-        previous_key_id: oldKey.id,
+        previous_key_id: created.previous_key_id,
         previous_expires_at: expiresAt,
         key: nextKey.token,
       },

@@ -28,6 +28,7 @@ it("isolates owners and meters an authenticated statement through revocation", a
   vi.stubGlobal("fetch", upstream);
   try {
     await db.exec(await readFile(new URL("../migrations/005_api_v1.sql", import.meta.url), "utf8"));
+    await db.exec(await readFile(new URL("../migrations/006_api_v1_phase1_phase2.sql", import.meta.url), "utf8"));
     const origin = "https://books.openlumeo.com";
     const url = origin + "/api/v1/keys";
     expect((await create(new Request(url, { method: "POST", headers: { origin: "https://other.example" } }))).status).toBe(403);

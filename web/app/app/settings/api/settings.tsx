@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type Ref } from "react";
 import styles from "./settings.module.css";
+import { keysAfterCreate } from "./key-list";
 
 type Key = {
   id: string;
@@ -51,6 +52,66 @@ function formatTimestamp(iso: string | null | undefined): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toLocaleString();
 }
 
+export function ErrorBanner({ message, busy, onRefresh }: { message: string; busy: boolean; onRefresh?: () => void }) {
+  return (
+    <div role="alert" className={styles.bannerError}>
+      {message}
+      {onRefresh && (
+        <>
+          {" "}
+          <button type="button" disabled={busy} onClick={onRefresh}>
+            Refresh
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function QuotaPolicy() {
+  return (
+    <>
+      <p>No charges apply.</p>
+      <p>
+        An HTTP <strong>2xx</strong> response means the run was <strong>accepted</strong>, not that the document was
+        released.
+      </p>
+      <p>A run counts against quota even if a later check refuses the file.</p>
+      <p>Never blindly retry after a timeout or uncertain network error. Check the request ID first.</p>
+    </>
+  );
+}
+
+export function OneTimeKeyField({
+  secret,
+  hintId,
+  inputRef,
+}: {
+  secret: string;
+  hintId: string;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  return (
+    <>
+      <label>
+        One-time key
+        <input
+          ref={inputRef}
+          readOnly
+          autoComplete="off"
+          spellCheck={false}
+          value={secret}
+          aria-describedby={hintId}
+          onFocus={(e) => e.target.select()}
+        />
+      </label>
+      <p id={hintId} className={styles.mutedMeta}>
+        Shown only once. It is never logged or revealed again.
+      </p>
+    </>
+  );
+}
+
 export function ApiSettings() {
   const [keys, setKeys] = useState<Key[]>([]);
   const [keysLoaded, setKeysLoaded] = useState(false);
@@ -70,11 +131,13 @@ export function ApiSettings() {
   const [mutating, setMutating] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [refreshable, setRefreshable] = useState(false);
   const [refresh, setRefresh] = useState(0);
 
   const mutationVersion = useRef(0);
   const inFlight = useRef(false);
   const secretInputRef = useRef<HTMLInputElement | null>(null);
+  const secretHintId = useId();
   const busy = loading || mutating;
 
   useEffect(() => {
@@ -132,6 +195,12 @@ export function ApiSettings() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
 
+  function refreshNow() {
+    setError("");
+    setRefreshable(false);
+    setRefresh((n) => n + 1);
+  }
+
   async function createKey() {
     const trimmed = name.trim();
     if (inFlight.current || busy) return;
@@ -147,6 +216,7 @@ export function ApiSettings() {
     mutationVersion.current += 1;
     setMutating(true);
     setError("");
+    setRefreshable(false);
     setMessage("");
     try {
       const created = await request<Key & { key: string }>("keys", {
@@ -157,7 +227,8 @@ export function ApiSettings() {
       setSecret(created.key);
       setSecretCopied(false);
       setSecretConfirmed(false);
-      setKeys((previous) => [
+      const next = keysAfterCreate(
+        { keys, keysLoaded },
         {
           id: created.id,
           prefix: created.prefix,
@@ -165,14 +236,16 @@ export function ApiSettings() {
           created_at: created.created_at ?? new Date().toISOString(),
           last_used_at: null,
         },
-        ...previous.filter((item) => item.id !== created.id),
-      ]);
-      setKeysLoaded(true);
+      );
+      setKeys(next.keys);
+      setKeysLoaded(next.keysLoaded);
+      setRefresh((n) => n + 1);
       setName("");
       setConfirm("");
       setMessage("Key created. Save it now — it will not be shown again.");
     } catch (err) {
       setError(formatApiError(err, "Could not confirm key creation. Refresh before retrying."));
+      setRefreshable(true);
     } finally {
       inFlight.current = false;
       setMutating(false);
@@ -185,6 +258,7 @@ export function ApiSettings() {
     mutationVersion.current += 1;
     setMutating(true);
     setError("");
+    setRefreshable(false);
     setMessage("");
     try {
       await request("keys/" + encodeURIComponent(item.id), { method: "DELETE" });
@@ -193,6 +267,7 @@ export function ApiSettings() {
       setMessage(`Key "${item.name}" (${item.prefix}…) revoked immediately. Active requests using it will now fail.`);
     } catch (err) {
       setError(formatApiError(err, "Could not confirm revocation. Refresh before retrying."));
+      setRefreshable(true);
     } finally {
       inFlight.current = false;
       setMutating(false);
@@ -224,7 +299,7 @@ export function ApiSettings() {
         </div>
       )}
       {message && <div role="status" className={styles.bannerOk}>{message}</div>}
-      {error && <div role="alert" className={styles.bannerError}>{error}</div>}
+      {error && <ErrorBanner message={error} busy={busy} onRefresh={refreshable ? refreshNow : undefined} />}
 
       <section aria-labelledby="usage-heading">
         <h2 id="usage-heading">Usage{billing ? ` · ${billing.month}` : ""}</h2>
@@ -258,9 +333,7 @@ export function ApiSettings() {
                 You have {billing.remaining} run{billing.remaining === 1 ? "" : "s"} remaining this month.
               </p>
             )}
-            <p>
-              No charges apply. An HTTP <strong>2xx</strong> response means the run was <strong>accepted</strong> — not that the document was released. A run counts against quota even if a later check refuses the file. Never blindly retry after a timeout or uncertain network error; check the request ID first.
-            </p>
+            <QuotaPolicy />
           </>
         )}
       </section>
@@ -273,17 +346,7 @@ export function ApiSettings() {
 
         {secret ? (
           <div className={styles.secretBox} role="region" aria-label="One-time API key">
-            <label>
-              One-time key (shown only once — never logged or revealed again)
-              <input
-                ref={secretInputRef}
-                readOnly
-                autoComplete="off"
-                spellCheck={false}
-                value={secret}
-                onFocus={(e) => e.target.select()}
-              />
-            </label>
+            <OneTimeKeyField secret={secret} hintId={secretHintId} inputRef={secretInputRef} />
             <div className={styles.actions}>
               <button
                 type="button"

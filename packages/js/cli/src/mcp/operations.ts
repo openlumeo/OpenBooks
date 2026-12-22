@@ -36,7 +36,7 @@ const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
 const stepId = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,31}$/);
-const opening = z.string().max(32).regex(/^-?[0-9]+(\.[0-9]+)?$/);
+const opening = z.string().max(32).regex(/^[+-]?[0-9]+(\.[0-9]+)?$/);
 
 export const StepSchema = z.object({
   id: stepId,
@@ -621,9 +621,22 @@ export class Operations {
     }
     const matched: Doc[] = [];
     const matchedIndices = new Set<number>();
+    const buckets = new Map<string, number[]>();
+    const bucketOf: number[][] = [];
+    const positionOf: number[] = [];
+    entries.forEach((entry, index) => {
+      const key = JSON.stringify([entry.currency, entry.amount]);
+      const bucket = buckets.get(key) ?? [];
+      bucket.push(index);
+      buckets.set(key, bucket);
+      bucketOf.push(bucket);
+      positionOf.push(bucket.length - 1);
+    });
     for (let i = 0; i < entries.length; i += 1) {
       const left = entries[i]!;
-      for (let j = i + 1; j < entries.length; j += 1) {
+      const bucket = bucketOf[i]!;
+      for (let k = positionOf[i]! + 1; k < bucket.length; k += 1) {
+        const j = bucket[k]!;
         const right = entries[j]!;
         const reason = entriesMatch(left, right);
         if (reason === undefined) continue;

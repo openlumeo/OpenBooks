@@ -44,9 +44,9 @@ export function OfficeExport({ doc, file, params }: { doc: ReleasedDoc; file: Fi
         <option value="xlsx">Excel</option>
         <option value="docx">Word</option>
         <option value="pptx">PowerPoint</option>
-        <option value="ods">OpenOffice Calc · ODS</option>
-        <option value="sap">SAP Business One · mapped CSV</option>
-        <option value="tally">TallyPrime · voucher XML</option>
+        <option value="ods">OpenOffice Calc Â· ODS</option>
+        <option value="sap">SAP Business One Â· mapped CSV</option>
+        <option value="tally">TallyPrime Â· voucher XML</option>
       </select>
       {accounting && <label>Company currency <input size={3} maxLength={3} value={currency}
         onChange={e => setCurrency(e.target.value.toUpperCase())} /></label>}

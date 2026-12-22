@@ -35,7 +35,7 @@ export const REFUSAL_MEANING: Record<RefusalCode, string> = {
   OUTPUT_INVALID: "The result failed its own schema check.",
 };
 
-const PAYOUT_MISMATCH_RE = /\b(payout|settlement|gross|fees?|tax|net)\b/i;
+const PAYOUT_MISMATCH_RE = /\b(payout|settlement)\b|\bgross\b.*\b(fees?|tax)\b|\bsum\(net\)/i;
 
 export function refusalMeaningFor(code: RefusalCode, message?: string): string {
   if (code === "BALANCE_MISMATCH" && message && PAYOUT_MISMATCH_RE.test(message)) {

@@ -170,7 +170,7 @@ def predict_batched(model: RoleModel, pages, timings: dict | None = None) -> Pre
     if isinstance(model.net, RustOnnxNet):
         preds = model.predict(pages)
         if timings is not None:
-            timings["model"] = time.perf_counter() - t0
+            timings["model"], timings["calibration"] = time.perf_counter() - t0, 0.0
         return preds
     logits = logits_batched(model, words)
     t1 = time.perf_counter()

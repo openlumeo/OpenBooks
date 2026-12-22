@@ -351,12 +351,17 @@ def _row(line, pick, mode, cols, role_fn, no, *, money=None):
     return rec, [(w, "date") for w in date_ws] + [(aw, direction), (bw, "balance")] + [(w, "desc") for w in desc]
 
 
+def _names_label(ln: list[Word], money: list[Word], label: str) -> bool:
+    words = " ".join(w.text for w in ln if not any(w is m for m in money))
+    return re.fullmatch(label, words.strip().rstrip(":").strip(), re.I) is not None
+
+
 def _stated(lines: list[list[Word]], label: str, name: str = "balance"):
     found = []
     for ln in lines:
         if re.search(label, _text(ln), re.I) and not _date_spans(ln):
             money = _money_tokens(ln)
-            if money:
+            if money and _names_label(ln, money, label):
                 w = money[-1]
                 found.append((to_dec(w.text, f"stated {name}", dr_cr=True), w.text, _loc([w])))
     return found

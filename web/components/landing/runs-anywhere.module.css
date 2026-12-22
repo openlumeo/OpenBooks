@@ -1,9 +1,0 @@
-.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media (min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card{padding:24px;display:grid;gap:14px;align-content:start;transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-.card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 40%,var(--glass-border))}
-.card dl{margin:0;display:grid}
-.card dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;padding-block:6px;border-bottom:1px solid var(--hairline-soft)}
-.card dt{font-family:var(--font-mono);font-size:11px;color:var(--text-faint)}
-.card dd{margin:0;color:var(--text-muted)}
-@media (prefers-reduced-motion: reduce){.card{transition:none}.card:hover{transform:none}}

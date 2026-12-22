@@ -28,12 +28,12 @@ def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
     return data, ev
 
 
-_OPENING_ROW = re.compile(r"opening balance|beginning balance|starting balance|previous balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
+_OPENING_ROW = re.compile(r"(?:opening balance|beginning balance|starting balance|previous balance|balance brought forward|balance b/?f|opening bal)\s*:?", re.IGNORECASE)
 
 
 def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:
     """The balance of a printed opening row: described as an opening balance, with no amount, and with a balance."""
-    if "balance" not in idx or "desc" not in idx or not _OPENING_ROW.search(row[idx["desc"]]):
+    if "balance" not in idx or "desc" not in idx or not _OPENING_ROW.fullmatch(row[idx["desc"]].strip()):
         return None
     if any(row[idx[role]].strip() for role in ("debit", "credit", "amount") if role in idx):
         return None

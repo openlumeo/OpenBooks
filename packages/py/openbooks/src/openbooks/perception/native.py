@@ -20,7 +20,7 @@ from ..verify.viterbi_chain import solve
 
 FLAG = "OPENBOOKS_V3"
 _OPENING_ROW = re.compile(
-    r"opening balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE
+    r"(?:opening balance|balance brought forward|balance b/?f|opening bal)\s*:?", re.IGNORECASE
 )
 
 
@@ -60,7 +60,7 @@ def _printed_opening(path: Path, currency: str, digest: str) -> int:
     body = body_rows(rows, header_index, headers)
     for row_number, row in body:
         description = row[columns["desc"]]
-        if _OPENING_ROW.search(description):
+        if _OPENING_ROW.fullmatch(description.strip()):
             if signed_columns:
                 has_amount = bool(row[signed_columns["amount"]].strip())
             else:

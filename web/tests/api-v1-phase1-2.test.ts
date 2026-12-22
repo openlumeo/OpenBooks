@@ -149,20 +149,16 @@ describe("POST /api/v1/keys/[id]/rotate", () => {
   });
 
   it("rotates an existing key with custom grace_hours and references rotated_from", async () => {
-    const sqlMock = vi
-      .fn()
-      .mockResolvedValueOnce([
-        { id: VALID_ID, name: "Production", scopes: ["runs:write", "usage:read"], monthly_cap: 50 },
-      ])
-      .mockResolvedValueOnce([
-        {
-          id: OTHER_ID,
-          name: "Production",
-          prefix: `ob_live_${OTHER_ID.slice(0, 8)}`,
-          created_at: "2026-12-22T12:00:00.000Z",
-          rotated_from: VALID_ID,
-        },
-      ]);
+    const sqlMock = vi.fn().mockResolvedValueOnce([
+      {
+        id: OTHER_ID,
+        name: "Production",
+        prefix: `ob_live_${OTHER_ID.slice(0, 8)}`,
+        created_at: "2026-12-22T12:00:00.000Z",
+        rotated_from: VALID_ID,
+        previous_key_id: VALID_ID,
+      },
+    ]);
     neonMock.mockReturnValue(sqlMock);
 
     const req = new Request(`https://example.com/api/v1/keys/${VALID_ID}/rotate`, {
@@ -182,7 +178,10 @@ describe("POST /api/v1/keys/[id]/rotate", () => {
     expect(json.previous_key_id).toBe(VALID_ID);
     expect(typeof json.previous_expires_at).toBe("string");
     expect(json.key).toMatch(/^ob_live_[a-f0-9]{32}_[a-f0-9]{64}$/);
-    expect(sqlMock).toHaveBeenCalledTimes(2);
+    expect(sqlMock).toHaveBeenCalledTimes(1);
+    const statement = (sqlMock.mock.calls[0] as unknown as string[]).join("?");
+    expect(statement).toContain("with expired as");
+    expect(statement).toContain("expires_at is null or expires_at > now()");
   });
 
   it("returns 404 when the key to rotate does not exist", async () => {
@@ -253,12 +252,11 @@ describe("POST /api/v1/internal/secret-scan", () => {
 
     const sqlMock = vi
       .fn()
-      // lookup for VALID_ID -> matches
-      .mockResolvedValueOnce([{ id: VALID_ID, key_hash: VALID_TOKEN_HASH }])
-      // update for VALID_ID -> revoked
-      .mockResolvedValueOnce([{ id: VALID_ID }])
-      // lookup for OTHER_ID -> hash mismatch
-      .mockResolvedValueOnce([{ id: OTHER_ID, key_hash: wrongStoredHash }]);
+      .mockResolvedValueOnce([
+        { id: VALID_ID, key_hash: VALID_TOKEN_HASH },
+        { id: OTHER_ID, key_hash: wrongStoredHash },
+      ])
+      .mockResolvedValueOnce([{ id: VALID_ID }]);
     neonMock.mockReturnValue(sqlMock);
 
     const req = new Request("https://example.com/api/v1/internal/secret-scan", {
@@ -277,6 +275,6 @@ describe("POST /api/v1/internal/secret-scan", () => {
     expect(text).not.toContain(badSecretToken);
     expect(text).not.toContain(VALID_ID);
     expect(text).not.toContain(OTHER_ID);
-    expect(sqlMock).toHaveBeenCalledTimes(3);
+    expect(sqlMock).toHaveBeenCalledTimes(2);
   });
 });

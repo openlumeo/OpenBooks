@@ -6,10 +6,22 @@ import {
   extractObLiveKeyIds,
   withApiRequestId,
 } from "@/lib/server/api-v1";
+import { limitOr429 } from "@/lib/server/limiter";
 
 export const dynamic = "force-dynamic";
 
 const TOKEN_GLOBAL = /ob_live_([a-f0-9]{32})_([a-f0-9]{64})/g;
+const MAX_KEY_IDS = 50;
+
+function matchesAnyToken(storedHashHex: string, tokens: Set<string> | undefined): boolean {
+  if (!tokens) return false;
+  const expected = Buffer.from(storedHashHex, "hex");
+  for (const token of tokens) {
+    const actual = createHash("sha256").update(token).digest();
+    if (expected.length === actual.length && timingSafeEqual(expected, actual)) return true;
+  }
+  return false;
+}
 
 function verifyBearerSecret(req: Request, expectedSecret: string): boolean {
   const authorization = req.headers.get("authorization");
@@ -21,6 +33,8 @@ function verifyBearerSecret(req: Request, expectedSecret: string): boolean {
 }
 
 async function secretScan(req: Request, requestId: string): Promise<Response> {
+  const limited = await limitOr429(req, "apiV1Keys");
+  if (limited) return limited;
   const configuredToken = process.env.OPENBOOKS_SECRET_SCAN_TOKEN;
   if (!configuredToken) {
     return apiErrorWithRequestId(503, "not_configured", "Secret scanning is not configured.", requestId);
@@ -62,41 +76,32 @@ async function secretScan(req: Request, requestId: string): Promise<Response> {
   if (candidates.size === 0) {
     return Response.json({ revoked: 0 }, { headers: { "cache-control": "no-store" } });
   }
+  if (candidates.size > MAX_KEY_IDS) {
+    return apiErrorWithRequestId(400, "too_many_key_ids", `Provide at most ${MAX_KEY_IDS} distinct key tokens per request.`, requestId);
+  }
 
   try {
     const sql = apiDatabase();
-    let revoked = 0;
+    const ids = Array.from(candidates.keys());
+    const rows = (await sql`
+      select id, key_hash
+      from public.api_v1_keys
+      where id = any(${ids}) and revoked_at is null
+    `) as unknown as { id: string; key_hash: string }[];
 
-    for (const [id, tokens] of candidates) {
-      const rows = (await sql`
-        select id, key_hash
-        from public.api_v1_keys
-        where id = ${id} and revoked_at is null
-      `) as unknown as { id: string; key_hash: string }[];
-      const row = rows[0];
-      if (!row) continue;
-
-      const expectedHash = Buffer.from(row.key_hash, "hex");
-      let matched = false;
-      for (const token of tokens) {
-        const actualHash = createHash("sha256").update(token).digest();
-        if (expectedHash.length === actualHash.length && timingSafeEqual(expectedHash, actualHash)) {
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) continue;
-
-      const updated = (await sql`
-        update public.api_v1_keys
-        set revoked_at = now(), revoked_reason = 'secret_scan'
-        where id = ${id} and revoked_at is null
-        returning id
-      `) as unknown as { id: string }[];
-      if (updated.length > 0) revoked += 1;
+    const matchedIds = rows.filter((row) => matchesAnyToken(row.key_hash, candidates.get(row.id))).map((row) => row.id);
+    if (matchedIds.length === 0) {
+      return Response.json({ revoked: 0 }, { headers: { "cache-control": "no-store" } });
     }
 
-    return Response.json({ revoked }, { headers: { "cache-control": "no-store" } });
+    const updated = (await sql`
+      update public.api_v1_keys
+      set revoked_at = now(), revoked_reason = 'secret_scan'
+      where id = any(${matchedIds}) and revoked_at is null
+      returning id
+    `) as unknown as { id: string }[];
+
+    return Response.json({ revoked: updated.length }, { headers: { "cache-control": "no-store" } });
   } catch {
     return apiErrorWithRequestId(503, "api_unavailable", "Secret scan revocation is temporarily unavailable.", requestId);
   }

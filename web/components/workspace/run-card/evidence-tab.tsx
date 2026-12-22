@@ -107,6 +107,27 @@ export function buildCoordinateFrame(evidence: Record<string, Evidence>, page: n
   };
 }
 
+export function resolveActivePage({
+  overridePage,
+  selectedPage,
+  hasSelection,
+  boxPages,
+}: {
+  overridePage: number | null;
+  selectedPage: number | null | undefined;
+  hasSelection: boolean;
+  boxPages: number[];
+}): number | null {
+  if (overridePage != null && boxPages.includes(overridePage)) return overridePage;
+  if (hasSelection) return selectedPage ?? null;
+  return boxPages[0] ?? null;
+}
+
+export function pageOptionsFor(boxPages: number[], activePage: number | null): number[] {
+  if (activePage == null || boxPages.includes(activePage)) return boxPages;
+  return [...boxPages, activePage].sort((a, b) => a - b);
+}
+
 function fmtBox(bbox: [number, number, number, number]): string {
   return bbox.map((v) => Math.round(v * 10) / 10).join(", ");
 }
@@ -145,12 +166,13 @@ export function EvidenceTab({
     selectedKey && selectedKey.startsWith(`${current}.`) ? selectedKey.slice(current.length + 1) : selectedKey ?? "";
 
   const boxPages = useMemo(() => pagesWithBoxes(doc.evidence), [doc.evidence]);
-  const activePage =
-    pageOverride.sha === sha && pageOverride.page != null && boxPages.includes(pageOverride.page)
-      ? pageOverride.page
-      : selectedEntry?.page != null && isFiniteBox(selectedEntry.bbox)
-        ? selectedEntry.page
-        : (boxPages[0] ?? selectedEntry?.page ?? null);
+  const activePage = resolveActivePage({
+    overridePage: pageOverride.sha === sha ? pageOverride.page : null,
+    selectedPage: selectedEntry?.page,
+    hasSelection: selectedEntry !== undefined,
+    boxPages,
+  });
+  const pageOptions = pageOptionsFor(boxPages, activePage);
 
   const frame = useMemo(() => buildCoordinateFrame(doc.evidence, activePage), [doc.evidence, activePage]);
   const padX = frame.width * 0.04;
@@ -215,7 +237,7 @@ export function EvidenceTab({
                 return (
                   <tr
                     key={k}
-                    aria-selected={isSelected}
+                    aria-current={isSelected ? "true" : undefined}
                     onClick={() => selectField(k, e)}
                     style={{
                       cursor: "pointer",
@@ -230,17 +252,12 @@ export function EvidenceTab({
                     >
                       <button
                         type="button"
+                        className="evidence-field-button"
                         onClick={(ev) => {
                           ev.stopPropagation();
                           selectField(k, e);
                         }}
                         style={{
-                          all: "unset",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          flexWrap: "wrap",
-                          alignItems: "center",
-                          gap: 6,
                           color: isSelected ? "var(--text)" : undefined,
                           fontWeight: isSelected ? 600 : undefined,
                         }}
@@ -266,6 +283,13 @@ export function EvidenceTab({
                   </tr>
                 );
               })}
+              {fields.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="t-body-sm">
+                    No evidence recorded for this record.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -289,7 +313,7 @@ export function EvidenceTab({
                 {activePage != null ? ` · page ${activePage}` : ""}
               </span>
             </div>
-            {boxPages.length > 1 && (
+            {pageOptions.length > 1 && (
               <label htmlFor={pageSelectId} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <span className="mono-label">Page</span>
                 <select
@@ -299,7 +323,7 @@ export function EvidenceTab({
                   value={activePage ?? ""}
                   onChange={(e) => setPageOverride({ sha, page: Number(e.target.value) })}
                 >
-                  {boxPages.map((p) => (
+                  {pageOptions.map((p) => (
                     <option key={p} value={p}>
                       {p}
                     </option>
@@ -322,8 +346,7 @@ export function EvidenceTab({
           >
             {frame.boxes.length > 0 ? (
               <svg
-                role="img"
-                aria-label={`Bounding boxes on page ${activePage ?? "unknown"} normalized to max detected extents`}
+                aria-hidden="true"
                 viewBox={viewBox}
                 preserveAspectRatio="xMidYMid meet"
                 style={{ width: "100%", height: "auto", maxHeight: 280, display: "block" }}
@@ -418,7 +441,7 @@ export function EvidenceTab({
                 }}
               >
                 <dt className="mono-label">Page</dt>
-                <dd style={{ margin: 0, fontFamily: "var(--font-mono)" }}>{selectedEntry.page ?? "—"}</dd>
+                <dd style={{ margin: 0, fontFamily: "var(--font-mono)" }}>{activePage ?? "—"}</dd>
                 <dt className="mono-label">Row</dt>
                 <dd style={{ margin: 0, fontFamily: "var(--font-mono)" }}>{selectedEntry.row ?? "—"}</dd>
                 <dt className="mono-label">Method</dt>

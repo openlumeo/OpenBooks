@@ -13,6 +13,7 @@ import { EvidenceTab } from "./evidence-tab";
 import { JsonTab, docText } from "./json-tab";
 import { RefusalFix } from "./refusal-fix";
 import { ModelReading } from "./model-reading";
+import { readingKey } from "./model-reading-request";
 import { OfficeExport } from "./office-export";
 
 type Tab = "data" | "checks" | "evidence" | "json";
@@ -220,7 +221,12 @@ export function RunCard({
         )}
 
         {doc && sourceFile && /\.(pdf|png|jpe?g)$/i.test(sourceFile.name) && (
-          <ModelReading file={sourceFile} params={file.params} disabled={recoveryDisabled} />
+          <ModelReading
+            key={readingKey(sourceFile, file.index)}
+            file={sourceFile}
+            params={file.params}
+            disabled={recoveryDisabled}
+          />
         )}
 
         {doc && (
