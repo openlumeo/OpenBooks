@@ -197,4 +197,30 @@ describe("MCP over HTTP", () => {
     const body = JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "execute", arguments: { steps: [{ id: "v", operation: "verify_many", arguments: { uploads: [upload] } }] } } });
     expect((await send({ headers: auth(), body })).text).toContain('"ok":1');
   });
+
+  it("echoes valid x-request-id and generates a UUID otherwise", async () => {
+    const echoed = await send({ headers: { ...auth(), "x-request-id": "req_abc-1.2" } });
+    expect(echoed.headers.get("x-request-id")).toBe("req_abc-1.2");
+
+    const invalid = await send({ headers: { ...auth(), "x-request-id": "bad id with spaces!" } });
+    const generated = invalid.headers.get("x-request-id") ?? "";
+    expect(generated).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  });
+
+  it("attaches x-openbooks-scopes only when configured", async () => {
+    const withoutScopes = await send({ headers: auth() });
+    expect(withoutScopes.headers.get("x-openbooks-scopes")).toBeNull();
+
+    const scoped = await startHttp({ port: 0, token: TOKEN, scopes: ["verify", "read"] });
+    try {
+      const response = await fetch(`http://127.0.0.1:${scoped.port}/mcp`, {
+        method: "POST",
+        headers: { ...auth(), Accept: ACCEPT, "Content-Type": "application/json" },
+        body: JSON.stringify(initialize),
+      });
+      expect(response.headers.get("x-openbooks-scopes")).toBe("verify,read");
+    } finally {
+      await scoped.close();
+    }
+  });
 });

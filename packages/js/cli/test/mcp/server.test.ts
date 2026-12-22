@@ -105,7 +105,7 @@ describe("tools", () => {
 
   it("search lists every operation for an empty query", async () => {
     const result = await client.callTool({ name: "search", arguments: {} });
-    expect((result.structuredContent as { operations: unknown[] }).operations).toHaveLength(9);
+    expect((result.structuredContent as { operations: unknown[] }).operations).toHaveLength(10);
   });
 
   it("execute runs a batch with a doctor step", async () => {
@@ -137,7 +137,7 @@ describe("tools", () => {
 
   it("execute returns a step-level error for unknown operations", async () => {
     const result = await client.callTool({ name: "execute", arguments: { steps: [{ id: "x", operation: "nope" }] } });
-    expect(result.isError).toBeFalsy();
+    expect(result.isError).toBe(true);
     expect(JSON.stringify(result.structuredContent)).toContain("UNKNOWN_OPERATION");
   });
 

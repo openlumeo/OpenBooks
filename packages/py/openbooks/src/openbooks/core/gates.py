@@ -54,11 +54,55 @@ def release_eligible(data: dict, assertions: list[dict]) -> bool:
 
 
 @_exact_gate
+def find_first_divergence(batch: dict, tx: Sequence[dict]) -> dict | None:
+    """Return details of the first transaction row where the running balance fails to tie, or None if all rows tie."""
+    if not tx or not all("balance_after" in t for t in tx):
+        return None
+    cur = batch["currency"]
+    prev = D(batch["opening"])
+    for idx, t in enumerate(tx):
+        signed = D(t["amount"]) if t["direction"] == "credit" else -D(t["amount"])
+        computed = prev + signed
+        expected = D(t["balance_after"])
+        if computed != expected:
+            delta = expected - computed
+            return {
+                "batch_id": batch["id"],
+                "row_index": idx,
+                "transaction_id": t.get("id", f"row-{idx + 1}"),
+                "expected": amount_str(expected, cur),
+                "computed": amount_str(computed, cur),
+                "delta": amount_str(delta, cur),
+                "currency": cur,
+            }
+        prev = expected
+    return None
+
+
+def _format_failed_assertion(data: dict, assertion: dict) -> str:
+    base = f"{assertion['rule']} (expected {assertion['expected']}, got {assertion['computed']})"
+    rule = assertion.get("rule", "")
+    suffix = ": running balance ties on every row"
+    if rule.endswith(suffix):
+        batch_id = rule[: -len(suffix)]
+        batch = next((b for b in data.get("batches", []) if b.get("id") == batch_id), None)
+        if batch is not None:
+            tx = [t for t in data.get("transactions", []) if t.get("batch_id") == batch_id]
+            div = find_first_divergence(batch, tx)
+            if div is not None:
+                return (
+                    f"{base}; first divergence at row {div['row_index'] + 1} ({div['transaction_id']}): "
+                    f"expected {div['expected']}, computed {div['computed']}, delta {div['delta']}"
+                )
+    return base
+
+
+@_exact_gate
 def require_balance(data: dict, assertions: list[dict]) -> str:
     failed = [a for a in assertions if not a["passed"]]
     if failed:
         raise Refusal("BALANCE_MISMATCH", "; ".join(
-            f"{a['rule']} (expected {a['expected']}, got {a['computed']})" for a in failed))
+            _format_failed_assertion(data, a) for a in failed))
     if release_eligible(data, assertions):
         return "independent"
     counts = coverage(data)
