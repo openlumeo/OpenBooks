@@ -351,18 +351,18 @@ def _row(line, pick, mode, cols, role_fn, no, *, money=None):
     return rec, [(w, "date") for w in date_ws] + [(aw, direction), (bw, "balance")] + [(w, "desc") for w in desc]
 
 
-def _stated(lines: list[list[Word]], label: str):
+def _stated(lines: list[list[Word]], label: str, name: str = "balance"):
     found = []
     for ln in lines:
         if re.search(label, _text(ln), re.I) and not _date_spans(ln):
             money = _money_tokens(ln)
             if money:
                 w = money[-1]
-                found.append((to_dec(w.text, f"stated {label}", dr_cr=True), w.text, _loc([w])))
+                found.append((to_dec(w.text, f"stated {name}", dr_cr=True), w.text, _loc([w])))
     return found
 
 
-def _balance_cards(lines: list[list[Word]], label: str):
+def _balance_cards(lines: list[list[Word]], label: str, name: str = "balance"):
     """Find a currency-prefixed amount directly below a balance label above the table."""
     header = find_header(lines)
     if header is None:
@@ -375,7 +375,7 @@ def _balance_cards(lines: list[list[Word]], label: str):
                 continue
             for amount in amounts:
                 if abs(amount.x0 - first.x0) <= first.h / 2 and 0 < amount.cy - first.cy <= 2.5 * first.h:
-                    found.append((to_dec(amount.text, f"stated {label}", dr_cr=True),
+                    found.append((to_dec(amount.text, f"stated {name}", dr_cr=True),
                                   amount.orig, _loc([amount])))
     return found
 
@@ -480,9 +480,9 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
     all_lines = [_lines(pg) for pg in pages]
     flat = [ln for lines in all_lines for ln in lines]
     opening_label, closing_label = _OPENING_LABEL, _CLOSING_LABEL
-    openings = _stated(flat, opening_label) + [value for lines in all_lines for value in _balance_cards(lines, opening_label)]
-    closing_cards = [value for lines in all_lines for value in _balance_cards(lines, closing_label)]
-    closings = _stated(flat, closing_label) + closing_cards
+    openings = _stated(flat, opening_label, "opening balance") + [value for lines in all_lines for value in _balance_cards(lines, opening_label, "opening balance")]
+    closing_cards = [value for lines in all_lines for value in _balance_cards(lines, closing_label, "closing balance")]
+    closings = _stated(flat, closing_label, "closing balance") + closing_cards
     if len({c[0] for c in closings}) > 1:
         raise Refusal("PARSE_ERROR", "document states more than one closing balance")
     order, date_provenance = _date_order(all_lines, p)
@@ -503,7 +503,7 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
     elif p.allow_derived_opening:
         opening = None
     else:
-        raise Refusal("PARSE_ERROR", f"statement has no stated opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
+        raise Refusal("PARSE_ERROR", f"statement has no recognized opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
     if method in {"ocr", "ocria"}:
         low = [r["row"] for r in recs if (conf := r["loc"]["date"][2]) is not None and conf < OCR_MIN_DATE_CONF]
         if low:

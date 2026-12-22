@@ -28,7 +28,7 @@ def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
     return data, ev
 
 
-_OPENING_ROW = re.compile(r"opening balance|beginning balance|starting balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
+_OPENING_ROW = re.compile(r"opening balance|beginning balance|starting balance|previous balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
 
 
 def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:

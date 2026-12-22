@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Copy, Download, Paperclip, RotateCw } from "lucide-react";
 import { downloadText, fmtBytes, jsonFileName } from "@/lib/format";
-import { fixesFor, REFUSAL_MEANING } from "@/lib/stages";
+import { fixesFor, refusalMeaningFor } from "@/lib/stages";
 import { recallFile } from "@/lib/session-files";
 import type { FileRun, RunParams, RunTurn } from "@/lib/types";
 import { StageTrail } from "./stage-trail";
@@ -115,7 +115,7 @@ export function RunCard({
         </div>
       </header>
 
-      <StageTrail file={file} />
+      <StageTrail file={file} error={file.state === "interrupted" ? run.error : undefined} />
 
       <div className="run-card-body">
         {!doc && file.state !== "interrupted" && (
@@ -151,7 +151,7 @@ export function RunCard({
 
         {doc?.status === "refused" && (
           <div className="refusal">
-            <p className="refusal-meaning">{REFUSAL_MEANING[doc.error.code]}</p>
+            <p className="refusal-meaning">{refusalMeaningFor(doc.error.code, doc.error.message)}</p>
             <p className="refusal-msg">{doc.error.message}</p>
             {fixesFor(doc.error.message).length > 0 && (
               <RefusalFix
