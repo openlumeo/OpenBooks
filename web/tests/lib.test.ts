@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseNDJSON, parseSSE } from "@/lib/sse";
-import { fixesFor, stageForRefusal } from "@/lib/stages";
+import { fixesFor, refusalMeaningFor, stageForRefusal } from "@/lib/stages";
 import { batchSummary, columnsFor, groupAmount } from "@/lib/ledger";
 import { fileKeys, getEvidence, queryTransactions, type DocRef } from "@/lib/query";
 import { buildDigest } from "@/lib/digest";
@@ -76,6 +76,18 @@ describe("stages", () => {
     expect(fixesFor("statement has no stated opening balance; supply --opening")).toEqual(["opening"]);
     expect(fixesFor("currency not in file; supply --currency")).toEqual(["currency"]);
     expect(fixesFor("row 4: not a number")).toEqual([]);
+  });
+  it("gives payout-specific guidance for settlement balance mismatches", () => {
+    expect(refusalMeaningFor("BALANCE_MISMATCH", "batch-1: sum(net) = payout (expected 100.00, got 99.00)")).toMatch(/payout/i);
+    expect(refusalMeaningFor("BALANCE_MISMATCH", "batch-1: gross - fees - tax = net on every row")).toMatch(/gross minus fees and tax/i);
+    expect(refusalMeaningFor("BALANCE_MISMATCH", "batch-1: opening + sum(txns) = closing")).toBe(
+      "The file's own numbers do not tie out, or it has no independent balance evidence.",
+    );
+  });
+  it("clarifies UNKNOWN_LAYOUT without promising interactive header mapping", () => {
+    const msg = refusalMeaningFor("UNKNOWN_LAYOUT", "no known layout matches this file");
+    expect(msg).toMatch(/not available/i);
+    expect(msg).toMatch(/supported layout/i);
   });
 });
 

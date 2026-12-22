@@ -608,6 +608,8 @@
 
   .evidence-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .evidence-pick .field { max-width: 280px; }
+  .evidence-field-button { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  .evidence-field-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .kv { width: 100%; border-collapse: collapse; font-size: 13px; }
   .kv th, .kv td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--hairline-soft); vertical-align: top; }
   .kv th { font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; }

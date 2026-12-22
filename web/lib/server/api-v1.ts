@@ -6,20 +6,43 @@ import { siteUrl } from "@/lib/site";
 import { limitOr429 } from "@/lib/server/limiter";
 
 const TOKEN = /^ob_live_([a-f0-9]{32})_([a-f0-9]{64})$/;
+const TOKEN_GLOBAL = /ob_live_([a-f0-9]{32})_([a-f0-9]{64})/g;
+const REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
 export const API_V1_MONTHLY_QUOTA = 100;
+export const API_V1_SCOPES = ["runs:write", "usage:read", "keys:manage"] as const;
+export type ApiV1Scope = (typeof API_V1_SCOPES)[number];
 
-export type ApiIdentity = { ownerId: string; keyId?: string };
+export function hasScope(granted: readonly string[] | null | undefined, required: ApiV1Scope): boolean {
+  if (!Array.isArray(granted)) return false;
+  return granted.includes(required);
+}
+
+export function extractObLiveKeyIds(text: string): string[] {
+  if (!text) return [];
+  const ids = new Set<string>();
+  for (const match of text.matchAll(TOKEN_GLOBAL)) {
+    const id = match[1];
+    if (id) ids.add(id);
+  }
+  return Array.from(ids);
+}
+
+export type ApiIdentity = { ownerId: string; keyId?: string; scopes?: string[] };
 export type ApiIdempotencyResult = "reserved" | "pending" | "accepted" | "conflict";
 
-export async function withApiRequestId(handler: (requestId: string) => Promise<Response>): Promise<Response> {
-  const requestId = crypto.randomUUID();
+export async function withApiRequestId(
+  handler: (requestId: string) => Promise<Response>,
+  req?: Request,
+): Promise<Response> {
+  const incoming = req?.headers.get("x-request-id")?.trim();
+  const requestId = incoming && REQUEST_ID.test(incoming) ? incoming : crypto.randomUUID();
   let response: Response;
   let unexpected = false;
   try {
     response = await handler(requestId);
   } catch {
     unexpected = true;
-    response = apiError(500, "internal_error", "The request could not be completed.");
+    response = apiError(500, "internal_error", "The request could not be completed.", requestId);
   }
   if (unexpected) console.error("api_v1_unhandled_error", { status: response.status, requestId });
   else if (response.status >= 400) console.warn("api_v1_handled_failure", { status: response.status, requestId });
@@ -34,8 +57,13 @@ export function apiDatabase() {
   return neon(url);
 }
 
-export function apiError(status: number, error: string, message: string): Response {
-  return Response.json({ error, message }, { status, headers: { "cache-control": "no-store" } });
+export function apiError(status: number, error: string, message: string, requestId?: string): Response {
+  const body = requestId ? { error, message, request_id: requestId } : { error, message };
+  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+}
+
+export function apiErrorWithRequestId(status: number, error: string, message: string, requestId: string): Response {
+  return apiError(status, error, message, requestId);
 }
 
 export function sameOrigin(req: Request): boolean {
@@ -59,13 +87,13 @@ export async function bearerIdentity(req: Request): Promise<ApiIdentity | null> 
   const match = TOKEN.exec(token);
   if (!match) return null;
   const sql = apiDatabase();
-  const rows = await sql`select id, owner_id, key_hash from public.api_v1_keys where id = ${match[1]} and revoked_at is null` as unknown as { id: string; owner_id: string; key_hash: string }[];
+  const rows = await sql`select id, owner_id, key_hash, scopes from public.api_v1_keys where id = ${match[1]} and revoked_at is null and (expires_at is null or expires_at > now())` as unknown as { id: string; owner_id: string; key_hash: string; scopes: string[] }[];
   const row = rows[0];
   if (!row) return null;
   const actual = createHash("sha256").update(token).digest();
   const expected = Buffer.from(row.key_hash, "hex");
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
-  return { ownerId: row.owner_id, keyId: row.id };
+  return { ownerId: row.owner_id, keyId: row.id, scopes: row.scopes };
 }
 
 export function newApiKey() {

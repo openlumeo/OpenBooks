@@ -28,12 +28,12 @@ def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
     return data, ev
 
 
-_OPENING_ROW = re.compile(r"opening balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
+_OPENING_ROW = re.compile(r"(?:opening balance|beginning balance|starting balance|previous balance|balance brought forward|balance b/?f|opening bal)\s*:?", re.IGNORECASE)
 
 
 def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:
     """The balance of a printed opening row: described as an opening balance, with no amount, and with a balance."""
-    if "balance" not in idx or "desc" not in idx or not _OPENING_ROW.search(row[idx["desc"]]):
+    if "balance" not in idx or "desc" not in idx or not _OPENING_ROW.fullmatch(row[idx["desc"]].strip()):
         return None
     if any(row[idx[role]].strip() for role in ("debit", "credit", "amount") if role in idx):
         return None
@@ -48,7 +48,7 @@ def _opening_for(body: list, idx: dict[str, int], p: Params) -> tuple[list, Deci
     printed = _printed_opening(first_n, first, idx)
     if printed is None:
         if p.opening is None and not p.allow_derived_opening:
-            raise Refusal("PARSE_ERROR", f"statement has no stated opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
+            raise Refusal("PARSE_ERROR", f"statement has no recognized opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
         return body, p.opening, None
     if p.opening is not None and p.opening != printed:
         raise Refusal("PARSE_ERROR", f"supplied opening balance differs from the one printed on row {first_n}")

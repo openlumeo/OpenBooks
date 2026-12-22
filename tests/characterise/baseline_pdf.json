@@ -1,42 +1,42 @@
 {
  "golden/bad_pdf_amount_cent|default": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "2c80fe3e334289dabd55f7352c7c07c5cb4bb8e4404bf312ab93ec0b85646888",
+  "sha256": "34a8086a5b3c92a3c5aca6e5ad2dc3e2b2b40f9293bbc326797c9b2ed277bfdf",
   "status": "refused"
  },
  "golden/bad_pdf_amount_cent|derived": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "2c80fe3e334289dabd55f7352c7c07c5cb4bb8e4404bf312ab93ec0b85646888",
+  "sha256": "34a8086a5b3c92a3c5aca6e5ad2dc3e2b2b40f9293bbc326797c9b2ed277bfdf",
   "status": "refused"
  },
  "golden/bad_pdf_amount_cent|mdy": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "2c80fe3e334289dabd55f7352c7c07c5cb4bb8e4404bf312ab93ec0b85646888",
+  "sha256": "34a8086a5b3c92a3c5aca6e5ad2dc3e2b2b40f9293bbc326797c9b2ed277bfdf",
   "status": "refused"
  },
  "golden/bad_pdf_amount_cent|usd": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "2c80fe3e334289dabd55f7352c7c07c5cb4bb8e4404bf312ab93ec0b85646888",
+  "sha256": "34a8086a5b3c92a3c5aca6e5ad2dc3e2b2b40f9293bbc326797c9b2ed277bfdf",
   "status": "refused"
  },
  "golden/bad_pdf_balance_cent|default": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "cf15431e18db19fb64b5f214c6f5a84c94761de6a82e408fc116d641ad5f2d25",
+  "sha256": "5aecd257c1876993152d6d919861e01f08d78a3123c86009b26df4726b818ab3",
   "status": "refused"
  },
  "golden/bad_pdf_balance_cent|derived": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "cf15431e18db19fb64b5f214c6f5a84c94761de6a82e408fc116d641ad5f2d25",
+  "sha256": "5aecd257c1876993152d6d919861e01f08d78a3123c86009b26df4726b818ab3",
   "status": "refused"
  },
  "golden/bad_pdf_balance_cent|mdy": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "cf15431e18db19fb64b5f214c6f5a84c94761de6a82e408fc116d641ad5f2d25",
+  "sha256": "5aecd257c1876993152d6d919861e01f08d78a3123c86009b26df4726b818ab3",
   "status": "refused"
  },
  "golden/bad_pdf_balance_cent|usd": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "cf15431e18db19fb64b5f214c6f5a84c94761de6a82e408fc116d641ad5f2d25",
+  "sha256": "5aecd257c1876993152d6d919861e01f08d78a3123c86009b26df4726b818ab3",
   "status": "refused"
  },
  "golden/bad_pdf_caller_opening_only|default": {
@@ -121,7 +121,7 @@
  },
  "golden/bad_pdf_no_opening|default": {
   "code": "PARSE_ERROR",
-  "sha256": "1f94f36ae89cbffeb9445a7e9db255485849873412882381923416618b80aa63",
+  "sha256": "d5d49be920cd473bb3fe469d040bd5f3a797558064a97b23e1071875d4092cc3",
   "status": "refused"
  },
  "golden/bad_pdf_no_opening|derived": {
@@ -131,12 +131,12 @@
  },
  "golden/bad_pdf_no_opening|mdy": {
   "code": "PARSE_ERROR",
-  "sha256": "1f94f36ae89cbffeb9445a7e9db255485849873412882381923416618b80aa63",
+  "sha256": "d5d49be920cd473bb3fe469d040bd5f3a797558064a97b23e1071875d4092cc3",
   "status": "refused"
  },
  "golden/bad_pdf_no_opening|usd": {
   "code": "PARSE_ERROR",
-  "sha256": "1f94f36ae89cbffeb9445a7e9db255485849873412882381923416618b80aa63",
+  "sha256": "d5d49be920cd473bb3fe469d040bd5f3a797558064a97b23e1071875d4092cc3",
   "status": "refused"
  },
  "golden/bad_pdf_not_a_statement|default": {
@@ -201,22 +201,22 @@
  },
  "golden/bad_pdf_single_wrong_marker|default": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "aa7b243a7a27b8d10ca5e7ca63746042185a18eb46927842534de076b18ea40b",
+  "sha256": "049e099ff78b594f2ef1a6f6119350bb7972d3a62954c98f1aaf11e9dd5fd62c",
   "status": "refused"
  },
  "golden/bad_pdf_single_wrong_marker|derived": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "aa7b243a7a27b8d10ca5e7ca63746042185a18eb46927842534de076b18ea40b",
+  "sha256": "049e099ff78b594f2ef1a6f6119350bb7972d3a62954c98f1aaf11e9dd5fd62c",
   "status": "refused"
  },
  "golden/bad_pdf_single_wrong_marker|mdy": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "aa7b243a7a27b8d10ca5e7ca63746042185a18eb46927842534de076b18ea40b",
+  "sha256": "049e099ff78b594f2ef1a6f6119350bb7972d3a62954c98f1aaf11e9dd5fd62c",
   "status": "refused"
  },
  "golden/bad_pdf_single_wrong_marker|usd": {
   "code": "BALANCE_MISMATCH",
-  "sha256": "aa7b243a7a27b8d10ca5e7ca63746042185a18eb46927842534de076b18ea40b",
+  "sha256": "049e099ff78b594f2ef1a6f6119350bb7972d3a62954c98f1aaf11e9dd5fd62c",
   "status": "refused"
  },
  "golden/ok_pdf_failed_rows|default": {

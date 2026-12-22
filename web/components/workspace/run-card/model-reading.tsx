@@ -3,8 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { predictRoles } from "@/lib/engine-client";
 import type { RolesDoc, RunParams } from "@/lib/types";
+import { runReading } from "./model-reading-request";
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+export function ReadingProgress({ onCancel }: { onCancel: () => void }) {
+  return (
+    <div className="t-body-sm">
+      <p role="status">Reading words and predicting roles. Scanned images can take a few minutes.</p>
+      <button type="button" className="btn btn-ghost btn-xs" onClick={onCancel}>
+        Cancel reading
+      </button>
+    </div>
+  );
+}
 
 export function ModelReading({ file, params, disabled }: { file: File; params: RunParams; disabled: boolean }) {
   const [reading, setReading] = useState<RolesDoc>();
@@ -21,14 +33,11 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
     request.current = controller;
     setLoading(true);
     setError(undefined);
-    try {
-      setReading(await predictRoles(file, params, controller.signal));
-    } catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Could not read this file.");
-    } finally {
-      request.current = null;
-      if (!controller.signal.aborted) setLoading(false);
-    }
+    const outcome = await runReading(controller, (signal) => predictRoles(file, params, signal));
+    request.current = null;
+    setLoading(false);
+    if (outcome.status === "ok") setReading(outcome.value);
+    if (outcome.status === "failed") setError(outcome.message);
   }
 
   return (
@@ -42,13 +51,22 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
           {error ? "Retry model reading" : "Read with model"}
         </button>
       )}
-      {loading && <p role="status">Reading words and predicting roles. Scanned images can take a few minutes.</p>}
+      {loading && <ReadingProgress onCancel={() => request.current?.abort()} />}
       {error && <p role="alert">{error}</p>}
       {reading && (
         <>
           <p role="status" className="checks-line">
             <span>
-              {reading.method === "ocr" ? "OCR" : "PDF text"} · {reading.summary.tokens} words
+              {reading.method === "ocr"
+                ? /\.(png|jpe?g|webp|tiff?)$/i.test(file.name)
+                  ? "OCR (image input)"
+                  : "OCR"
+                : /\.pdf$/i.test(file.name)
+                  ? "PDF text"
+                  : /\.(png|jpe?g|webp|tiff?)$/i.test(file.name)
+                    ? "Image input (method unspecified)"
+                    : "Extracted text"}{" "}
+              · {reading.summary.tokens} words
             </span>
             <span>
               {reading.summary.abstained} uncertain from model ({percent(reading.summary.abstain_rate)})

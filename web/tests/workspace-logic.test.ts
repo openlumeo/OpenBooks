@@ -223,8 +223,8 @@ describe("composerHint", () => {
 
   it("explains missing LLM configuration only when a question could be asked", () => {
     const off = { ...base, askEnabled: false as const };
-    expect(composerHint({ ...off, hasText: true })).toContain("OPENBOOKS_LLM_API_KEY");
-    expect(composerHint({ ...off, hasDocs: true })).toContain("OPENBOOKS_LLM_API_KEY");
+    expect(composerHint({ ...off, hasText: true })).toBe("Questions are unavailable. File checks still work.");
+    expect(composerHint({ ...off, hasDocs: true })).toBe("Questions are unavailable. File checks still work.");
     expect(composerHint(off)).toBe("Attach files to begin");
   });
 

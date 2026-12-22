@@ -209,6 +209,12 @@ describe("processing option mapping", () => {
     expect(options).not.toHaveProperty("opening");
   });
 
+  it("accepts a signed opening balance with a leading plus", async () => {
+    const item = await call(new Operations(), "process_sample", { opening: "+1000.00" });
+    expect(errorCode(item)).toBeUndefined();
+    expect(runFileMock.mock.calls[0]?.[1]).toMatchObject({ opening: "+1000.00" });
+  });
+
   it("process_sample runs the sample with INR and day-first dates", async () => {
     await call(new Operations(), "process_sample", { opening: "1000.00" });
     expect(runFileMock.mock.calls[0]?.[1]).toMatchObject({ currency: "INR", dateOrder: "dmy", opening: "1000.00" });
@@ -815,7 +821,7 @@ describe("capabilities", () => {
     const result = resultOf(await call(new Operations(), "capabilities"));
     expect(result).toEqual({
       engine_available: true,
-      operations: 9,
+      operations: 10,
       tools: TOOL_NAMES.length,
       resources: RESOURCE_URIS.length,
       prompts: PROMPT_NAMES.length,
@@ -830,7 +836,7 @@ describe("capabilities", () => {
   });
 
   it("counts process_file when a root is set", async () => {
-    expect(resultOf(await call(new Operations({ root }), "capabilities")).operations).toBe(10);
+    expect(resultOf(await call(new Operations({ root }), "capabilities")).operations).toBe(11);
   });
 
   it("reports zero engine counts when the engine is missing", async () => {
@@ -920,8 +926,8 @@ describe("search", () => {
   });
 
   it("returns every operation for an empty query", () => {
-    expect(new Operations().search("", false).operations).toHaveLength(9);
-    expect(new Operations({ root }).search("", false).operations).toHaveLength(10);
+    expect(new Operations().search("", false).operations).toHaveLength(10);
+    expect(new Operations({ root }).search("", false).operations).toHaveLength(11);
   });
 
   it("returns nothing for a query with no match", () => {

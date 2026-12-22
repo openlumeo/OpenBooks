@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     return jsonError(
       503,
       "ask_disabled",
-      "Questions need OPENBOOKS_LLM_API_KEY and OPENBOOKS_LLM_MODEL on the web server. File runs still work.",
+      "Questions are unavailable. File checks still work.",
     );
   }
   const tooBig = rejectOversize(req, MAX_JSON_BYTES);

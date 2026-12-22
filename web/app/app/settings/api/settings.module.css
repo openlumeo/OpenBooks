@@ -12,11 +12,35 @@
 .page form button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page [role="alert"] { color: var(--unmatched); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.mutedMeta { font-size: 14px; color: var(--text-muted); margin: 4px 0 0; }
+.usageStats { display: flex; flex-wrap: wrap; gap: 12px 20px; color: var(--text); margin: 10px 0 14px; }
+
+.bannerOk, .bannerWarn, .bannerError { padding: 12px 14px; margin: 12px 0; border-left: 3px solid var(--accent); background: var(--surface); color: var(--text); font-size: 15px; }
+.bannerWarn { border-left-color: var(--accent-2); }
+.bannerError { border-left-color: var(--unmatched); color: var(--unmatched); }
+
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
 .row > :first-child { flex: 1 1 240px; min-width: 0; }
 .row p { margin: 0; }
 .row input { display: block; width: 100%; margin-top: 6px; }
 
+.keyTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.prefix { font-size: 13px; padding: 2px 6px; background: var(--surface); border: 1px solid var(--hairline); }
+.badgeActive { font-size: 12px; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent); }
+
+.secretBox { padding: 18px; margin: 16px 0; border: 1px solid var(--accent); background: var(--surface); }
+.secretBox label { display: block; }
+.secretBox input[readOnly] { display: block; width: 100%; margin-top: 8px; font-family: var(--font-mono, monospace); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.confirmCheck { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); cursor: pointer; }
+.confirmCheck input { width: 18px; height: 18px; min-height: 18px; margin: 0; }
+
+.confirmRevoke { flex: 1 1 100%; padding: 12px 14px; border-left: 3px solid var(--unmatched); background: var(--surface); }
+.revokeWarn { color: var(--text); margin: 0 0 8px; font-size: 14px; }
+.dangerBtn { border-color: var(--unmatched); color: var(--unmatched); }
 .page button:hover:not(:disabled) { background: var(--text); color: var(--bg); }
 .page [role="status"]:not(:empty) { margin-block: 12px; color: var(--text-muted); }
 .page pre { border: 1px solid var(--rule); font-size: 14px; }

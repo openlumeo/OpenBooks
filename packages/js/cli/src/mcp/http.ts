@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { DiscoverOptions } from "../core/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -10,6 +10,7 @@ export interface HttpOptions {
   port: number;
   token: string;
   engine?: DiscoverOptions;
+  scopes?: string[];
 }
 
 export interface RunningHttpServer {
@@ -21,6 +22,25 @@ const MCP_PATH = "/mcp";
 const HOST = "127.0.0.1";
 const TOKEN_PATTERN = /^[\x21-\x7e]+$/;
 const BEARER_PATTERN = /^Bearer (.+)$/;
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
+
+function resolveRequestId(req: IncomingMessage): string {
+  const raw = req.headers["x-request-id"];
+  const candidate = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof candidate === "string" && REQUEST_ID_PATTERN.test(candidate)) {
+    return candidate;
+  }
+  return randomUUID();
+}
+
+function resolveScopes(configured?: readonly string[]): string[] {
+  if (configured !== undefined) {
+    return configured.map((scope) => scope.trim()).filter((scope) => scope.length > 0);
+  }
+  const env = process.env.OPENBOOKS_MCP_SCOPES;
+  if (env === undefined || env.trim() === "") return [];
+  return env.split(/[,\s]+/).map((scope) => scope.trim()).filter((scope) => scope.length > 0);
+}
 
 class HttpFailure extends Error {
   constructor(readonly status: number, message: string, readonly headers: Record<string, string> = {}) {
@@ -122,7 +142,11 @@ async function handleMcp(req: IncomingMessage, res: ServerResponse, options: Htt
   await transport.handleRequest(req, res, body);
 }
 
-function handleRequest(req: IncomingMessage, res: ServerResponse, options: HttpOptions, operations: Operations): void {
+function handleRequest(req: IncomingMessage, res: ServerResponse, options: HttpOptions, operations: Operations, scopes: readonly string[]): void {
+  res.setHeader("x-request-id", resolveRequestId(req));
+  if (scopes.length > 0) {
+    res.setHeader("x-openbooks-scopes", scopes.join(","));
+  }
   handleMcp(req, res, options, operations).catch((error: unknown) => {
     if (error instanceof HttpFailure) {
       if (!res.headersSent) sendFailure(res, error);
@@ -151,8 +175,9 @@ function listen(server: Server, port: number): Promise<number> {
 
 export async function startHttp(options: HttpOptions): Promise<RunningHttpServer> {
   assertToken(options.token);
+  const scopes = resolveScopes(options.scopes);
   const operations = new Operations({ engine: options.engine });
-  const server = createServer((req, res) => handleRequest(req, res, options, operations));
+  const server = createServer((req, res) => handleRequest(req, res, options, operations, scopes));
   const port = await listen(server, options.port);
   return {
     port,

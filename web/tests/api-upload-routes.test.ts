@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const limiter = vi.hoisted(() => ({ limitOr429: vi.fn() }));
 vi.mock("@/lib/server/limiter", () => limiter);
+const auth = vi.hoisted(() => ({ getSession: vi.fn() }));
+vi.mock("@/lib/auth/server", () => ({ getAuth: () => ({ getSession: auth.getSession }) }));
 
 import { POST as runsPost } from "@/app/api/runs/route";
 import { POST as rolesPost } from "@/app/api/roles/route";
@@ -25,6 +27,8 @@ beforeEach(() => {
   fetchMock.mockReset();
   limiter.limitOr429.mockReset();
   limiter.limitOr429.mockResolvedValue(null);
+  auth.getSession.mockReset();
+  auth.getSession.mockResolvedValue({ data: { user: { id: "u1", email: "ada@example.com", name: "Ada" } } });
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -33,6 +37,13 @@ afterEach(() => {
 });
 
 describe("POST /api/runs", () => {
+  it("answers 401 and uploads nothing when no one is signed in", async () => {
+    auth.getSession.mockResolvedValueOnce({ data: { user: null } });
+    const res = await runsPost(upload("/api/runs", { contentLength: "10" }));
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("answers 429 when the limiter refuses the caller", async () => {
     limiter.limitOr429.mockResolvedValueOnce(Response.json({ error: "rate_limited" }, { status: 429 }));
     const res = await runsPost(upload("/api/runs", { contentLength: "10" }));
@@ -115,6 +126,13 @@ describe("POST /api/roles", () => {
 });
 
 describe("POST /api/link", () => {
+  it("answers 401 and forwards nothing when no one is signed in", async () => {
+    auth.getSession.mockResolvedValueOnce({ data: { user: null } });
+    const res = await linkPost(new Request("http://localhost/api/link", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }));
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   function json(body: string, contentLength?: string): Request {
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (contentLength !== undefined) headers["content-length"] = contentLength;

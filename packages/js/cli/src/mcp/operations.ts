@@ -66,7 +66,9 @@ const SampleInput = z.object({ opening: opening.optional(), detail: processing.d
 const FileInput = z.object({ ...processing, path: z.string().min(1).max(512) }).strict();
 const UploadInput = z.object({
   ...processing,
-  filename: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,127}$/),
+  filename: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,127}$/).refine((name) => !/[ .]$/.test(name), {
+    message: "Filename must not end with a space or period.",
+  }),
   content_base64: z.string().min(4).max(MAX_ENCODED_UPLOAD),
 }).strict();
 const DetailsInput = z.object({ details: z.boolean().default(false) }).strict();
@@ -82,6 +84,9 @@ const VerifyManyInput = z.object({
   message: `Supply between 1 and ${MAX_VERIFY_MANY} files and uploads in total.`,
 });
 const DocumentInput = z.object({ from_step: stepId }).strict();
+const LinkDocumentsInput = z.object({
+  from_steps: z.array(stepId).min(2).max(MAX_STEPS),
+}).strict();
 const RecordsInput = z.object({
   from_step: stepId,
   collection: z.enum(COLLECTIONS),
@@ -221,6 +226,96 @@ async function inBatches<T>(items: readonly T[], size: number, run: (item: T) =>
   return out;
 }
 
+const MAX_LINK_MATCHES = 50;
+const LINK_DATE_WINDOW_DAYS = 7;
+
+interface LinkEntry {
+  step: string;
+  kind: "transaction" | "payout";
+  id: string;
+  amount: string;
+  currency: string;
+  date: string;
+  day?: number;
+  ref: string;
+}
+
+function canonicalAmount(raw: unknown): string | undefined {
+  if (typeof raw !== "string" && typeof raw !== "number") return undefined;
+  const text = String(raw).trim();
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
+  if (!match) return undefined;
+  const sign = match[1] === "-" ? "-" : "";
+  const whole = (match[2] ?? "0").replace(/^0+(?=\d)/, "");
+  const frac = (match[3] ?? "").replace(/0+$/, "");
+  const body = frac.length > 0 ? `${whole}.${frac}` : whole;
+  return body === "0" ? "0" : `${sign}${body}`;
+}
+
+function isoDayNumber(raw: string): number | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
+  if (!match) return undefined;
+  const ms = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isFinite(ms) ? Math.floor(ms / 86_400_000) : undefined;
+}
+
+function extractMoney(raw: unknown, fallbackCurrency: string): { amount: string; currency: string } | undefined {
+  if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
+    const money = raw as Record<string, unknown>;
+    const amount = canonicalAmount(money.amount);
+    const rawCur = typeof money.currency === "string" ? money.currency : fallbackCurrency;
+    const currency = rawCur.trim().toUpperCase();
+    if (amount === undefined || currency === "") return undefined;
+    return { amount, currency };
+  }
+  const amount = canonicalAmount(raw);
+  const currency = fallbackCurrency.trim().toUpperCase();
+  if (amount === undefined || currency === "") return undefined;
+  return { amount, currency };
+}
+
+function extractLinkEntries(step: string, document: Doc): LinkEntry[] {
+  const data = (document.data ?? {}) as Record<string, unknown>;
+  const batches = Array.isArray(data.batches) ? (data.batches as Doc[]) : [];
+  const batchCurrency = new Map<string, string>();
+  const entries: LinkEntry[] = [];
+  for (const batch of batches) {
+    const id = String(batch.id ?? "");
+    const bCur = typeof batch.currency === "string" ? batch.currency.trim().toUpperCase() : "";
+    if (id !== "" && bCur !== "") batchCurrency.set(id, bCur);
+    if (batch.payout !== undefined && batch.payout !== null) {
+      const money = extractMoney(batch.payout, bCur);
+      if (money !== undefined) {
+        const date = String(batch.period_end ?? batch.date ?? batch.period_start ?? "");
+        const day = isoDayNumber(date);
+        const ref = String(batch.reference ?? batch.ref ?? id).trim().toLowerCase();
+        entries.push({ step, kind: "payout", id, amount: money.amount, currency: money.currency, date, ...(day !== undefined ? { day } : {}), ref });
+      }
+    }
+  }
+  const txs = Array.isArray(data.transactions) ? (data.transactions as Doc[]) : [];
+  for (const tx of txs) {
+    const fallbackCur = typeof tx.currency === "string" ? tx.currency : (batchCurrency.get(String(tx.batch_id ?? "")) ?? "");
+    const money = extractMoney(tx.amount ?? tx.net, fallbackCur);
+    if (money === undefined) continue;
+    const date = String(tx.date ?? tx.value_date ?? tx.posted_at ?? "");
+    const day = isoDayNumber(date);
+    const ref = String(tx.reference ?? tx.ref ?? tx.utr ?? tx.rrn ?? tx.id ?? "").trim().toLowerCase();
+    entries.push({ step, kind: "transaction", id: String(tx.id ?? ""), amount: money.amount, currency: money.currency, date, ...(day !== undefined ? { day } : {}), ref });
+  }
+  return entries;
+}
+
+function entriesMatch(left: LinkEntry, right: LinkEntry): "ref" | "date" | undefined {
+  if (left.step === right.step) return undefined;
+  if (left.amount !== right.amount || left.currency !== right.currency) return undefined;
+  if (left.ref !== "" && left.ref === right.ref) return "ref";
+  if (left.day !== undefined && right.day !== undefined && Math.abs(left.day - right.day) <= LINK_DATE_WINDOW_DAYS) {
+    return "date";
+  }
+  return undefined;
+}
+
 function storedDocument(documents: Documents, from: string): Doc {
   const document = documents.get(from);
   if (!document) throw new OperationError("MISSING_DOCUMENT", "Reference an earlier processing step in this batch.");
@@ -261,6 +356,7 @@ export class Operations {
     this.operations.set("process_upload", define("Verify a file sent as base64 bytes, up to 1 MiB.", UploadInput, (args, documents, step) => this.processUpload(args, documents, step)));
     this.operations.set("records", define("Read a bounded page of transactions, batches, accounts, claims, assertions or evidence from an earlier step.", RecordsInput, (args, documents) => this.records(args, documents)));
     this.operations.set("document", define("Return the complete released or refused JSON from an earlier step, subject to the response limit.", DocumentInput, (args, documents) => Promise.resolve(storedDocument(documents, args.from_step))));
+    this.operations.set("link_documents", define("Cross-reference 2 to 8 earlier released steps in the same batch by exact amount, currency and nearby date or ref (read-only).", LinkDocumentsInput, (args, documents) => this.linkDocuments(args, documents)));
     this.operations.set("verify_many", define("Verify up to 8 files and uploads in one step and return a compact status per file.", VerifyManyInput, (args, _documents, step) => this.verifyMany(args, step)));
     this.operations.set("packages", define("List the npm packages in this workspace with version and role, plus the Python engine version. Pass details true for the full list.", DetailsInput, (args) => this.packages(args.details)));
     this.operations.set("capabilities", define("Count and list supported layouts, input formats, extensions, refusal codes, operations, tools, resources and prompts. Pass details true for the lists.", DetailsInput, (args) => this.capabilities(args.details)));
@@ -270,7 +366,9 @@ export class Operations {
   }
 
   search(query: string, details: boolean): { operations: Doc[]; max_steps: number } {
-    const terms = new Set(query.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+    const trimmed = query.trim();
+    const terms = new Set(trimmed.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+    if (trimmed.length > 0 && terms.size === 0) return { operations: [], max_steps: MAX_STEPS };
     const matches: { score: number; item: Doc }[] = [];
     for (const [name, operation] of this.operations) {
       const keywords = new Set(`${name} ${operation.description}`.toLowerCase().match(/[a-z0-9]+/g) ?? []);
@@ -332,7 +430,10 @@ export class Operations {
     } catch (error) {
       if (error instanceof z.ZodError) return errorItem(step.id, "INVALID_ARGUMENTS", "Check the operation's argument schema with search.");
       if (error instanceof OperationError) return errorItem(step.id, error.code, error.message);
-      if (error instanceof EngineError) return errorItem(step.id, "ENGINE_ERROR", `The engine could not complete this operation. ${INSTALL_FIX}`);
+      if (error instanceof EngineError) {
+        if (error.kind === "input") return errorItem(step.id, "INVALID_ARGUMENTS", error.message);
+        return errorItem(step.id, "ENGINE_ERROR", `The engine could not complete this operation. ${INSTALL_FIX}`);
+      }
       return errorItem(step.id, "ENGINE_ERROR", "The engine could not complete this operation. Check the install and input.");
     }
   }
@@ -530,6 +631,56 @@ export class Operations {
       layout_ids: engine?.info.layouts ?? [],
       known_layout_list: engine?.info.known_layouts ?? [],
       frontend_list: engine?.info.frontends ?? [],
+    };
+  }
+
+  private async linkDocuments(args: z.infer<typeof LinkDocumentsInput>, documents: Documents): Promise<Doc> {
+    const entries: LinkEntry[] = [];
+    for (const step of args.from_steps) {
+      const document = storedDocument(documents, step);
+      if (document.status !== "ok") {
+        throw new OperationError("DOCUMENT_REFUSED", "Refused documents cannot be linked; inspect the refusal first.");
+      }
+      entries.push(...extractLinkEntries(step, document));
+    }
+    const matched: Doc[] = [];
+    const matchedIndices = new Set<number>();
+    const buckets = new Map<string, number[]>();
+    const bucketOf: number[][] = [];
+    const positionOf: number[] = [];
+    entries.forEach((entry, index) => {
+      const key = JSON.stringify([entry.currency, entry.amount]);
+      const bucket = buckets.get(key) ?? [];
+      bucket.push(index);
+      buckets.set(key, bucket);
+      bucketOf.push(bucket);
+      positionOf.push(bucket.length - 1);
+    });
+    for (let i = 0; i < entries.length; i += 1) {
+      const left = entries[i]!;
+      const bucket = bucketOf[i]!;
+      for (let k = positionOf[i]! + 1; k < bucket.length; k += 1) {
+        const j = bucket[k]!;
+        const right = entries[j]!;
+        const reason = entriesMatch(left, right);
+        if (reason === undefined) continue;
+        matchedIndices.add(i);
+        matchedIndices.add(j);
+        if (matched.length < MAX_LINK_MATCHES) {
+          matched.push({
+            amount: left.amount,
+            currency: left.currency,
+            matched_by: reason,
+            left: { step: left.step, kind: left.kind, id: left.id, date: left.date },
+            right: { step: right.step, kind: right.kind, id: right.id, date: right.date },
+          });
+        }
+      }
+    }
+    return {
+      matched,
+      unmatched_count: entries.length - matchedIndices.size,
+      formulas_note: "Read-only cross-reference by exact decimal amount, currency, and ref match or date within 7 days. Refused documents are never linked.",
     };
   }
 

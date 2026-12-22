@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/lib/server/api-v1", () => ({
   apiError: (status: number, error: string, message: string) => Response.json({ error, message }, { status }),
+  hasScope: (granted: readonly string[] | null | undefined, required: string) => Array.isArray(granted) && granted.includes(required),
   bearerIdentity: state.bearerIdentity,
   reserveCall: state.reserveCall,
   settleCall: state.settleCall,
@@ -47,7 +48,7 @@ vi.mock("@/lib/server/engine", () => ({
 import { POST } from "@/app/api/v1/runs/route";
 
 beforeEach(() => {
-  state.bearerIdentity.mockReset().mockResolvedValue({ ownerId: "account-1", keyId: "a".repeat(32) });
+  state.bearerIdentity.mockReset().mockResolvedValue({ ownerId: "account-1", keyId: "a".repeat(32), scopes: ["runs:write", "usage:read"] });
   state.reserveCall.mockReset().mockResolvedValue("b".repeat(32));
   state.settleCall.mockReset().mockResolvedValue(undefined);
   state.reserveIdempotency.mockReset().mockResolvedValue("reserved");
@@ -75,6 +76,15 @@ async function multipartRequest(extraHeaders: Record<string, string> = {}, fileT
 }
 
 describe("v1 statement runs", () => {
+  it("rejects bearer keys without the runs:write scope before reserving quota or calling the engine", async () => {
+    state.bearerIdentity.mockResolvedValueOnce({ ownerId: "account-1", keyId: "a".repeat(32), scopes: ["usage:read", "keys:manage"] });
+    const response = await POST(await multipartRequest());
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "insufficient_scope" });
+    expect(state.reserveCall).not.toHaveBeenCalled();
+    expect(state.engineFetch).not.toHaveBeenCalled();
+  });
+
   it("keeps the reservation when the acceptance write is uncertain", async () => {
     state.settleCall.mockRejectedValueOnce(new Error("database unavailable"));
     expect((await POST(await multipartRequest())).status).toBe(503);

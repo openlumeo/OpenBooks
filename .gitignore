@@ -103,3 +103,6 @@ docs/evidence/landing-restructure/
 
 # Rust build output and native parity corpora
 target/
+
+# Nested local repo, kept out of this repository
+lumeo-harness/

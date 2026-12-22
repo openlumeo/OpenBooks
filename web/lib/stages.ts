@@ -27,7 +27,8 @@ export function stageForRefusal(code: RefusalCode): Stage {
 }
 
 export const REFUSAL_MEANING: Record<RefusalCode, string> = {
-  UNKNOWN_LAYOUT: "No known layout matches this file. Open Books does not guess.",
+  UNKNOWN_LAYOUT:
+    "No known layout matches this file. Open Books does not guess, and interactive header mapping is not available in this workspace. Export the file in a supported layout and re-upload it.",
   AMBIGUOUS_DATE: "Choose day first or month first, then run the file again.",
   UNSUPPORTED_INPUT: "This file type, size or mode cannot be processed.",
   PARSE_ERROR: "A layout matched, but a field could not be read unambiguously.",
@@ -35,6 +36,15 @@ export const REFUSAL_MEANING: Record<RefusalCode, string> = {
   LOW_CONFIDENCE: "The typed heads could not support the rule-based reading.",
   OUTPUT_INVALID: "The result failed its own schema check.",
 };
+
+const PAYOUT_MISMATCH_RE = /\b(payout|settlement)\b|\bgross\b.*\b(fees?|tax)\b|\bsum\(net\)/i;
+
+export function refusalMeaningFor(code: RefusalCode, message?: string): string {
+  if (code === "BALANCE_MISMATCH" && message && PAYOUT_MISMATCH_RE.test(message)) {
+    return "This payout or settlement file does not reconcile: check gross minus fees and tax against net on each row, and verify that sum(net) matches the payout total.";
+  }
+  return REFUSAL_MEANING[code];
+}
 
 export type FixField = "opening" | "currency" | "date_order";
 
