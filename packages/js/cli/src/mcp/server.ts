@@ -10,7 +10,7 @@ import {
   SERVER_NAME,
   SERVER_TITLE,
 } from "./constants.js";
-import { Operations, StepSchema, type ExecuteResult } from "./operations.js";
+import { Operations, StepSchema, type Doc, type ExecuteResult } from "./operations.js";
 import { refusalGuide, releasedSchema, sampleStatement } from "./resources.js";
 
 export interface ServerOptions {
@@ -34,6 +34,13 @@ export function packageVersion(): string {
     throw new Error("package.json has no version");
   }
   return parsed.version;
+}
+
+const CALLER_ERROR_CODES: ReadonlySet<unknown> = new Set(["UNKNOWN_OPERATION", "INVALID_ARGUMENTS"]);
+
+function isCallerError(doc: Doc): boolean {
+  const error = doc.error;
+  return typeof error === "object" && error !== null && "code" in error && CALLER_ERROR_CODES.has(error.code);
 }
 
 function toolResult(payload: Record<string, unknown>, isError = false) {
@@ -78,7 +85,7 @@ function registerTools(server: McpServer, operations: Operations): void {
     },
     async ({ steps, parallel, stop_on_error }) => {
       const result: ExecuteResult = await operations.execute(steps, { parallel, stop_on_error });
-      const hasError = Boolean(result.error) || (result.steps?.some((s) => "error" in s) ?? false);
+      const hasError = Boolean(result.error) || (result.steps?.some(isCallerError) ?? false);
       return toolResult({ ...result }, hasError);
     },
   );
