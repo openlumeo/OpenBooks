@@ -43,6 +43,10 @@
   border-bottom: 1px solid var(--site-rule);
 }
 
+.links > li:not(.mobileOnly) > .link {
+  font-family: "Geist Pixel", monospace;
+}
+
 .link {
   display: flex;
   align-items: center;

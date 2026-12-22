@@ -1,7 +1,7 @@
 .section { margin-block: 8px clamp(52px, 6vw, 82px); }
 .head, .values { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .head { padding-block: 10px 16px; }
-.head h2 { font: 400 clamp(21px, 2vw, 25px)/1.2 var(--font-inter), sans-serif; letter-spacing: -.045em; }
+.head h2 { font: 400 clamp(21px, 2vw, 25px)/1.2 "Geist Pixel", monospace; letter-spacing: -.045em; }
 .head time, .values { color: var(--text-muted); font-size: 13px; }
 .packages {
   display: grid;
