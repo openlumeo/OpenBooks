@@ -32,8 +32,8 @@ OCR_MIN_DATE_CONF = 0.50
 OCR_MIN_MONEY_CONF = 0.30
 TEXT_LAYER_MIN_WORDS = 5
 KNOWN_CCY = {"INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"}
-_OPENING_LABEL = r"opening\s+balance|^(?:प्रारंभिक\s+शेष|প্রারম্ভিক\s+জের)(?=\s|:|$)"
-_CLOSING_LABEL = r"closing\s+balance|^(?:अंतिम\s+शेष|সমাপনী\s+জের)(?=\s|:|$)"
+_OPENING_LABEL = r"(?:opening|beginning|starting|previous)\s+balance|balance\s+(?:brought\s+forward|b/?f)|^(?:प्रारंभिक\s+शेष|প্রারম্ভিক\s+জের)(?=\s|:|$)"
+_CLOSING_LABEL = r"(?:closing|ending|new|final)\s+balance|balance\s+(?:carried\s+forward|c/?f)|^(?:अंतिम\s+शेष|সমাপনী\s+জের)(?=\s|:|$)"
 _OPEN_CLOSE = re.compile(f"{_OPENING_LABEL}|{_CLOSING_LABEL}", re.I)
 
 

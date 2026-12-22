@@ -44,6 +44,18 @@ function sendFailure(res: ServerResponse, failure: HttpFailure): void {
   sendJson(res, failure.status, { error: failure.message }, failure.headers);
 }
 
+function checkHost(req: IncomingMessage): void {
+  const host = req.headers.host;
+  if (host === undefined) return;
+  let hostname: string;
+  try {
+    hostname = new URL(`http://${host}`).hostname;
+  } catch {
+    throw new HttpFailure(403, "Host is not allowed.");
+  }
+  if (!LOCAL_HOSTS.has(hostname)) throw new HttpFailure(403, "Host is not allowed.");
+}
+
 function checkOrigin(req: IncomingMessage): void {
   const origin = req.headers.origin;
   if (origin === undefined) return;
@@ -105,6 +117,7 @@ function readBody(req: IncomingMessage): Promise<unknown> {
 
 async function handleMcp(req: IncomingMessage, res: ServerResponse, options: HttpOptions, operations: Operations): Promise<void> {
   checkRoute(req);
+  checkHost(req);
   checkOrigin(req);
   checkAuthorization(req, options.token);
   const body = await readBody(req);

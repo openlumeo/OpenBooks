@@ -48,7 +48,16 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
         <>
           <p role="status" className="checks-line">
             <span>
-              {reading.method === "ocr" ? "OCR" : "PDF text"} · {reading.summary.tokens} words
+              {reading.method === "ocr"
+                ? /\.(png|jpe?g|webp|tiff?)$/i.test(file.name)
+                  ? "OCR (image input)"
+                  : "OCR"
+                : /\.pdf$/i.test(file.name)
+                  ? "PDF text"
+                  : /\.(png|jpe?g|webp|tiff?)$/i.test(file.name)
+                    ? "Image input (method unspecified)"
+                    : "Extracted text"}{" "}
+              · {reading.summary.tokens} words
             </span>
             <span>
               {reading.summary.abstained} uncertain from model ({percent(reading.summary.abstain_rate)})

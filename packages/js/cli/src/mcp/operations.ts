@@ -36,7 +36,7 @@ const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
 const stepId = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,31}$/);
-const opening = z.string().max(32).regex(/^[+-]?[0-9]+(\.[0-9]+)?$/);
+const opening = z.string().max(32).regex(/^-?[0-9]+(\.[0-9]+)?$/);
 
 export const StepSchema = z.object({
   id: stepId,
@@ -61,7 +61,9 @@ const SampleInput = z.object({ opening: opening.optional(), detail: processing.d
 const FileInput = z.object({ ...processing, path: z.string().min(1).max(512) }).strict();
 const UploadInput = z.object({
   ...processing,
-  filename: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,127}$/),
+  filename: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,127}$/).refine((name) => !/[ .]$/.test(name), {
+    message: "Filename must not end with a space or period.",
+  }),
   content_base64: z.string().min(4).max(MAX_ENCODED_UPLOAD),
 }).strict();
 const DetailsInput = z.object({ details: z.boolean().default(false) }).strict();
@@ -261,7 +263,9 @@ export class Operations {
   }
 
   search(query: string, details: boolean): { operations: Doc[]; max_steps: number } {
-    const terms = new Set(query.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+    const trimmed = query.trim();
+    const terms = new Set(trimmed.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+    if (trimmed.length > 0 && terms.size === 0) return { operations: [], max_steps: MAX_STEPS };
     const matches: { score: number; item: Doc }[] = [];
     for (const [name, operation] of this.operations) {
       const keywords = new Set(`${name} ${operation.description}`.toLowerCase().match(/[a-z0-9]+/g) ?? []);
@@ -323,7 +327,10 @@ export class Operations {
     } catch (error) {
       if (error instanceof z.ZodError) return errorItem(step.id, "INVALID_ARGUMENTS", "Check the operation's argument schema with search.");
       if (error instanceof OperationError) return errorItem(step.id, error.code, error.message);
-      if (error instanceof EngineError) return errorItem(step.id, "ENGINE_ERROR", `The engine could not complete this operation. ${INSTALL_FIX}`);
+      if (error instanceof EngineError) {
+        if (error.kind === "input") return errorItem(step.id, "INVALID_ARGUMENTS", error.message);
+        return errorItem(step.id, "ENGINE_ERROR", `The engine could not complete this operation. ${INSTALL_FIX}`);
+      }
       return errorItem(step.id, "ENGINE_ERROR", "The engine could not complete this operation. Check the install and input.");
     }
   }

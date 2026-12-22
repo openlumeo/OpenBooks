@@ -36,10 +36,11 @@ export function packageVersion(): string {
   return parsed.version;
 }
 
-function toolResult(payload: Record<string, unknown>) {
+function toolResult(payload: Record<string, unknown>, isError = false) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(payload) }],
     structuredContent: payload,
+    ...(isError ? { isError: true } : {}),
   };
 }
 
@@ -77,7 +78,8 @@ function registerTools(server: McpServer, operations: Operations): void {
     },
     async ({ steps, parallel, stop_on_error }) => {
       const result: ExecuteResult = await operations.execute(steps, { parallel, stop_on_error });
-      return toolResult({ ...result });
+      const hasError = Boolean(result.error) || (result.steps?.some((s) => "error" in s) ?? false);
+      return toolResult({ ...result }, hasError);
     },
   );
 }

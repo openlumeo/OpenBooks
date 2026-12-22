@@ -26,7 +26,7 @@ function pythonCandidates(explicit?: string): string[][] {
   if (given) return [[given]];
   const win = process.platform === "win32";
   const venv = win ? join(process.cwd(), ".venv", "Scripts", "python.exe") : join(process.cwd(), ".venv", "bin", "python");
-  return [...(existsSync(venv) ? [[venv]] : []), ...(win ? [["python"], ["py", "-3"]] : [["python3"], ["python"]])];
+  return [...(existsSync(venv) ? [[venv]] : []), ...(win ? [["py", "-3"], ["python"]] : [["python3"], ["python"]])];
 }
 
 function isMissingBinary(error: unknown): boolean {

@@ -28,7 +28,7 @@ def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
     return data, ev
 
 
-_OPENING_ROW = re.compile(r"opening balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
+_OPENING_ROW = re.compile(r"opening balance|beginning balance|starting balance|balance brought forward|balance b/?f|opening bal", re.IGNORECASE)
 
 
 def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:
@@ -48,7 +48,7 @@ def _opening_for(body: list, idx: dict[str, int], p: Params) -> tuple[list, Deci
     printed = _printed_opening(first_n, first, idx)
     if printed is None:
         if p.opening is None and not p.allow_derived_opening:
-            raise Refusal("PARSE_ERROR", f"statement has no stated opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
+            raise Refusal("PARSE_ERROR", f"statement has no recognized opening balance; supply --opening to check the arithmetic ({OPENING_NOT_EVIDENCE})")
         return body, p.opening, None
     if p.opening is not None and p.opening != printed:
         raise Refusal("PARSE_ERROR", f"supplied opening balance differs from the one printed on row {first_n}")

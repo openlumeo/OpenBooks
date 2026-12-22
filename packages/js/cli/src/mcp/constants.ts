@@ -21,6 +21,7 @@ export const EXTENSIONS = [".csv", ".jpeg", ".jpg", ".mt940", ".ofx", ".pdf", ".
 
 export const SAMPLE_STATEMENT =
   "Date,Description,Debit,Credit,Balance\n" +
+  "01/01/2026,Opening balance,,,1000.00\n" +
   "02/01/2026,Sample payment,100.00,,900.00\n" +
   "03/01/2026,Sample deposit,,50.00,950.00\n";
 

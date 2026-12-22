@@ -60,7 +60,7 @@ export function composerHint(input: HintInput): string {
   if (input.hasFiles && input.ocrIssue && input.hasImage) return input.ocrIssue;
   if (input.hasFiles) return "Each file is checked on its own. Nothing is released unless its numbers tie out.";
   if (input.askEnabled === false && (input.hasText || input.hasDocs)) {
-    return "Questions need OPENBOOKS_LLM_API_KEY and OPENBOOKS_LLM_MODEL on the web server. File checks still work.";
+    return "Questions are unavailable. File checks still work.";
   }
   return input.askEnabled ? "Enter to send · Shift+Enter for a new line" : "Attach files to begin";
 }
