@@ -27,7 +27,9 @@ async function createKey(req: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => key !== "name")) return apiError(400, "invalid_request", "Provide an optional key name.");
   const rawName = (body as { name?: unknown }).name;
   const name = rawName === undefined ? "API key" : typeof rawName === "string" ? rawName.trim() : "";
-  if (!name || name.length > 64) return apiError(422, "invalid_name", "Key name must contain 1 to 64 characters.");
+  if (!name || name.length > 64 || /[\u0000-\u001f\u007f]/.test(name)) {
+    return apiError(422, "invalid_name", "Key name must contain 1 to 64 printable characters.");
+  }
   try {
     const identity = await sessionIdentity();
     if (!identity) return apiError(401, "sign_in_required", "Sign in to create an API key.");

@@ -13,8 +13,9 @@ export default function Page() {
       <ApiSettings />
       <section>
         <h2>Check your connection</h2>
-        <p>Save your key on your server as <code>OPENBOOKS_API_KEY</code>. Keep it out of client code and shared logs.</p>
-        <pre><code>{'curl -H "Authorization: Bearer $OPENBOOKS_API_KEY" https://books.openlumeo.com/api/v1/usage'}</code></pre>
+        <p>Save your key on your server as <code>OPENBOOKS_API_KEY</code>. Keep it out of client code and shared logs. Send a descriptive <code>User-Agent</code> header if an HTTP library is blocked at the edge (for example Cloudflare 403/1010).</p>
+        <pre><code>{'curl -A "my-app/1.0" -H "Authorization: Bearer $OPENBOOKS_API_KEY" https://books.openlumeo.com/api/v1/usage'}</code></pre>
+        <p>Remember: an HTTP 2xx on a run submission means it was accepted, not that the document was released. Inspect the final stream status before treating a file as verified.</p>
         <Link href="/docs/http-api">Read the HTTP API guide</Link>
       </section>
     </main>
