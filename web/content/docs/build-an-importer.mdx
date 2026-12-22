@@ -69,7 +69,7 @@ print(f'Net movement: {totals["credit"] - totals["debit"]:.2f} INR')
 Run these commands individually. The first exits with code `1` and writes a `PARSE_ERROR` refusal to `refused.json`. The second supplies the verified balance and writes the release to `released.json`.
 
 ~~~bash
-python verify_import.py statement.csv refused.json
+python verify_import.py statement.csv refused.json --opening 999.00
 python verify_import.py statement.csv released.json --opening 1000.00
 ~~~
 

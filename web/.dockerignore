@@ -10,6 +10,8 @@
 !public/
 !public/**
 !next.config.ts
+!proxy.ts
+!.npmrc
 !package.json
 !pnpm-lock.yaml
 !postcss.config.mjs

@@ -1,0 +1,113 @@
+.footer {
+  padding-block: 2.5rem 2rem;
+  background: var(--surface-2);
+  border-top: 1px solid var(--site-rule);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.top {
+  display: grid;
+  gap: 2rem;
+}
+
+.brand {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  max-width: 18rem;
+}
+
+.brandLink {
+  display: inline-flex;
+  justify-self: start;
+  text-decoration: none;
+}
+
+.statement {
+  font-size: var(--site-text-xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .cols {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .top {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--site-font-body);
+  font-size: var(--site-text-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  font-size: var(--site-text-sm);
+  color: var(--text-muted);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color var(--site-dur) var(--site-ease), text-decoration-color var(--site-dur) var(--site-ease);
+}
+
+.link:hover {
+  color: var(--text);
+  text-decoration-color: var(--site-rule-strong);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--site-rule-strong);
+  font-size: var(--site-text-xs);
+  color: var(--text-muted);
+}
+
+.bottomEnd {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+}
+
+.bottom .link {
+  font-size: var(--site-text-xs);
+  min-height: 0;
+}

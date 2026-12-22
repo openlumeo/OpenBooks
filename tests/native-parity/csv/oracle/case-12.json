@@ -1,0 +1,98 @@
+{
+  "assertions": [
+    {
+      "computed": "1299.50 INR",
+      "expected": "1299.50 INR",
+      "id": "A1",
+      "independent": true,
+      "passed": true,
+      "provenance": "SOURCE_OBSERVED",
+      "rule": "batch-1: opening + sum(txns) = closing"
+    },
+    {
+      "computed": "2 rows",
+      "expected": "2 rows",
+      "id": "A2",
+      "independent": true,
+      "passed": true,
+      "provenance": "SOURCE_OBSERVED",
+      "rule": "batch-1: running balance ties on every row"
+    }
+  ],
+  "code": null,
+  "coverage": {
+    "conditional_transactions": 0,
+    "covered_transactions": 2,
+    "independent_covered": 2,
+    "transactions": 2
+  },
+  "data": {
+    "accounts": [
+      {
+        "currency": "INR",
+        "id": "acct-1",
+        "number": null
+      }
+    ],
+    "batches": [
+      {
+        "account_id": "acct-1",
+        "closing": {
+          "amount": "1299.50",
+          "currency": "INR"
+        },
+        "currency": "INR",
+        "id": "batch-1",
+        "kind": "statement",
+        "opening": {
+          "amount": "1000.00",
+          "currency": "INR"
+        },
+        "opening_derived": false,
+        "opening_provenance": "SOURCE_OBSERVED",
+        "period_end": "2026-01-03",
+        "period_start": "2026-01-02"
+      }
+    ],
+    "claims": [],
+    "parties": [],
+    "transactions": [
+      {
+        "account_id": "acct-1",
+        "amount": {
+          "amount": "500.00",
+          "currency": "INR"
+        },
+        "balance_after": {
+          "amount": "1500.00",
+          "currency": "INR"
+        },
+        "batch_id": "batch-1",
+        "date": "2026-01-02",
+        "description": "Salary",
+        "direction": "credit",
+        "id": "txn-00001",
+        "reference": null
+      },
+      {
+        "account_id": "acct-1",
+        "amount": {
+          "amount": "200.50",
+          "currency": "INR"
+        },
+        "balance_after": {
+          "amount": "1299.50",
+          "currency": "INR"
+        },
+        "batch_id": "batch-1",
+        "date": "2026-01-03",
+        "description": "Rent",
+        "direction": "debit",
+        "id": "txn-00002",
+        "reference": null
+      }
+    ]
+  },
+  "status": "ok",
+  "verification": "independent"
+}

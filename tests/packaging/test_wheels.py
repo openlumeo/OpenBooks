@@ -4,6 +4,7 @@ Slow (builds wheels; the install tests need the network for third-party dependen
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -21,9 +22,11 @@ CORE_FILES = {
     "__init__.py",
     "__main__.py",
     "builders.py",
+    "accounting.py",
     "cli.py",
     "data/iso4217_registry.json",
     "errors.py",
+    "export.py",
     "evidence.py",
     "frontends/__init__.py",
     "frontends/xlsx.py",
@@ -32,6 +35,7 @@ CORE_FILES = {
     "guard.py",
     "iso4217.py",
     "normalise.py",
+    "office_export.py",
     "output.py",
     "params.py",
     "process.py",
@@ -50,10 +54,14 @@ STATEMENTS_FILES = {
     "__init__.py",
     "assets.py",
     "calibration.py",
+    "cell_verify.py",
+    "dataset_split.py",
+    "cdm.py",
     "encoder.py",
     "frontend.py",
     "gates.py",
     "labels.py",
+    "llamaparse.py",
     "parsers.py",
     "balance_repair.py",
     "ocr_cloud.py",
@@ -73,6 +81,12 @@ STATEMENTS_FILES = {
 }
 DOCTOR_FILES = {"__init__.py", "__main__.py", "checks.py", "cli.py", "py.typed"}
 TOP_FILES = {"__init__.py", "__main__.py", "_version.py", "pipeline.py"}
+PERCEPTION_FILES = {
+    "__init__.py", "active_crop.py", "chain.v3.schema.json", "document.py", "lattice.py",
+    "native.py", "pdf_guard.py", "printed.py", "router.py", "scan.py",
+    "statement.v3.schema.json", "table.py", "tesseract.py",
+}
+VERIFY_FILES = {"__init__.py", "__main__.py", "mcs_localizer.py", "viterbi_chain.py"}
 PRIVATE_NAMES = (b"openbooks_lab", b"lumeo_", b"lumeo-openbooks", b"jepa_encoder")
 
 
@@ -116,6 +130,8 @@ def test_the_wheel_contains_exactly_the_allowed_files(wheels):
             ("tax", TAX_FILES),
             ("statements", STATEMENTS_FILES),
             ("doctor", DOCTOR_FILES),
+            ("perception", PERCEPTION_FILES),
+            ("verify", VERIFY_FILES),
         )
         for f in files
     }
@@ -123,13 +139,16 @@ def test_the_wheel_contains_exactly_the_allowed_files(wheels):
 
 
 def test_the_base_install_reads_every_layout_and_pdfs_and_the_heavy_dependencies_are_an_extra(wheels):
-    assert sorted(r.split(">")[0].split("=")[0] for r in requires(wheels["openbooks"])) == [
+    assert sorted(re.match(r"[A-Za-z0-9_.-]+", r).group().lower() for r in requires(wheels["openbooks"])) == [
         "jsonschema",
+        "jsonschema-rs",
         "openpyxl",
         "pypdfium2",
     ]
     md = metadata(wheels["openbooks"])
-    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {"ocria", "scan"}
+    assert {l.split(": ")[1] for l in md if l.startswith("Provides-Extra")} == {
+        "ocria", "scan", "office", "v3-scan"
+    }
     scan = [l for l in md if "extra == 'scan'" in l]
     assert any("torch>=2.6" in l for l in scan), (
         "PyTorch must be pinned to a release where weights_only loading is the default"
@@ -153,6 +172,10 @@ def test_the_wheel_ships_no_tests_scripts_training_data_or_private_code(wheels):
                 assert n == "openbooks/statements/data/roles_head.pt", n
             if n.endswith((".py", ".toml", ".txt", ".json")):
                 body = z.read(n)
+                if n == "openbooks/core/office_export.py":
+                    # These are public third-party Office engine module names.
+                    for dependency in (b'"lumeo_docx"', b'"lumeo_xlsx"', b'"lumeo_pptx"'):
+                        body = body.replace(dependency, b"")
                 for banned in PRIVATE_NAMES:
                     assert banned not in body, f"{dist}: {n} mentions {banned!r}"
 

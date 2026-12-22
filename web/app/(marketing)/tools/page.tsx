@@ -1,6 +1,5 @@
-﻿import Link from "next/link";
+import { ButtonLink, FinalCta, Section, SitePage, SpecCards } from "@/components/site";
 import { pageMetadata, siteUrl } from "@/lib/site";
-import { PublicPage } from "../public-page";
 
 const page = {
   path: "/tools",
@@ -9,28 +8,65 @@ const page = {
 };
 export const metadata = pageMetadata(page);
 
-const tools = [
-  { name: "Balance calculator", path: "/bank-statement-calculator", description: "Compare opening and closing balances using totals you enter by hand." },
-  { name: "Document playground", path: "/#playground", description: "Run a sample through the engine and inspect the rows behind the result." },
-  { name: "Command line", path: "/docs/npm-cli-quickstart", description: "Install Open Books and verify a local file from your terminal." },
-  { name: "Node.js", path: "/docs/node", description: "Read structured results and handle refusals in a JavaScript application." },
-  { name: "HTTP API", path: "/docs/http-api", description: "Review authentication and request formats for programmatic processing." },
-  { name: "MCP server", path: "/docs/mcp", description: "Connect an agent to a local server and grant access to a specific folder." },
+const browserTools = [
+  {
+    title: "Balance calculator",
+    description: "Compare opening and closing balances using totals you enter by hand.",
+    link: { href: "/bank-statement-calculator", label: "Check a balance" },
+  },
+  {
+    title: "Document playground",
+    description: "Run a sample through the engine and inspect the rows behind the result.",
+    link: { href: "/#playground", label: "Try a sample" },
+  },
+];
+
+const developerTools = [
+  {
+    title: "Command line",
+    description: "Install Open Books and verify a local file from your terminal.",
+    link: { href: "/docs/npm-cli-quickstart", label: "CLI quickstart" },
+  },
+  {
+    title: "Node.js",
+    description: "Read structured results and handle refusals in a JavaScript application.",
+    link: { href: "/docs/node", label: "Node.js guide" },
+  },
+  {
+    title: "HTTP API",
+    badge: "Preview",
+    description: "Review authentication and request formats before connecting a service.",
+    link: { href: "/docs/http-api", label: "API reference" },
+  },
+  {
+    title: "MCP server",
+    description: "Connect an agent to a local server and grant access to a specific folder.",
+    link: { href: "/docs/mcp", label: "MCP setup" },
+  },
 ];
 
 export default function ToolsPage() {
   return (
-    <PublicPage {...page} type="CollectionPage" mainEntity={{
-      "@type": "ItemList",
-      itemListElement: tools.map(({ name, path }, index) => ({
-        "@type": "ListItem", position: index + 1, name, url: new URL(path, siteUrl).href,
-      })),
-    }}>
-      <ol>
-        {tools.map(({ name, path, description }) => (
-          <li key={path}><h2><Link href={path}>{name}</Link></h2><p>{description}</p></li>
-        ))}
-      </ol>
-    </PublicPage>
+    <SitePage
+      {...page}
+      title="Tools"
+
+      intro={<ButtonLink href="/bank-statement-calculator">Check a balance</ButtonLink>}
+      type="CollectionPage"
+      mainEntity={{
+        "@type": "ItemList",
+        itemListElement: [...browserTools, ...developerTools].map(({ title, link }, index) => ({
+          "@type": "ListItem", position: index + 1, name: title, url: new URL(link.href, siteUrl).href,
+        })),
+      }}
+    >
+      <Section id="browser" title="Use in the browser" intro="Check totals by hand or see how a full statement gets verified.">
+        <SpecCards cards={browserTools} />
+      </Section>
+      <Section id="code" title="Use from code" intro="Choose the interface that fits your workflow, from one local file to a batch." link={{ href: "/docs", label: "Documentation" }}>
+        <SpecCards cards={developerTools} />
+      </Section>
+      <FinalCta lead="Ready to check your own files?" primary={{ href: "/app", label: "Open workspace" }} />
+    </SitePage>
   );
 }

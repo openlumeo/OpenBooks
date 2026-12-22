@@ -446,3 +446,17 @@ def test_tampered_figure_from_fake_ocr_ends_in_balance_mismatch_not_release(tmp_
     served["words"] = tampered_words
     refused = process(scan, Params(currency="INR", date_order="dmy"))
     assert refused["status"] == "refused" and refused["error"]["code"] == "BALANCE_MISMATCH"
+
+
+def test_easyocr_returns_native_coordinates_for_schema_validation(monkeypatch):
+    np = pytest.importorskip("numpy")
+
+    class Reader:
+        def readtext(self, image, paragraph):
+            return [(np.array([[2, 4], [22, 4], [22, 12], [2, 12]]), "A B", np.float64(0.95))]
+
+    monkeypatch.setattr(ocr, "_easyocr_reader", Reader)
+    engine = ocr.EasyOcrEngine(ocr.ProviderConfig("easyocr", "easyocr", {}, {}, False), {})
+    words = engine.read_page(None, 2.0, 1, PAGE_SIZE)
+    assert [word.text for word in words] == ["A", "B"]
+    assert all(type(v) is float for w in words for v in (w.x0, w.y0, w.x1, w.y1, w.conf))

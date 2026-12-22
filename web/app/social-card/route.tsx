@@ -1,73 +1,32 @@
-﻿import { ImageResponse } from "next/og";
+import { ImageResponse } from "next/og";
+import { stillPaths } from "@/components/paper/pixel-memory";
 
 export const dynamic = "force-static";
+
+const ink: Record<string, string> = {
+  "--verified": "#0e6a47",
+  "--mint-fill": "#ade6c4",
+  "--plum-fill": "#ad8fd5",
+  "--accent-2": "#6e4fa6",
+};
 
 export async function GET() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "64px 72px",
-          background: "#10201d",
-          color: "#f5f4ed",
-          fontFamily: "Arial, sans-serif",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            right: -110,
-            top: -250,
-            width: 690,
-            height: 690,
-            borderRadius: 345,
-            border: "1px solid rgba(145, 218, 187, 0.18)",
-            display: "flex",
-          }}
-        />
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 46,
-              height: 46,
-              borderRadius: 14,
-              background: "#91dabb",
-              color: "#10201d",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 24,
-              fontWeight: 800,
-              letterSpacing: -2,
-            }}
-          >
-            OB
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.5 }}>Open Books</div>
-            <div style={{ fontSize: 11, color: "#91dabb", letterSpacing: 2.5 }}>BY LUMEO</div>
-          </div>
+      <div style={{
+        width: "100%", height: "100%", display: "flex", flexDirection: "column",
+        justifyContent: "space-between", padding: "48px 96px", background: "#f7f9f6",
+        color: "#0b0f08", fontSize: 24, letterSpacing: -0.8,
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #dbe2da", paddingBottom: 24 }}>
+          <span>Open Books by Lumeo</span>
+          <span style={{ color: "#0e6a47" }}>books.openlumeo.com</span>
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 900 }}>
-          <div style={{ fontSize: 62, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2.7 }}>
-            Turn your financial statements into verifiable data.
-          </div>
-          <div style={{ fontSize: 25, color: "#c1d1ca", lineHeight: 1.4, maxWidth: 820 }}>
-            Trace each value to its source. Check the arithmetic before export.
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 32, height: 3, background: "#91dabb", display: "flex" }} />
-          <div style={{ fontSize: 14, color: "#91dabb", letterSpacing: 2 }}>SOURCE TRACE  /  VERIFIED OUTPUT</div>
+        <svg width="1008" height="180" viewBox="0 0 252 45">
+          {stillPaths.map(({ fill, d }) => <path key={fill} fill={ink[fill]} d={d} />)}
+        </svg>
+        <div style={{ display: "flex", borderTop: "1px solid #dbe2da", paddingTop: 24, fontSize: 42, letterSpacing: -1.6 }}>
+          Financial data, traceable to the source.
         </div>
       </div>
     ),

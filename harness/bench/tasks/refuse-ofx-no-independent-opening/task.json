@@ -1,0 +1,18 @@
+{
+  "category": "refuse",
+  "expect": {
+    "fields": {},
+    "forbidden_in_answer": [],
+    "outcome": "refused",
+    "refusal_code": "BALANCE_MISMATCH"
+  },
+  "files": [
+    "statement.ofx"
+  ],
+  "id": "refuse-ofx-no-independent-opening",
+  "params": {
+    "currency": "INR",
+    "opening": "1000.00"
+  },
+  "prompt": "Verify this OFX statement and tell me the closing balance."
+}

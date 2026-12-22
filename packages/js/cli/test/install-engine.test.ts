@@ -7,6 +7,11 @@ vi.mock("../src/core/index.js", () => ({
   EngineError: class EngineError extends Error {},
   findEngine: vi.fn(),
   runProcess,
+  engineRequirement: (scan = false) => `openbooks${scan ? "[scan]" : ""}~=0.2.0`,
+  engineSeries: () => "0.2",
+  isEngineInSeries: (v: string) => v.startsWith("0.2."),
+  managedEnvDir: () => "/tmp/openbooks-test-home/engine",
+  managedPython: () => "/tmp/openbooks-test-home/engine/bin/python",
 }));
 
 import { installEngine } from "../src/install-engine.js";

@@ -55,7 +55,7 @@ def _opening_for(body: list, idx: dict[str, int], p: Params) -> tuple[list, Deci
     rest = body[1:]
     if not rest:
         raise Refusal("PARSE_ERROR", "no transactions after the opening balance")
-    return rest, printed, (None, f"printed opening balance on row {first_n}")
+    return rest, printed, (first_n, first[idx["balance"]].strip())
 
 
 def parse_bank_csv(args, p: Params):
@@ -88,7 +88,8 @@ def parse_bank_csv(args, p: Params):
                 "ref": g("ref") or None,
             }
         )
-    return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=opening_loc), order, p)
+    return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=(None, opening_loc[1]) if opening_loc else None,
+                                         opening_row=opening_loc[0] if opening_loc else None), order, p)
 
 
 def parse_bank_csv_signed(args, p: Params):
@@ -122,7 +123,8 @@ def parse_bank_csv_signed(args, p: Params):
                 "ref": None,
             }
         )
-    return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=opening_loc), order, p)
+    return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=(None, opening_loc[1]) if opening_loc else None,
+                                         opening_row=opening_loc[0] if opening_loc else None), order, p)
 
 
 _TAG = re.compile(r"^:(\d{2}[A-Z]?):(.*)$")
@@ -130,14 +132,15 @@ _MT_BAL = re.compile(r"([CD])(\d{6})([A-Z]{3})(\d+,\d*)")
 _MT_TXN = re.compile(r"(\d{6})(\d{4})?(R?[CD])([A-Z])?(\d+,\d*)N([A-Z0-9]{3})(.*)", re.S)
 
 
-def _mt_fields(text: str) -> list[list[str]]:
-    out: list[list[str]] = []
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+def _mt_fields(text: str) -> list[tuple[str, str, int]]:
+    out: list[tuple[str, str, int]] = []
+    for row, line in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
         m = _TAG.match(line)
         if m:
-            out.append([m.group(1), m.group(2)])
+            out.append((m.group(1), m.group(2), row))
         elif out and line.strip() not in ("", "-", "-}") and not line.startswith(("{", "}")):
-            out[-1][1] += "\n" + line
+            tag, value, start = out[-1]
+            out[-1] = (tag, value + "\n" + line, start)
     return out
 
 
@@ -159,7 +162,7 @@ def _mt_bal(v: str, where: str):
 def _mt_statements(text: str) -> list[dict]:
     """Group the tagged fields into statements (:20: starts one), each with its account, balances and :61:/:86: pairs."""
     stmts: list[dict] = []
-    for tag, val in _mt_fields(text):
+    for tag, val, row in _mt_fields(text):
         if tag == "20":
             stmts.append({"txns": [], "open": None, "close": None})
         elif not stmts:
@@ -167,14 +170,16 @@ def _mt_statements(text: str) -> list[dict]:
         elif tag == "25":
             stmts[-1]["acct"] = val.strip()
         elif tag in ("60F", "60M") and stmts[-1]["open"] is None:
+            stmts[-1]["open_row"] = row
             stmts[-1]["open"] = (_mt_bal(val, "opening"), val.strip())
         elif tag in ("62F", "62M"):
+            stmts[-1]["close_row"] = row
             stmts[-1]["close"] = (_mt_bal(val, "closing"), val.strip())
         elif tag == "61":
             m = _MT_TXN.fullmatch(val.split("\n")[0].strip())
             if not m:
                 raise Refusal("PARSE_ERROR", f":61: unreadable {val!r}")
-            stmts[-1]["txns"].append({"m": m, "raw": val.split("\n")[0].strip(), "info": ""})
+            stmts[-1]["txns"].append({"m": m, "row": row, "raw": val.split("\n")[0].strip(), "info": ""})
         elif tag == "86" and stmts[-1]["txns"]:
             stmts[-1]["txns"][-1]["info"] = " ".join(x.strip() for x in val.split("\n"))
     return stmts
@@ -207,7 +212,7 @@ def _mt_add_statement(data: dict, ev: dict, accts: dict, si: int, s: dict) -> No
         }
     )
     for f, raw in (("opening", oraw), ("closing", craw), ("period_start", oraw), ("period_end", craw)):
-        evidence(ev, bid, f, None, raw)
+        evidence(ev, bid, f, s["open_row"] if f in ("opening", "period_start") else s["close_row"], raw)
     for k, t in enumerate(s["txns"], 1):
         m = t["m"]
         tid = f"txn-{si}-{k:05d}"
@@ -225,8 +230,8 @@ def _mt_add_statement(data: dict, ev: dict, accts: dict, si: int, s: dict) -> No
                 "reference": None if ref in ("", "NONREF") else ref,
             }
         )
-        evidence(ev, tid, "date", None, t["raw"])
-        evidence(ev, tid, "amount", None, t["raw"])
+        evidence(ev, tid, "date", t["row"], t["raw"])
+        evidence(ev, tid, "amount", t["row"], t["raw"])
 
 
 def parse_mt940(text: str, p: Params):

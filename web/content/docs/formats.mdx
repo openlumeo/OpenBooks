@@ -10,10 +10,11 @@ An extension describes the container, such as `.csv` or `.xlsx`. A layout descri
 | Document | Layout ID | Inputs and requirements |
 | --- | --- | --- |
 | Bank statement CSV | `bank_csv.v1` | Recognised date, debit, credit and running-balance columns. Supply opening and currency when needed. |
+| Bank statement CSV with one signed amount | `bank_csv_signed.v1` | One date, description, signed amount and balance column, with no separate debit, credit or direction column. Supply opening and currency when needed. |
 | OFX / QFX | `ofx.v1` | OFX content with currency and ledger balance. Supply the opening balance. |
 | SWIFT MT940 | `mt940.v1` | MT940 text, commonly `.sta`, `.mt940` or `.txt`. Opening and closing come from balance records. |
 | ISO 20022 CAMT.053 | `camt053.v1` | `.xml` with a `BkToCstmrStmt` element. Each statement needs an `OPBD` or `PRCD` opening and a `CLBD` closing balance. Booked entries only. See [CAMT.053 field map](/docs/camt053-mt940-ofx-field-map). |
-| Bank statement PDF or scan | `bank_statement_pdf.v1` | `.pdf`, `.png`, `.jpg`, `.jpeg`. Scans need [OCR](/docs/pdf-and-ocr). |
+| Bank statement PDF or scan | Not a registered layout | `.pdf`, `.png`, `.jpg`, `.jpeg`, read by the PDF and image frontend. Scans need [OCR](/docs/pdf-and-ocr). |
 | Stripe balance export | `stripe_balance.v1` | Recognised Stripe balance table and payout evidence. |
 | Razorpay settlement | `razorpay_settlement.v1` | Recognised settlement table with settlement arithmetic. |
 | PayPal activity | `paypal_activity.v1` | Public export layout, exercised on synthetic examples. |
@@ -24,6 +25,10 @@ An extension describes the container, such as `.csv` or `.xlsx`. A layout descri
 | Form 1099-B | `form_1099b.v1` | Public export layout, exercised on synthetic examples. Other 1099 forms have no provider. |
 | Trial balance | `trial_balance.v1` | Recognised debit and credit ledger table. |
 | Excel workpaper | The matching table's layout ID | `.xlsx` with exactly one matching sheet. Formula-only evidence is insufficient. |
+
+## Native verifier coverage
+
+The native verifier, `openbooks-verify`, covers `bank_csv.v1` and `bank_csv_signed.v1` only. Every other layout and input type in the matrix runs on the Python engine.
 
 ## Input limits
 

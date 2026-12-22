@@ -1,9 +1,9 @@
 ---
 title: Verify your first bank statement
-description: Run a two-row bank CSV in the browser or locally, resolve a missing opening balance, and trace a released result back to its source.
+description: Run a bank CSV with two transactions in the browser or locally, resolve an opening balance conflict, and trace a released result back to its source.
 ---
 
-In this tutorial you’ll process a synthetic bank statement twice, resolve a missing opening balance, and use the released JSON to verify both transactions. The browser walkthrough requires no installation. For the local walkthrough, use Python 3.11 or newer and Node.js 20 or newer if you choose Node.js.
+In this tutorial you’ll process a synthetic bank statement twice, resolve an opening balance conflict, and use the released JSON to verify both transactions. The browser walkthrough requires no installation. For the local walkthrough, use Python 3.11 or newer and Node.js 20 or newer if you choose Node.js.
 
 ## 1. Read the sample
 
@@ -14,12 +14,12 @@ The sample is a CSV, a plain-text file with comma-separated columns. The `Balanc
 | 02/01/2026 | Debit | 100.00 | 900.00 |
 | 03/01/2026 | Credit | 50.00 | 950.00 |
 
-The sample omits its opening balance, the amount before the first row. For this exercise, the known opening balance is INR `1000.00`. For a real statement, get this value from the original statement or another authoritative source, such as the verified closing balance of the preceding statement for the same account.
+The sample prints its opening balance, the amount before the first transaction. For this exercise, the known opening balance is INR `1000.00`. For a real statement, get this value from the original statement or another authoritative source, such as the verified closing balance of the preceding statement for the same account.
 
 ## 2. Run in the browser
 
-1. Choose **Run without opening**. The engine returns `status: "refused"` and `error.code: "PARSE_ERROR"`. Look for the message asking for an opening balance.
-2. Choose **Run with opening**. This sends the same CSV with `--opening 1000.00`. The engine now returns `status: "ok"`.
+1. Choose **Try INR 999.00**. The engine returns `status: "refused"` and `error.code: "PARSE_ERROR"`. The supplied amount conflicts with the printed opening of INR `1000.00`.
+2. Choose **Try INR 1000.00**. This sends the same CSV with `--opening 1000.00`. The engine now returns `status: "ok"`.
 3. Scroll through the JSON output and find `data.transactions`, `assertions`, and `evidence`.
 
 <SampleTerminal />
@@ -32,7 +32,7 @@ The sample omits its opening balance, the amount before the first row. For this 
 <Tab value="Python CLI">
 ~~~bash
 python -m pip install "openbooks==0.2.0"
-python -m openbooks run statement.csv --currency INR --date-order dmy --out refused
+python -m openbooks run statement.csv --currency INR --date-order dmy --opening 999.00 --out refused
 python -m openbooks run statement.csv --currency INR --date-order dmy --opening 1000.00 --out released
 ~~~
 
@@ -91,6 +91,6 @@ if (result.kind === "released") {
 | Transaction directions | `data.transactions` | INR `100.00` debit, then INR `50.00` credit |
 | Closing balance | `data.batches[0].closing.amount` | `"950.00"` |
 | Reconciliation | `assertions` | Opening minus debit plus credit gives `950.00`. Each row's computed balance matches the CSV. |
-| Source for the closing balance | `evidence["batch-1.closing"]` | `raw_text: "950.00"` at row 3, counting the CSV header as row 1 |
+| Source for the closing balance | `evidence["batch-1.closing"]` | `raw_text: "950.00"` at row 4, counting the CSV header as row 1 |
 
 Next, [build a Python importer](/docs/build-an-importer) that saves the full decision and computes exact totals, or work through [bank statement exports](/docs/bank-statements) with a representative file.

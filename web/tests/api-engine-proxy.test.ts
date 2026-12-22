@@ -72,6 +72,22 @@ describe("GET /api/engine/[...path] allowlist", () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "not_found" });
     expect(upstream.engineFetch).not.toHaveBeenCalled();
+    expect(limiter.limitOr429).not.toHaveBeenCalled();
+  });
+
+  it("rate limits allowlisted non-health reads before contacting the engine", async () => {
+    const response = Response.json({ error: "rate_limited" }, { status: 429 });
+    limiter.limitOr429.mockResolvedValueOnce(response);
+    const res = await call(["formats"]);
+    expect(res).toBe(response);
+    expect(limiter.limitOr429).toHaveBeenCalledWith(expect.any(Request), "engineRead");
+    expect(upstream.engineFetch).not.toHaveBeenCalled();
+  });
+
+  it("leaves health outside the read limiter", async () => {
+    upstream.engineFetch.mockResolvedValueOnce(engineReply("{}"));
+    await call(["health"]);
+    expect(limiter.limitOr429).not.toHaveBeenCalled();
   });
 
   it("does not echo the rejected path back in the 404 body", async () => {

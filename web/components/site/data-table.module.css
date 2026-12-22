@@ -1,0 +1,121 @@
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.scroller {
+  overflow-x: auto;
+  border: 1px solid var(--site-rule);
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-rule-strong) var(--surface);
+}
+
+.scroller:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Where scroll-driven animations exist, fade the trailing edge only while there
+   is more table to the right, so the cut edge reads as "scroll for more". */
+@supports (animation-timeline: scroll(self inline)) {
+  .scroller {
+    animation: edge-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  @keyframes edge-fade {
+    0%,
+    95% {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), rgba(0, 0, 0, 0.25));
+    }
+    100% {
+      mask-image: none;
+    }
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--site-text-sm);
+  line-height: 1.45;
+}
+
+.caption {
+  caption-side: top;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--site-rule);
+  text-align: left;
+  font-size: var(--site-text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.table th,
+.table td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--site-rule);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  font-size: var(--site-text-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rowHead {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.table td {
+  color: var(--text-muted);
+}
+
+.table .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.highlight,
+.highlightHead {
+  background: var(--site-accent-tint);
+}
+
+.table thead th.highlightHead {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.table td.highlight {
+  color: var(--text);
+}
+
+.strong,
+.table td.strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.unmatched > * {
+  background: var(--site-unmatched-tint);
+}
+
+.unmatched > .rowHead {
+  color: var(--unmatched);
+}
+
+.footnote {
+  margin-top: 0.75rem;
+  font-size: var(--site-text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}

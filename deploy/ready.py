@@ -3,7 +3,8 @@ import json
 import os
 from urllib.request import Request, urlopen
 
-BASE = "http://127.0.0.1:8765"
+port = int(os.environ.get("OPENBOOKS_INFERENCE_PORT", "8765"))
+BASE = f"http://127.0.0.1:{port}"
 with urlopen(f"{BASE}/readyz", timeout=8):
     pass
 KEY = os.environ.get("OPENBOOKS_ENGINE_KEY", "")

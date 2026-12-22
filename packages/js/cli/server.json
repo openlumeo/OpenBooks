@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.Sagexd08/openbooks-mcp",
+  "name": "io.github.openlumeo/openbooks-mcp",
   "description": "Verify bank statements, settlements and tax documents: proven JSON or a typed refusal.",
   "repository": {
-    "url": "https://github.com/Sagexd08/OpenBooks",
+    "url": "https://github.com/openlumeo/OpenBooks",
     "source": "github",
     "subfolder": "packages/js/cli"
   },
-  "version": "0.2.8",
+  "version": "0.3.3",
   "websiteUrl": "https://books.openlumeo.com/docs/mcp",
   "icons": [
     {
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@lumeo_hq/openbooks",
-      "version": "0.2.8",
+      "version": "0.3.3",
       "runtimeHint": "npx",
       "packageArguments": [
         { "type": "positional", "value": "mcp" }

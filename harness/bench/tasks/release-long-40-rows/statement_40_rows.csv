@@ -1,4 +1,5 @@
 Date,Description,Debit,Credit,Balance
+01/01/2026,Opening Balance,,,5000.00
 01/01/2026,UPI payment,,4908.83,9908.83
 02/01/2026,Card purchase,,5594.25,15503.08
 03/01/2026,Salary credit,3061.45,,12441.63

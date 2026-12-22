@@ -332,7 +332,7 @@ class EasyOcrEngine:
         pw, ph = page_size
         out: list[Word] = []
         for poly, text, conf in reader.readtext(image, paragraph=False):
-            xs, ys = [q[0] / scale for q in poly], [q[1] / scale for q in poly]
+            xs, ys = [float(q[0]) / scale for q in poly], [float(q[1]) / scale for q in poly]
             compact = text.replace(" ", "")
             parts = [compact] if _OCR_AMOUNT.match(compact) else text.split()
             total = sum(len(s) for s in parts) or 1

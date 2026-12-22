@@ -12,7 +12,7 @@ export function GET() {
     "",
     "- [Index](" + publicUrl("/llms.txt") + ")",
     "- [Full documentation](" + publicUrl("/llms-full.txt") + ")",
-    "- [Tools and integrations](" + publicUrl("/tools") + ")",
+    "- [Tools and integrations](" + publicUrl("/get-started") + ")",
     "- [Verification skill](" + publicUrl(verificationSkill.url) + ")",
     "- [Data handling](" + publicUrl("/docs/data-handling") + ")",
     "",

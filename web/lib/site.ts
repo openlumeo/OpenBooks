@@ -7,7 +7,7 @@ export const socialImage = {
   url: "/social-card",
   width: 1200,
   height: 630,
-  alt: "Open Books by Lumeo: Turn your financial statements into verifiable data. Trace each value to its source and check the arithmetic before export.",
+  alt: "Open Books by Lumeo. Financial data, traceable to the source.",
 };
 
 export function pageMetadata({

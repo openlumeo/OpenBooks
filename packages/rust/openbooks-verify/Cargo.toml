@@ -1,0 +1,27 @@
+[package]
+name = "openbooks-verify"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "openbooks_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "openbooks-verify"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+rust_decimal = "1"
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3

@@ -14,7 +14,8 @@ Model Context Protocol (MCP) lets an AI client call tools supplied by another pr
 ## Requirements
 
 - Node.js 20 or newer, for `npx`.
-- Python 3.11 or newer on the same machine. The verification engine is Python, and the npm packages provision it. Python is a current prerequisite of the engine; you do not install the server with pip.
+- Python 3.11 or newer on the same machine. The verification engine is Python; `npx -y @lumeo_hq/openbooks setup` installs it in its own environment in `~/.openbooks`. You do not install the server with pip.
+- The server never runs a Python found in the folder your client has open, such as a project `.venv`, because a cloned repository could put any program there. It uses the environment from `setup`, then the system Python. To use a specific interpreter, start the server with `--python <path>` or set `OPENBOOKS_PYTHON`.
 
 ## Test your client's connection
 
@@ -26,19 +27,21 @@ The setup endpoint confirms connectivity. Install the full server to process fin
 
 <AgentOnboarding />
 
-## 1. Start the server
+## 1. Set up the engine
 
-The server runs on demand, so there is nothing to install globally:
-
-~~~bash
-npx -y -p @lumeo_hq/openbooks openbooks-mcp
-~~~
-
-On first use, ask the agent to run the `doctor` operation. It reports whether the Python engine is available. If it is not, run the engine setup once and then check again:
+Run this once in a terminal. It creates a Python environment in `~/.openbooks`, installs the engine there in seconds and checks it on a built-in sample:
 
 ~~~bash
-npx -y @lumeo_hq/openbooks install-engine --scan
+npx -y @lumeo_hq/openbooks setup
 ~~~
+
+Add `--scan` for scans and photos (OCR and PyTorch, a large download). Then print ready-to-paste settings for your client, with the folder the agent may read:
+
+~~~bash
+npx -y @lumeo_hq/openbooks mcp-config --root ~/statements
+~~~
+
+The server itself runs on demand through `npx`, so there is nothing else to install globally. Ask the agent to run the `doctor` operation first: it reports the engine, runs a self-test and lists any next step.
 
 ## 2. Connect an MCP client
 
@@ -103,7 +106,7 @@ Send these arguments to `execute`. It processes two versions of the sample and r
 ~~~json
 {
   "steps": [
-    { "id": "missing", "operation": "process_sample" },
+    { "id": "conflict", "operation": "process_sample", "arguments": { "opening": "999.00" } },
     { "id": "statement", "operation": "process_sample", "arguments": { "opening": "1000.00" } },
     { "id": "balance", "operation": "records", "arguments": { "from_step": "statement", "collection": "batches" } },
     { "id": "checks", "operation": "records", "arguments": { "from_step": "statement", "collection": "assertions" } }
@@ -111,7 +114,7 @@ Send these arguments to `execute`. It processes two versions of the sample and r
 }
 ~~~
 
-The first step is refused with a `PARSE_ERROR` because the opening balance is missing. The second releases the sample, and the balance record shows the closing amount. Use `records` with `offset` and `limit` to retrieve only the items you need. For evidence, use `prefix` to match a record ID such as `txn-00001.`.
+The first step is refused with a `PARSE_ERROR` because the supplied opening differs from the printed amount. The second releases the sample, and the balance record shows the closing amount. Use `records` with `offset` and `limit` to retrieve only the items you need. For evidence, use `prefix` to match a record ID such as `txn-00001.`.
 
 ### Process a local export
 
@@ -143,7 +146,8 @@ The server also exposes three resources: `openbooks://schema/released` (the rele
 | Symptom | Check |
 | --- | --- |
 | The client cannot start the server | Run `npx -y -p @lumeo_hq/openbooks openbooks-mcp` in a terminal and confirm Node.js 20 or newer with `node --version`. |
-| `doctor` reports the engine is missing | Run `npx -y @lumeo_hq/openbooks install-engine --scan` and confirm Python 3.11 or newer is installed. |
+| `doctor` reports the engine is missing | Run `npx -y @lumeo_hq/openbooks setup` and confirm Python 3.11 or newer is installed. No client restart is needed. |
+| Scans or photos are refused for missing OCR | Run `npx -y @lumeo_hq/openbooks setup --scan`. |
 | The client lists tools but `process_file` is missing | Start the server with `--root` pointing to an existing folder. |
 | `INVALID_PATH` | Pass a path relative to the `--root` folder, such as `january.csv`. |
 | `RESPONSE_LIMIT` | Use `records` with a smaller `limit` instead of `document`. |

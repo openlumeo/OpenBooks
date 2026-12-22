@@ -211,3 +211,46 @@ def test_storage_endpoint_requires_https(monkeypatch, endpoint):
     monkeypatch.setenv("OPENBOOKS_STORAGE_ENDPOINT", endpoint)
     with pytest.raises(RuntimeError, match="HTTPS URL"):
         retention._storage_endpoint()
+
+
+@pytest.mark.parametrize("bad_key", ["", "not-base64!", base64.b64encode(b"a" * 31).decode(), base64.b64encode(b"a" * 33).decode()])
+def test_encryption_key_rejects_malformed_or_wrong_length_keys(monkeypatch, bad_key):
+    monkeypatch.setenv("OPENBOOKS_RETENTION_ENCRYPTION_KEY", bad_key)
+    with pytest.raises(RuntimeError, match="base64-encoded 32-byte key"):
+        retention._encryption_key()
+
+
+def test_decryption_keys_rejects_mismatched_key_id_or_bad_json(monkeypatch):
+    current = bytes(range(32))
+    old = bytes(reversed(range(32)))
+    monkeypatch.setenv("OPENBOOKS_RETENTION_ENCRYPTION_KEY", base64.b64encode(current).decode())
+    for raw in [
+        "not json",
+        "[]",
+        json.dumps({"abcd": base64.b64encode(old).decode()}),
+        json.dumps({"0" * 32: base64.b64encode(old).decode()}),
+        json.dumps({hashlib.sha256(old).digest()[:retention._KEY_ID_BYTES].hex(): "not-base64!"}),
+        json.dumps({hashlib.sha256(old).digest()[:retention._KEY_ID_BYTES].hex(): base64.b64encode(b"x" * 31).decode()}),
+    ]:
+        monkeypatch.setenv("OPENBOOKS_RETENTION_DECRYPTION_KEYS", raw)
+        with pytest.raises(RuntimeError, match="OPENBOOKS_RETENTION_DECRYPTION_KEYS"):
+            retention._decryption_keys()
+
+
+def test_retrieve_original_fails_when_rotated_key_missing(tmp_path, monkeypatch):
+    current_key = bytes(range(32))
+    retired_key = bytes(reversed(range(32)))
+    nonce = bytes(range(12))
+    header = retention._MAGIC + hashlib.sha256(retired_key).digest()[:retention._KEY_ID_BYTES] + nonce
+    encryptor = Cipher(algorithms.AES(retired_key), modes.GCM(nonce)).encryptor()
+    encryptor.authenticate_additional_data(header)
+    encrypted = header + encryptor.update(b"old statement") + encryptor.finalize() + encryptor.tag
+    monkeypatch.setenv("OPENBOOKS_RETENTION_ENCRYPTION_KEY", base64.b64encode(current_key).decode())
+    monkeypatch.setenv("OPENBOOKS_RETENTION_DECRYPTION_KEYS", "")
+    monkeypatch.setenv("OPENBOOKS_STORAGE_BUCKET", "private-originals")
+    monkeypatch.setattr(retention, "_services", lambda: (Database(one=("old.pdf",)), SimpleNamespace(
+        download_file=lambda _bucket, _key, filename: Path(filename).write_bytes(encrypted),
+        close=lambda: None,
+    )))
+    with pytest.raises(ValueError, match="unknown retention encryption key"):
+        retention.retrieve_original("owner-hash", "e" * 32)

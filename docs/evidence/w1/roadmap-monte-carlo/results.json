@@ -1,0 +1,483 @@
+{
+  "runs": 10000,
+  "seed": 20261220,
+  "horizons_lane_hours": {
+    "now_3h_swarm": 15,
+    "week": 100,
+    "month": 400
+  },
+  "best_by_week_mean": "value_density",
+  "strategies": {
+    "brief_order": {
+      "now_3h_swarm": {
+        "mean": 64.4,
+        "p10": 38.0,
+        "p50": 46.9,
+        "p90": 121.1,
+        "win_pct": 2.5
+      },
+      "week": {
+        "mean": 222.4,
+        "p10": 171.0,
+        "p50": 238.6,
+        "p90": 257.7,
+        "win_pct": 0.1
+      },
+      "month": {
+        "mean": 331.4,
+        "p10": 245.2,
+        "p50": 321.8,
+        "p90": 423.2,
+        "win_pct": 0.3
+      }
+    },
+    "gate_first": {
+      "now_3h_swarm": {
+        "mean": 142.2,
+        "p10": 115.9,
+        "p50": 133.8,
+        "p90": 202.9,
+        "win_pct": 49.0
+      },
+      "week": {
+        "mean": 348.3,
+        "p10": 248.4,
+        "p50": 346.5,
+        "p90": 432.2,
+        "win_pct": 1.1
+      },
+      "month": {
+        "mean": 611.9,
+        "p10": 475.5,
+        "p50": 617.8,
+        "p90": 740.8,
+        "win_pct": 9.7
+      }
+    },
+    "libs_first": {
+      "now_3h_swarm": {
+        "mean": 0.0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "win_pct": 0.0
+      },
+      "week": {
+        "mean": 28.0,
+        "p10": -5,
+        "p50": 16.9,
+        "p90": 65.2,
+        "win_pct": 0.0
+      },
+      "month": {
+        "mean": 310.8,
+        "p10": 218.5,
+        "p50": 311.7,
+        "p90": 395.3,
+        "win_pct": 0.2
+      }
+    },
+    "value_density": {
+      "now_3h_swarm": {
+        "mean": 156.0,
+        "p10": 119.0,
+        "p50": 169.4,
+        "p90": 185.8,
+        "win_pct": 69.0
+      },
+      "week": {
+        "mean": 409.9,
+        "p10": 305.4,
+        "p50": 412.0,
+        "p90": 499.5,
+        "win_pct": 98.8
+      },
+      "month": {
+        "mean": 652.1,
+        "p10": 527.1,
+        "p50": 658.3,
+        "p90": 769.2,
+        "win_pct": 89.8
+      }
+    },
+    "hybrid_gate_then_density": {
+      "now_3h_swarm": {
+        "mean": 142.7,
+        "p10": 116.1,
+        "p50": 133.9,
+        "p90": 203.5,
+        "win_pct": 50.0
+      },
+      "week": {
+        "mean": 409.9,
+        "p10": 305.4,
+        "p50": 412.0,
+        "p90": 499.5,
+        "win_pct": 98.8
+      },
+      "month": {
+        "mean": 652.1,
+        "p10": 527.1,
+        "p50": 658.3,
+        "p90": 769.2,
+        "win_pct": 89.8
+      }
+    }
+  },
+  "oracle_upper_bound_mean": {
+    "now_3h_swarm": 167.2,
+    "week": 443.7,
+    "month": 687.2
+  },
+  "plan_value_density": [
+    {
+      "item": "license_and_docs_fix",
+      "expected_hours": 2.7,
+      "cumulative_hours": 2.7,
+      "expected_value": 70.8,
+      "density": 26.55,
+      "top8_pct": 97.8,
+      "bucket": "now_3h_swarm",
+      "source": "evidence: Section 11 claims 8 and 9 failed"
+    },
+    {
+      "item": "mcp_smoke_run",
+      "expected_hours": 4.0,
+      "cumulative_hours": 6.7,
+      "expected_value": 54.4,
+      "density": 13.6,
+      "top8_pct": 95.0,
+      "bucket": "now_3h_swarm",
+      "source": "evidence: Section 11 claim 7 is a gap"
+    },
+    {
+      "item": "web_build_and_deploy",
+      "expected_hours": 6.3,
+      "cumulative_hours": 13.0,
+      "expected_value": 40.6,
+      "density": 6.41,
+      "top8_pct": 89.8,
+      "bucket": "now_3h_swarm",
+      "source": "evidence: build fails on pnpm symlinks, passes hoisted"
+    },
+    {
+      "item": "native_csv_npm",
+      "expected_hours": 10.7,
+      "cumulative_hours": 23.7,
+      "expected_value": 58.5,
+      "density": 5.49,
+      "top8_pct": 84.5,
+      "bucket": "week",
+      "source": "evidence: crate covers 2 of 11 layouts, parity 12/12 and 500/500"
+    },
+    {
+      "item": "atomic_batch",
+      "expected_hours": 12.7,
+      "cumulative_hours": 36.3,
+      "expected_value": 64.0,
+      "density": 5.06,
+      "top8_pct": 75.6,
+      "bucket": "week",
+      "source": "evidence: Section 11 claim 6 failed, cli.py writes partial output"
+    },
+    {
+      "item": "retention_audit",
+      "expected_hours": 7.7,
+      "cumulative_hours": 44.0,
+      "expected_value": 24.7,
+      "density": 3.23,
+      "top8_pct": 94.0,
+      "bucket": "week",
+      "source": "assumption"
+    },
+    {
+      "item": "row_links",
+      "expected_hours": 26.0,
+      "cumulative_hours": 70.0,
+      "expected_value": 65.2,
+      "density": 2.51,
+      "top8_pct": 67.5,
+      "bucket": "week",
+      "source": "evidence: Section 11 claim 3 failed, MT940 entries have no page or row"
+    },
+    {
+      "item": "pyxirr_financial",
+      "expected_hours": 16.0,
+      "cumulative_hours": 86.0,
+      "expected_value": 33.5,
+      "density": 2.09,
+      "top8_pct": 72.1,
+      "bucket": "week",
+      "source": "assumption, XIRR is a solver so exactness fit is low"
+    },
+    {
+      "item": "reconkit_native",
+      "expected_hours": 27.3,
+      "cumulative_hours": 113.3,
+      "expected_value": 47.4,
+      "density": 1.73,
+      "top8_pct": 57.1,
+      "bucket": "month",
+      "source": "assumption"
+    },
+    {
+      "item": "tieout_multi_match",
+      "expected_hours": 38.3,
+      "cumulative_hours": 151.7,
+      "expected_value": 44.6,
+      "density": 1.16,
+      "top8_pct": 29.2,
+      "bucket": "month",
+      "source": "assumption"
+    },
+    {
+      "item": "formualizer_spreadsheet",
+      "expected_hours": 50.0,
+      "cumulative_hours": 201.7,
+      "expected_value": 46.5,
+      "density": 0.93,
+      "top8_pct": 14.5,
+      "bucket": "month",
+      "source": "assumption"
+    },
+    {
+      "item": "ortools_reconciliation",
+      "expected_hours": 65.0,
+      "cumulative_hours": 266.7,
+      "expected_value": 58.0,
+      "density": 0.89,
+      "top8_pct": 14.3,
+      "bucket": "month",
+      "source": "assumption"
+    },
+    {
+      "item": "splink_matching",
+      "expected_hours": 50.0,
+      "cumulative_hours": 316.7,
+      "expected_value": 36.0,
+      "density": 0.72,
+      "top8_pct": 6.5,
+      "bucket": "month",
+      "source": "assumption"
+    },
+    {
+      "item": "tacle_formula_discovery",
+      "expected_hours": 86.7,
+      "cumulative_hours": 403.3,
+      "expected_value": 36.6,
+      "density": 0.42,
+      "top8_pct": 1.4,
+      "bucket": "later",
+      "source": "assumption, license unverified"
+    },
+    {
+      "item": "ironcalc_spreadsheet_ui",
+      "expected_hours": 76.7,
+      "cumulative_hours": 480.0,
+      "expected_value": 26.2,
+      "density": 0.34,
+      "top8_pct": 0.3,
+      "bucket": "later",
+      "source": "assumption"
+    },
+    {
+      "item": "arelle_xbrl",
+      "expected_hours": 110.0,
+      "cumulative_hours": 590.0,
+      "expected_value": 27.6,
+      "density": 0.25,
+      "top8_pct": 0.1,
+      "bucket": "later",
+      "source": "assumption"
+    },
+    {
+      "item": "byo_erp_tally_sap",
+      "expected_hours": 213.3,
+      "cumulative_hours": 803.3,
+      "expected_value": 47.7,
+      "density": 0.22,
+      "top8_pct": 0.1,
+      "bucket": "later",
+      "source": "assumption"
+    },
+    {
+      "item": "cloud_erp_qbo_xero_zoho",
+      "expected_hours": 160.0,
+      "cumulative_hours": 963.3,
+      "expected_value": 44.4,
+      "density": 0.28,
+      "top8_pct": 0.1,
+      "bucket": "later",
+      "source": "assumption"
+    },
+    {
+      "item": "full_native_port_pdf_ocr",
+      "expected_hours": 466.7,
+      "cumulative_hours": 1430.0,
+      "expected_value": 44.2,
+      "density": 0.09,
+      "top8_pct": 0.0,
+      "bucket": "later",
+      "source": "assumption, 9 of 11 layouts remain unported"
+    }
+  ],
+  "top_drivers_for_best": [
+    {
+      "item": "row_links",
+      "variable": "hours",
+      "rank_corr": -0.163
+    },
+    {
+      "item": "native_csv_npm",
+      "variable": "value",
+      "rank_corr": 0.107
+    },
+    {
+      "item": "atomic_batch",
+      "variable": "hours",
+      "rank_corr": -0.1
+    },
+    {
+      "item": "license_and_docs_fix",
+      "variable": "value",
+      "rank_corr": 0.099
+    },
+    {
+      "item": "pyxirr_financial",
+      "variable": "hours",
+      "rank_corr": -0.088
+    },
+    {
+      "item": "reconkit_native",
+      "variable": "hours",
+      "rank_corr": -0.078
+    },
+    {
+      "item": "native_csv_npm",
+      "variable": "hours",
+      "rank_corr": -0.076
+    },
+    {
+      "item": "pyxirr_financial",
+      "variable": "value",
+      "rank_corr": 0.074
+    },
+    {
+      "item": "retention_audit",
+      "variable": "value",
+      "rank_corr": 0.071
+    },
+    {
+      "item": "atomic_batch",
+      "variable": "value",
+      "rank_corr": 0.062
+    }
+  ],
+  "strategy_orders": {
+    "brief_order": [
+      "web_build_and_deploy",
+      "native_csv_npm",
+      "mcp_smoke_run",
+      "license_and_docs_fix",
+      "byo_erp_tally_sap",
+      "cloud_erp_qbo_xero_zoho",
+      "retention_audit",
+      "tacle_formula_discovery",
+      "ortools_reconciliation",
+      "formualizer_spreadsheet",
+      "tieout_multi_match",
+      "splink_matching",
+      "reconkit_native",
+      "pyxirr_financial",
+      "ironcalc_spreadsheet_ui",
+      "arelle_xbrl",
+      "atomic_batch",
+      "row_links",
+      "full_native_port_pdf_ocr"
+    ],
+    "gate_first": [
+      "license_and_docs_fix",
+      "mcp_smoke_run",
+      "native_csv_npm",
+      "atomic_batch",
+      "row_links",
+      "web_build_and_deploy",
+      "tacle_formula_discovery",
+      "ortools_reconciliation",
+      "formualizer_spreadsheet",
+      "tieout_multi_match",
+      "splink_matching",
+      "reconkit_native",
+      "pyxirr_financial",
+      "ironcalc_spreadsheet_ui",
+      "arelle_xbrl",
+      "full_native_port_pdf_ocr",
+      "byo_erp_tally_sap",
+      "cloud_erp_qbo_xero_zoho",
+      "retention_audit"
+    ],
+    "libs_first": [
+      "tacle_formula_discovery",
+      "ortools_reconciliation",
+      "formualizer_spreadsheet",
+      "tieout_multi_match",
+      "splink_matching",
+      "reconkit_native",
+      "pyxirr_financial",
+      "ironcalc_spreadsheet_ui",
+      "arelle_xbrl",
+      "native_csv_npm",
+      "license_and_docs_fix",
+      "mcp_smoke_run",
+      "web_build_and_deploy",
+      "atomic_batch",
+      "row_links",
+      "full_native_port_pdf_ocr",
+      "byo_erp_tally_sap",
+      "cloud_erp_qbo_xero_zoho",
+      "retention_audit"
+    ],
+    "value_density": [
+      "license_and_docs_fix",
+      "mcp_smoke_run",
+      "web_build_and_deploy",
+      "native_csv_npm",
+      "atomic_batch",
+      "retention_audit",
+      "row_links",
+      "pyxirr_financial",
+      "reconkit_native",
+      "tieout_multi_match",
+      "formualizer_spreadsheet",
+      "ortools_reconciliation",
+      "splink_matching",
+      "tacle_formula_discovery",
+      "ironcalc_spreadsheet_ui",
+      "arelle_xbrl",
+      "byo_erp_tally_sap",
+      "cloud_erp_qbo_xero_zoho",
+      "full_native_port_pdf_ocr"
+    ],
+    "hybrid_gate_then_density": [
+      "license_and_docs_fix",
+      "mcp_smoke_run",
+      "native_csv_npm",
+      "web_build_and_deploy",
+      "atomic_batch",
+      "retention_audit",
+      "row_links",
+      "pyxirr_financial",
+      "reconkit_native",
+      "tieout_multi_match",
+      "formualizer_spreadsheet",
+      "ortools_reconciliation",
+      "splink_matching",
+      "tacle_formula_discovery",
+      "ironcalc_spreadsheet_ui",
+      "arelle_xbrl",
+      "byo_erp_tally_sap",
+      "cloud_erp_qbo_xero_zoho",
+      "full_native_port_pdf_ocr"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+from tempfile import TemporaryDirectory
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -76,7 +77,7 @@ def _missing_files(files: list[str]) -> list[str]:
 def engine_info() -> dict:
     reg = default_registry()
     return {"name": "openbooks", "version": __version__, "schema_version": SCHEMA_VERSION, "layout_api": LAYOUT_API_VERSION,
-            "max_local_file_bytes": MAX_LOCAL_BYTES,
+            "max_local_file_bytes": MAX_LOCAL_BYTES, "atomic_batches": True,
             "python": sys.version.split()[0], "layouts": sorted(reg.installed_layouts()),
             "known_layouts": [{"id": s.id, "distribution": s.distribution} for s in [*KNOWN_LAYOUTS, *KNOWN_SNIFFERS]],
             "frontends": sorted(n for n in ("document",) if _has_frontend(reg, n)), "linker": reg.linker() is not None}
@@ -96,22 +97,29 @@ def _run(ap: argparse.ArgumentParser, a: argparse.Namespace) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     p = _params(ap, a)
-    rc = EXIT_OK
-    for f in a.files:
-        doc = process(f, p, strict=True, max_bytes=MAX_LOCAL_BYTES if a.large_local else MAX_BYTES)
-        sha = doc["file"]["sha256"] if doc["status"] == "ok" else doc["error"]["file_sha256"]
-        target = out / f"{sha}.json"
-        write_atomic(target, dumps(doc))
-        err = doc.get("error", {})
+    rows = []
+    with TemporaryDirectory(dir=out) as staging:
+        for f in a.files:
+            doc = process(f, p, strict=True, max_bytes=MAX_LOCAL_BYTES if a.large_local else MAX_BYTES)
+            err = doc.get("error", {})
+            sha = doc["file"]["sha256"] if doc["status"] == "ok" else err["file_sha256"]
+            target = out / f"{sha}.json"
+            write_atomic(Path(staging) / target.name, dumps(doc))
+            rows.append((Path(f).name, doc["status"], err, target))
+        rc = EXIT_REFUSED if any(status != "ok" for _, status, _, _ in rows) else EXIT_OK
+        publish = rc == EXIT_OK or len(rows) == 1
+        if publish:
+            for staged in Path(staging).iterdir():
+                staged.replace(out / staged.name)
+    for name, status, err, target in rows:
         if a.machine:
-            line = {"file": Path(f).name, "status": doc["status"], "code": err.get("code"), "output": str(target)}
+            line = {"file": name, "status": status, "code": err.get("code"), "output": str(target) if publish else None}
             if err.get("internal"):
                 line["internal"] = True
             sys.stdout.write(json.dumps(line, sort_keys=True) + "\n")
         else:
-            sys.stdout.write(f"{Path(f).name}: {doc['status']} {err.get('code', '')} -> {target.name}\n")
-        if doc["status"] != "ok":
-            rc = EXIT_REFUSED
+            result = target.name if publish else "batch withheld"
+            sys.stdout.write(f"{name}: {status} {err.get('code', '')} -> {result}\n")
     if a.machine:
         sys.stdout.write(json.dumps({"engine": engine_info()}, sort_keys=True) + "\n")
     return rc
@@ -155,10 +163,11 @@ def _build_parser() -> tuple[argparse.ArgumentParser, dict]:
     sub.add_parser("engine-info", help="print the engine version, contract version and installed layouts as JSON")
     ex = sub.add_parser("export", help="export a re-verified openbooks.v1 document")
     ex.add_argument("doc", help="an openbooks.v1 JSON document written by `run`")
-    ex.add_argument("--format", choices=("md", "csv", "xlsx", "docx", "pptx", "ods", "sap", "tally"), required=True)
+    ex.add_argument("--format", choices=("json", "xlsx", "docx", "pptx", "ods", "sap", "tally"), default="json",
+                    help="json (default) or an Office format; Excel, Word and PowerPoint always use LUMEO Office")
     ex.add_argument("--bank-ledger")
     ex.add_argument("--clearing-ledger")
-    ex.add_argument("--office-engine", choices=("lumeo",), help="use LUMEO Office for Excel; Word and PowerPoint use it automatically")
+    ex.add_argument("--office-engine", choices=("lumeo",), help="accepted for compatibility; Excel, Word and PowerPoint always use LUMEO Office")
     ex.add_argument("--out", required=True)
     ex.add_argument("--source", help="the original statement; export only if it reproduces the document exactly")
     ex.add_argument("--trust-document", action="store_true", help="export without checking the original statement")

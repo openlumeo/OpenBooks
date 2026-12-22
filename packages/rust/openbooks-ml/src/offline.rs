@@ -571,6 +571,9 @@ fn validate_gate_metrics(metrics: &Value, label: &str) -> Result<(), String> {
             .get("by_role")
             .and_then(Value::as_object)
             .ok_or_else(|| format!("{label} invalid {split}.by_role"))?;
+        if roles.len() != ROLES.len() || ROLES.iter().any(|role| !roles.contains_key(*role)) {
+            return Err(format!("{label} invalid {split}.by_role labels"));
+        }
         let mut support_sum = 0_u64;
         let mut amount_support = 0_u64;
         let mut actual_singletons = 0_u64;
@@ -708,6 +711,17 @@ mod tests {
                 .iter()
                 .any(|f| f.contains("split_sha256 differs"))
         );
+    }
+
+    #[test]
+    fn promotion_gate_rejects_unknown_role_metrics() {
+        let metrics = evaluate(&logits()).unwrap();
+        let clean = json!({"int8_shipped": {"test": metrics, "shifted": metrics}});
+        let mut extra_role = clean.clone();
+        extra_role["int8_shipped"]["test"]["by_role"]["surprise"] = json!({"tokens": 0});
+        assert!(gate_candidate(&extra_role, &clean)
+            .unwrap_err()
+            .contains("by_role labels"));
     }
 
     #[test]

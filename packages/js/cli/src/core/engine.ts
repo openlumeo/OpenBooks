@@ -6,6 +6,7 @@ import { basename, join, resolve } from "node:path";
 import { engineCommand, findEngine, type DiscoverOptions, type Engine } from "./discover.js";
 import { EngineError } from "./errors.js";
 import type { OpenBooksDocument, OpenBooksRefusal } from "./generated/openbooks.js";
+import { nativeBinary } from "./native.js";
 import { checkAborted, run, validateTimeout } from "./spawn.js";
 import { validateDocument, validateRefusal } from "./validate.js";
 
@@ -26,6 +27,7 @@ export interface RunOptions extends DiscoverOptions, DocumentOptions {
   maxDocumentBytes?: number;
   maxInputBytes?: number;
   accept?: readonly string[];
+  native?: string | readonly string[] | false;
 }
 
 export interface RunJob {
@@ -61,6 +63,7 @@ const DEFAULT_INPUT_BYTES = 2 * 1024 * 1024 * 1024;
 const MAX_LOCAL_INPUT_BYTES = 2 * DEFAULT_INPUT_BYTES;
 const MAX_ERROR_TAIL_LINES = 6;
 const MAX_ERROR_TAIL_CHARS = 2000;
+const NATIVE_NOT_PORTED_EXIT = 5;
 const DOCUMENT_OPTIONS = ["currency", "opening", "account", "allowDerivedOpening", "dateOrder", "ocr", "model"] as const;
 
 function isMachineLine(value: unknown): value is MachineLine {
@@ -149,7 +152,8 @@ export function parseMachineLines(stdout: string): MachineLine[] {
 export async function runFiles(files: readonly string[], opts: RunOptions = {}): Promise<RunResult[]> {
   if (files.length === 0) return [];
   checkAborted(opts.signal);
-  const runFlags = flags(opts);
+  const pythonFlags = flags(opts);
+  const nativeFlags = flags({ ...opts, model: false, ocr: true });
   const timeoutMs = opts.runTimeoutMs ?? DEFAULT_RUN_TIMEOUT_MS;
   validateTimeout(timeoutMs, "runTimeoutMs");
   const maxDocument = opts.maxDocumentBytes ?? DEFAULT_DOCUMENT_BYTES;
@@ -160,27 +164,103 @@ export async function runFiles(files: readonly string[], opts: RunOptions = {}):
   if (!Number.isSafeInteger(maxInput) || maxInput < 1 || maxInput > MAX_LOCAL_INPUT_BYTES) {
     throw new EngineError("input", `maxInputBytes must be between 1 and ${MAX_LOCAL_INPUT_BYTES}`);
   }
-  const batches = splitBatches(await readInputs(files, maxInput, opts.signal));
-  checkAborted(opts.signal);
-  const engine = await discoverForRun(opts);
-  if (maxInput > DEFAULT_INPUT_BYTES && engine.info.max_local_file_bytes === MAX_LOCAL_INPUT_BYTES) {
-    runFlags.push("--large-local");
-  }
+  const inputs = await readInputs(files, maxInput, opts.signal);
   checkAborted(opts.signal);
   const deadline = performance.now() + timeoutMs;
-  const results: RunResult[] = [];
-  for (const inputs of batches) {
-    checkAborted(opts.signal);
-    const dir = await mkdtemp(resolve(tmpdir(), "openbooks-"));
-    try {
-      const remaining = Math.ceil(deadline - performance.now());
-      if (remaining < 1) throw new EngineError("timeout", `the engine did not finish within ${timeoutMs} ms`);
-      results.push(...await runBatch(engine, dir, inputs, runFlags, opts, remaining, maxDocument));
-    } finally {
-      await rm(dir, { recursive: true, force: true });
+  const native = nativeCommand(opts);
+  const results: RunResult[] = new Array<RunResult>(inputs.length);
+  let pending = inputs.map((_, index) => index);
+  if (native !== undefined) {
+    pending = [];
+    for (const [index, input] of inputs.entries()) {
+      checkAborted(opts.signal);
+      const result = await runNative(native, input, nativeFlags, opts, remainingMs(deadline, timeoutMs));
+      if (result === undefined) pending.push(index);
+      else results[index] = result;
     }
   }
+  if (pending.length > 0) {
+    const rest = await runPython(pending.map((index) => inputs[index]!), opts, {
+      flags: pythonFlags, timeoutMs, maxDocument, maxInput, deadline, nativeTried: native !== undefined,
+    });
+    pending.forEach((index, k) => { results[index] = rest[k]!; });
+  }
   return results;
+}
+
+function nativeCommand(opts: RunOptions): string[] | undefined {
+  if (opts.native === false) return undefined;
+  if (opts.native !== undefined) return typeof opts.native === "string" ? [opts.native] : [...opts.native];
+  if (opts.python || process.env.OPENBOOKS_PYTHON) return undefined;
+  const binary = nativeBinary();
+  return binary === undefined ? undefined : [binary];
+}
+
+function remainingMs(deadline: number, timeoutMs: number): number {
+  const remaining = Math.ceil(deadline - performance.now());
+  if (remaining < 1) throw new EngineError("timeout", `the engine did not finish within ${timeoutMs} ms`);
+  return remaining;
+}
+
+function errorCode(doc: unknown): string {
+  const code = (doc as { error?: { code?: unknown } } | null)?.error?.code;
+  return typeof code === "string" ? code : "";
+}
+
+async function runNative(
+  command: readonly string[], input: Input, args: readonly string[], opts: RunOptions, timeoutMs: number,
+): Promise<RunResult | undefined> {
+  let r;
+  try {
+    r = await run([...command, input.path, ...args], { timeoutMs, signal: opts.signal, maxBytes: opts.maxOutputBytes, isolated: true });
+  } catch (cause) {
+    if (cause instanceof EngineError) throw cause;
+    throw new EngineError("engine_fault", `could not start the native engine: ${(cause as Error).message}`, undefined, { cause });
+  }
+  if (r.code === NATIVE_NOT_PORTED_EXIT) return undefined;
+  if (r.code !== 0 && r.code !== 1) {
+    throw new EngineError("engine_fault", `the native engine failed (exit ${r.code ?? r.signal}): ${lastLines(r.stderr) || "no message"}`,
+      "run: openbooks doctor");
+  }
+  const name = basename(input.path);
+  let doc: unknown;
+  try { doc = JSON.parse(r.stdout); } catch (cause) {
+    throw new EngineError("bad_output", `the native engine printed something that is not JSON for ${name}`, undefined, { cause });
+  }
+  const line: MachineLine = r.code === 0
+    ? { file: name, status: "ok", code: null, output: "" }
+    : { file: name, status: "refused", code: errorCode(doc), output: "" };
+  return verifyLine(line, doc, input.sha, name, opts);
+}
+
+async function inTempDir<T>(work: (dir: string) => Promise<T>): Promise<T> {
+  const dir = await mkdtemp(resolve(tmpdir(), "openbooks-"));
+  try { return await work(dir); } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+const MISSING_MODEL = /^(Cannot load the model checkpoint|--model needs (PyTorch|the model assets))/;
+
+export function isMissingModelRefusal(message: string): boolean {
+  return MISSING_MODEL.test(message);
+}
+
+/**
+ * The model cross-check is on by default, but a base engine (installed without the `scan` extra) has no PyTorch.
+ * When the caller did not ask for the model and the engine refused only because it is missing, run those files again
+ * without it: the release still has to prove its own arithmetic, so dropping an optional cross-check is safe.
+ */
+async function withoutMissingModel(
+  batch: RunResult[], inputs: Input[], runFlags: string[], opts: RunOptions, deadline: number, timeoutMs: number,
+  rerun: (inputs: Input[], flags: string[], timeoutMs: number) => Promise<RunResult[]>,
+): Promise<RunResult[]> {
+  if (opts.model !== undefined) return batch;
+  const retry = batch.flatMap((r, i) => (r.kind === "refused" && r.code === "UNSUPPORTED_INPUT" && isMissingModelRefusal(r.message) ? [i] : []));
+  if (retry.length === 0) return batch;
+  const remaining = remainingMs(deadline, timeoutMs);
+  const again = await rerun(retry.map((i) => inputs[i]!), runFlags.filter((f) => f !== "--model"), remaining);
+  const merged = [...batch];
+  retry.forEach((index, k) => { merged[index] = again[k]!; });
+  return merged;
 }
 
 export async function* runJobs(jobs: Iterable<RunJob> | AsyncIterable<RunJob>, opts: RunOptions = {}): AsyncGenerator<RunResult> {
@@ -209,13 +289,55 @@ async function discoverForRun(opts: RunOptions): Promise<Engine> {
   }
 }
 
+interface PythonPlan {
+  flags: string[];
+  timeoutMs: number;
+  maxDocument: number;
+  maxInput: number;
+  deadline: number;
+  nativeTried: boolean;
+}
+
+async function runPython(inputs: Input[], opts: RunOptions, plan: PythonPlan): Promise<RunResult[]> {
+  let engine: Engine;
+  try {
+    engine = await discoverForRun(opts);
+  } catch (cause) {
+    if (plan.nativeTried && cause instanceof EngineError && (cause.kind === "python_not_found" || cause.kind === "engine_not_installed")) {
+      const names = inputs.map((input) => basename(input.path)).join(", ");
+      throw new EngineError("not_ported",
+        `the native engine reads bank CSV only, and ${names} needs the Python engine, which is not set up here: ${cause.message}`,
+        cause.hint);
+    }
+    throw cause;
+  }
+  const runFlags = [...plan.flags];
+  if (plan.maxInput > DEFAULT_INPUT_BYTES && engine.info.max_local_file_bytes === MAX_LOCAL_INPUT_BYTES) {
+    runFlags.push("--large-local");
+  }
+  const results: RunResult[] = [];
+  for (const batch of engine.info.atomic_batches ? inputs.map(input => [input]) : splitBatches(inputs)) {
+    checkAborted(opts.signal);
+    const dir = await mkdtemp(resolve(tmpdir(), "openbooks-"));
+    try {
+      const remaining = remainingMs(plan.deadline, plan.timeoutMs);
+      const batchResults = await runBatch(engine, dir, batch, runFlags, opts, remaining, plan.maxDocument);
+      results.push(...await withoutMissingModel(batchResults, batch, runFlags, opts, plan.deadline, plan.timeoutMs,
+        (retryInputs, retryFlags, left) => inTempDir((retryDir) => runBatch(engine, retryDir, retryInputs, retryFlags, opts, left, plan.maxDocument))));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+  return results;
+}
+
 async function runBatch(
   engine: Engine, dir: string, inputs: Input[], flags: string[], opts: RunOptions, timeoutMs: number, maxDocument: number,
 ): Promise<RunResult[]> {
   const argv = [...engineCommand(engine), "run", "--machine", "--out", dir, ...flags, ...inputs.map((input) => input.path)];
   let r;
   try {
-    r = await run(argv, { timeoutMs, signal: opts.signal, maxBytes: opts.maxOutputBytes });
+    r = await run(argv, { timeoutMs, signal: opts.signal, maxBytes: opts.maxOutputBytes, isolated: true });
   } catch (cause) {
     if (cause instanceof EngineError) throw cause;
     throw new EngineError("engine_fault", `could not start the engine: ${(cause as Error).message}`, undefined, { cause });
@@ -247,23 +369,27 @@ async function runBatch(
       if (cause instanceof EngineError) throw cause;
       throw new EngineError("bad_output", `could not read the engine's output for ${name}`, undefined, { cause });
     }
-    if (line.status === "ok") {
-      checkDocument(doc, validateDocument);
-      if (doc.file.sha256 !== sha || doc.file.name !== name) {
-        throw new EngineError("bad_output", `the released document for ${name} does not match that input file`);
-      }
-      if (!doc.assertions.every((assertion) => assertion.passed) || !doc.assertions.some((assertion) => assertion.independent)) {
-        throw new EngineError("bad_output", `the released document for ${name} has incomplete assertions`);
-      }
-    } else {
-      checkDocument(doc, validateRefusal);
-      if (doc.error.file_sha256 !== sha || doc.error.code !== line.code || Boolean(doc.error.internal) !== Boolean(line.internal)) {
-        throw new EngineError("bad_output", `the refusal for ${name} does not match the input file or reported result`);
-      }
-    }
-    results.push(toResult(line, doc, sha, opts.accept));
+    results.push(verifyLine(line, doc, sha, name, opts));
   }
   return results;
+}
+
+function verifyLine(line: MachineLine, doc: unknown, sha: string, name: string, opts: RunOptions): RunResult {
+  if (line.status === "ok") {
+    checkDocument(doc, validateDocument);
+    if (doc.file.sha256 !== sha || doc.file.name !== name) {
+      throw new EngineError("bad_output", `the released document for ${name} does not match that input file`);
+    }
+    if (!doc.assertions.every((assertion) => assertion.passed) || !doc.assertions.some((assertion) => assertion.independent)) {
+      throw new EngineError("bad_output", `the released document for ${name} has incomplete assertions`);
+    }
+  } else {
+    checkDocument(doc, validateRefusal);
+    if (doc.error.file_sha256 !== sha || doc.error.code !== line.code || Boolean(doc.error.internal) !== Boolean(line.internal)) {
+      throw new EngineError("bad_output", `the refusal for ${name} does not match the input file or reported result`);
+    }
+  }
+  return toResult(line, doc, sha, opts.accept);
 }
 
 async function readDocument(path: string, limit: number, signal?: AbortSignal): Promise<unknown> {

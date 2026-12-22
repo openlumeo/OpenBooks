@@ -1,6 +1,6 @@
 {
   "name": "@lumeo_hq/openbooks",
-  "version": "0.2.9",
+  "version": "0.3.3",
   "description": "Open Books: verify bank statements, settlements and tax documents and get one proven JSON per file, or a typed refusal. One package with the CLI, the typed library and the MCP server for AI agents.",
   "keywords": [
     "bank-statement",
@@ -13,20 +13,29 @@
     "ai-agents",
     "accounting",
     "openbooks",
-    "lumeo"
+    "lumeo",
+    "bank-statement-parser",
+    "mt940",
+    "camt053",
+    "ofx",
+    "form-26as",
+    "mcp-server"
   ],
   "homepage": "https://books.openlumeo.com",
   "bugs": {
-    "url": "https://github.com/Sagexd08/openbooks-js/issues"
+    "url": "https://github.com/openlumeo/openbooks-js/issues"
   },
   "author": "Lumeo",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sagexd08/openbooks-js.git",
+    "url": "git+https://github.com/openlumeo/openbooks-js.git",
     "directory": "cli"
   },
-  "mcpName": "io.github.Sagexd08/openbooks-mcp",
+  "mcpName": "io.github.openlumeo/openbooks-mcp",
+  "openbooks": {
+    "engine": "0.2"
+  },
   "type": "module",
   "bin": {
     "openbooks": "./dist/cli.js",
@@ -69,7 +78,6 @@
   "files": [
     "dist",
     "schema",
-    "scripts/postinstall.mjs",
     "README.md",
     "MCP.md"
   ],
@@ -78,7 +86,6 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "postinstall": "node scripts/postinstall.mjs",
     "test": "vitest run",
     "gen:workspace": "node scripts/gen-workspace.mjs",
     "sync-schema": "python ../../../scripts/sync_schemas.py",
@@ -90,6 +97,13 @@
     "ajv": "^8.17.1",
     "commander": "^14.0.0",
     "zod": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@lumeo_hq/openbooks-win32-x64": "workspace:0.3.3",
+    "@lumeo_hq/openbooks-darwin-arm64": "workspace:0.3.3",
+    "@lumeo_hq/openbooks-darwin-x64": "workspace:0.3.3",
+    "@lumeo_hq/openbooks-linux-x64": "workspace:0.3.3",
+    "@lumeo_hq/openbooks-linux-arm64": "workspace:0.3.3"
   },
   "devDependencies": {
     "json-schema-to-typescript": "^15.0.4"

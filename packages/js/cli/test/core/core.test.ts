@@ -1,3 +1,4 @@
+import { SAMPLE_STATEMENT } from "../../src/mcp/constants.js";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -44,6 +45,13 @@ afterEach(() => {
 describe.skipIf(!realPython)("with the real engine", () => {
   const opts = { python: realPython!, currency: "INR", dateOrder: "dmy" as const, opening: "1000.00" };
   const mt = { python: realPython!, currency: "INR", dateOrder: "dmy" as const };
+
+  it("releases the MCP sample with independently printed balances", async () => {
+    const doc = await runFile(file("sample.csv", SAMPLE_STATEMENT), opts);
+    expect(doc.kind).toBe("released");
+    const conflict = await runFile(file("conflict.csv", SAMPLE_STATEMENT), { ...opts, opening: "999.00" });
+    expect(conflict).toMatchObject({ kind: "refused", code: "PARSE_ERROR" });
+  });
 
   it("keeps per-file document options and preserves ordered decisions", async () => {
     const outcomes = [];
@@ -180,7 +188,7 @@ describe("when the environment is wrong", () => {
     const e = await runFile(file("h.csv", BANK), { python: fake }).catch((x: unknown) => x);
     expect(e).toBeInstanceOf(EngineError);
     expect(e).toMatchObject({ kind: "engine_not_installed" });
-    expect((e as EngineError).hint).toContain("pip install");
+    expect((e as EngineError).hint).toContain("openbooks setup");
   });
 
   it("refuses an engine that speaks a different contract", async () => {
@@ -190,6 +198,14 @@ describe("when the environment is wrong", () => {
 });
 
 describe("when the engine misbehaves, that is an error and never a refusal", () => {
+  it("runs again without the model cross-check when the engine has no PyTorch and the caller did not ask for it", async () => {
+    process.env.FAKE_MODE = "no_torch";
+    const r = await runFile(file("no-torch.csv", BANK), { python: fake });
+    expect(r).toMatchObject({ kind: "refused", code: "UNKNOWN_LAYOUT" });
+    const asked = await runFile(file("no-torch-asked.csv", BANK), { python: fake, model: true });
+    expect(asked).toMatchObject({ kind: "refused", code: "UNSUPPORTED_INPUT" });
+  });
+
   it("treats a crash (exit 3) as an engine fault and shows the engine's message", async () => {
     process.env.FAKE_MODE = "crash";
     const e = await runFile(file("j.csv", BANK), { python: fake }).catch((x: unknown) => x);

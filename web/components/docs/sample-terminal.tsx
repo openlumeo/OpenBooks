@@ -6,15 +6,16 @@ import { runFiles } from "@/lib/engine-client";
 import type { EngineDoc } from "@/lib/types";
 
 const sampleUrl = "/examples/statement.csv";
-const refusalCommand = "openbooks run statement.csv --currency INR --date-order dmy";
-const releaseCommand = refusalCommand + " --opening 1000.00";
+const commandBase = "openbooks run statement.csv --currency INR --date-order dmy --opening ";
+const refusalCommand = commandBase + "999.00";
+const releaseCommand = commandBase + "1000.00";
 
 export function SampleTerminal() {
   const id = useId();
   const [command, setCommand] = useState(refusalCommand);
   const [lastCommand, setLastCommand] = useState("");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("Run the sample as-is, then supply the opening balance.");
+  const [status, setStatus] = useState("Try a conflicting opening amount, then match the printed balance.");
   const [output, setOutput] = useState<EngineDoc | null>(null);
 
   async function execute(input: string) {
@@ -37,7 +38,7 @@ export function SampleTerminal() {
       if (!sample.ok) throw new Error("The synthetic CSV could not be loaded.");
 
       const file = new File([await sample.blob()], "statement.csv", { type: "text/csv" });
-      const opening = value === releaseCommand ? "1000.00" : undefined;
+      const opening = value === releaseCommand ? "1000.00" : "999.00";
       let result: EngineDoc | undefined;
       for await (const event of runFiles([file], { currency: "INR", date_order: "dmy", opening }, {}, signal)) {
         if (event.type === "done") result = event.doc;
@@ -69,8 +70,8 @@ export function SampleTerminal() {
         <button type="submit" disabled={busy || command.trim() === ""}>{busy ? "Running…" : "Run"}</button>
       </form>
       <div className="ob-terminal-actions">
-        <button type="button" disabled={busy} onClick={() => void execute(refusalCommand)}>Run without opening</button>
-        <button type="button" disabled={busy} onClick={() => void execute(releaseCommand)}>Run with opening</button>
+        <button type="button" disabled={busy} onClick={() => void execute(refusalCommand)}>Try INR 999.00</button>
+        <button type="button" disabled={busy} onClick={() => void execute(releaseCommand)}>Try INR 1000.00</button>
       </div>
       {lastCommand && <code className="ob-terminal-command">$ {lastCommand}</code>}
       {busy ? <ThinkingState verbs={["Reading", "Reconciling", "Cross-checking", "Proving"]} /> : <p role="status">{status}</p>}

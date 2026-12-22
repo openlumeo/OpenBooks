@@ -1,0 +1,150 @@
+PACKAGING AND RELEASE SURFACE
+Repo: C:\Desktop\Lumeo\openbooks-native-engine
+Method: read-only. Files read with Read and Grep. One read-only git query (git ls-files). No tracked file edited, no git state changed.
+Line numbers are from the tool output for each file as it stands in this checkout.
+
+=== 1. packages/js/cli/package.json (106 lines, read in full) ===
+name                   line 2     @lumeo_hq/openbooks
+version                line 3     0.3.2
+type                   line 39    module
+bin                    lines 40-43  openbooks -> ./dist/cli.js ; openbooks-mcp -> ./dist/mcp/cli.js
+main / types           lines 44-45  ./dist/index.js ; ./dist/index.d.ts
+exports                lines 46-77  ".", "./core", "./statements", "./gateways", "./tax", "./doctor", "./mcp", "./schema/*", "./package.json"
+files                  lines 78-84  dist, schema, scripts/postinstall.mjs, README.md, MCP.md (gen-workspace.mjs not shipped)
+engines                lines 85-87  node >=20
+os / cpu               absent (none in lines 1-106)
+optionalDependencies   absent (none in lines 1-106)
+openbooks.engine       lines 36-38  "0.2" (drives the pip version range, see section 4)
+mcpName                line 35      io.github.Sagexd08/openbooks-mcp
+repository             lines 30-34  git+https://github.com/Sagexd08/openbooks-js.git, directory "cli"
+homepage / bugs        lines 24-26  https://books.openlumeo.com ; github.com/Sagexd08/openbooks-js/issues
+scripts                lines 88-96
+  build                line 89    tsc -p tsconfig.json
+  postinstall          line 90    node scripts/postinstall.mjs  (runs on every non-local install)
+  test                 line 91    vitest run
+  gen:workspace        line 92    node scripts/gen-workspace.mjs
+  sync-schema          line 93    python ../../../scripts/sync_schemas.py   (Python, dev time)
+  generate             line 94    node scripts/generate-types.mjs           (file existence not checked)
+  check-generated      line 95    python sync_schemas.py --check && node generate-types.mjs --check  (Python, dev time)
+  no prepare / prepublishOnly script in lines 88-96
+dependencies           lines 97-102  @modelcontextprotocol/sdk ^1.32.2, ajv ^8.17.1, commander ^14.0.0, zod ^4.0.0
+devDependencies        lines 103-105 json-schema-to-typescript ^15.0.4
+
+=== 2. packages/js/cli/scripts/postinstall.mjs (28 lines, read in full) ===
+Header lines 3-5: installs the small Python base engine into ~/.openbooks after `npm install -g`. OCR and PyTorch wait for `openbooks setup --scan`. Skipped under npx, in CI, and with OPENBOOKS_SKIP_PYTHON.
+Key logic:
+- line 9   exits 0 unless the module path contains "node_modules" (local dev installs skip)
+- line 10  exits 0 when OPENBOOKS_SKIP_PYTHON or CI is set
+- line 11  exits 0 when npm_command is "exec" (npx)
+- line 13  dynamic import of ../dist/install-engine.js
+- line 14  installEngine({ timeoutMs: 5 * 60_000 })  (this 5-minute cap is the pip timeout under postinstall)
+- lines 16-19  on status "failed": prints that the JS packages are installed but the Python engine is not, plus the hint
+- line 24  catch branch prints a skip message
+- line 27  process.exit(0) on every path: a failed Python step does not fail npm install
+
+=== 3. packages/js/cli/scripts/gen-workspace.mjs (33 lines, read in full) ===
+Header: none. Lines 1-3 are imports (node:fs, node:path, node:url).
+Key logic:
+- line 6       reads ../package.json (name, version)
+- lines 8-16   MODULES table: "" (CLI), core, statements, gateways, tax, doctor, mcp, each with a role string
+- lines 18-22  WORKSPACE_PACKAGES: name is manifest.name or manifest.name/<module>; version is manifest.version
+- lines 24-31  template for an exported readonly array
+- line 32      writes src/mcp/workspace.generated.ts
+- Not called by `build` (package.json line 89) or by postinstall; runs only through `npm run gen:workspace` (line 92).
+- git ls-files: packages/js/cli/src/mcp/workspace.generated.ts IS tracked (verified, exit 0).
+
+=== 4. packages/js/cli/src/install-engine.ts (150 lines, read in full) ===
+Imports (lines 4-14) from ./core/index.js: engineRequirement, engineSeries, findEngine, managedEnvDir, managedPython, runProcess, and others. The core module is NOT read here, so the base pip spec returned by engineRequirement() is unverified.
+- line 17      InstallOptions.scan doc: "OCR and the typed model heads (EasyOCR, PyTorch): a large download."
+- line 34      engineRange() returns "~=" + engineSeries() + ".0", which is "~=0.2.0" from package.json openbooks.engine "0.2"
+- line 38      systemPythons(): Windows ["py","-3"], ["python"]; other OS ["python3"], ["python"]
+- line 50      interpreter probe: Python must be >= 3.11
+- line 65      NEED_PYTHON hint: install Python 3.11+ from python.org, then run openbooks setup
+- line 70      reuses an existing managed interpreter if present
+- line 78      creates a venv: <python> -m venv <managedEnvDir>, 5-minute timeout (hard-coded)
+- lines 83-89  venv failure: ensurepip / python3-venv hint for Debian-style installs
+- line 98      explicit interpreter from opts.python or OPENBOOKS_PYTHON (skips venv creation, lines 112-114)
+- lines 100-109  skips pip when a matching engine already imports (unless force or scan)
+- line 120     log names the pip command; with scan it warns that OCR and PyTorch take several minutes
+- line 123     runs <venv python> -m pip install --disable-pip-version-check --upgrade <spec>, default timeout 20 min
+- lines 129-134  PEP 668 "externally-managed-environment" refusal, with a hint to use the managed env
+- lines 139-148  after pip, re-imports the engine and checks its version is in the series
+
+What it downloads or installs: a venv at ~/.openbooks/engine (or OPENBOOKS_HOME), then the PyPI package `openbooks` at the spec. The base spec comes from core. With scan, the log (line 120) and the comment (line 17) say it adds EasyOCR and PyTorch. This file downloads no model weights itself.
+
+=== 5. packages/py/openbooks/pyproject.toml (80 lines, read in full) ===
+name                   line 6       openbooks
+version                line 7       dynamic; hatch reads src/openbooks/_version.py (lines 65-66). That file is not read, so the value is unverified.
+requires-python        line 10      >=3.11
+build-system           lines 1-3    hatchling >=1.27
+license                lines 11-12  Apache-2.0, LICENSE
+dependencies           line 15      jsonschema>=4.18, jsonschema-rs>=0.64,<0.65, openpyxl, pypdfium2>=4.30
+extras                 lines 17-21
+  v3-scan              line 18      numpy, pillow, opencv-python-headless>=4.8
+  scan                 line 19      easyocr, torch>=2.6, pillow, numpy, onnxruntime==1.31.1
+  ocria                line 20      liteparse==2.21.5
+  office               line 21      odfpy==1.4.1, lumeo-docx==0.1.0, lumeo-xlsx==0.1.0, lumeo-pptx==0.1.0, python-pptx>=1.0,<2
+scripts                lines 28-30  openbooks -> openbooks.core.cli:main ; openbooks-doctor -> openbooks.doctor.cli:main
+entry points           lines 33-63  openbooks.layouts (33-44), openbooks.sniffers (46-49), openbooks.frontends (51-52), openbooks.gates (54-60), openbooks.commands (62-63)
+urls                   lines 24-26  Homepage books.openlumeo.com ; Source github.com/openlumeo/OpenBooks (line 25)
+wheel / sdist          lines 68-69, 74-79  wheel packages = src/openbooks ; custom hatch hook (weights and calibration travel in the wheel); sdist include list at line 79 includes hatch_build.py
+
+=== 6. Workflows (.github/workflows, names and triggers from grep and reads) ===
+ci.yml (name: ci, line 1)
+  triggers        push branches [main, feat/**] (lines 4-5); pull_request (line 6); workflow_dispatch input record_pdf_baseline (lines 7-11)
+  python steps    lines 44-45 (torch CPU index; editable packages/py/openbooks and openbooks-lab; pytest, hypothesis), 69 (pytest), 89 (build, twine), 92 (twine check --strict dist/*), 97 (pip install --find-links dist openbooks into a venv), 98 (pip check), 127-128, 159-160, 185 (editable installs), 234-237 (pymupdf comparison)
+  packaging check lines 89-98: build the wheel, twine check strict, install from local dist into a venv, pip check. Line 200 step "What would be published" (body not read).
+  publish step    none found by grep.
+
+harness.yml (name: harness, line 1)
+  triggers        push paths: harness/**, packages/js/cli/**, scripts/harness/**, .github/workflows/harness.yml (lines 4-9); pull_request with paths (lines 10-11, body not read)
+  python steps    line 44 (pip install --upgrade mcp; editable packages/py/openbooks), line 47 (editable server)
+  publish step    none found by grep.
+
+publish-npm.yml (name: publish-npm, line 1; header lines 3-6)
+  triggers        push tags js-v* (lines 9-10); workflow_dispatch input publish, boolean, default false (lines 11-16)
+  environment     npm (line 25); permissions contents: read
+  steps           checkout (31); setup-python 3.12 (32-34); check_versions.py with tag (35) or without (38); python -m pip install -e ../py/openbooks (41); pnpm 10 (42-44); node 22, registry https://registry.npmjs.org (45-48); pnpm install --frozen-lockfile (49); pnpm exec tsc -b (50); pnpm exec vitest run with OPENBOOKS_PYTHON=python (51-53)
+  publish gate    line 55: github.ref_type == 'tag' OR (inputs.publish AND ref is refs/heads/main)
+  publish         line 58: pnpm --filter @lumeo_hq/openbooks publish --access public --no-git-checks
+  auth            NODE_AUTH_TOKEN from secrets.NPM_TOKEN (line 57). No provenance (header line 4).
+
+publish-pypi.yml (name: publish-pypi, line 1; header lines 3-7)
+  triggers        push tags py-v* (lines 10-11); workflow_dispatch (line 12)
+  job build       lines 18-34: setup-python 3.12 (22-24); pip install build twine (25); check_versions.py on tag (27-28); python -m build --sdist --wheel --outdir dist packages/py/openbooks (29); twine check --strict dist/* (30); upload-artifact python-dists (31-34)
+  job publish     lines 36-45: needs build (37); environment pypi-openbooks (39); permissions id-token: write (40); pypa/gh-action-pypi-publish@release/v1 with packages-dir dist/ (44-45)
+  auth            OIDC trusted publishing, no token secret (header lines 3-5)
+  tests           none in this workflow
+
+seo.yml (name: seo, line 1)
+  triggers        push branches [main] (lines 4-5); schedule cron "17 3 * * 1" (lines 6-7); workflow_dispatch (line 8)
+  grep for publish, pip, npm publish, twine, PyPI, NPM_TOKEN, id-token: no match. Job body not read.
+
+=== 7. Python at install time: FLAGS ===
+FLAG 1 (REQUIRED, npm install). package.json line 90 runs postinstall.mjs on every non-local install of @lumeo_hq/openbooks, including `npm install -g`. It needs Python 3.11+ (install-engine.ts lines 50, 65), creates a venv (line 78), and runs pip install from PyPI (line 123). The postinstall timeout is 5 minutes (postinstall.mjs line 14).
+FLAG 2 (fails soft). postinstall.mjs line 27 exits 0 on every path. When Python or pip fails, npm install still succeeds, with no engine, and only a hint is printed.
+FLAG 3 (skip paths). postinstall.mjs lines 9-11 skip for local dev, CI, OPENBOOKS_SKIP_PYTHON and npx. OPENBOOKS_PYTHON or opts.python skips venv creation (install-engine.ts lines 98, 112-114) and uses that interpreter.
+FLAG 4 (PyPI is needed at install time). The pip spec is pinned to the engine series, ~=0.2.0 (install-engine.ts line 34, from package.json openbooks.engine line 37). The npm package does not carry the engine in its tarball. Its engine comes from PyPI at install time, so a matching PyPI release must exist.
+FLAG 5 (scan extra, heavy). `openbooks setup --scan` pulls EasyOCR and PyTorch (install-engine.ts lines 17, 120; pyproject.toml line 19). postinstall does not run it.
+FLAG 6 (PEP 668). install-engine.ts lines 129-134 refuse an externally managed Python and point to the managed env.
+Run time, not install time: the CLI and MCP server call the Python engine (package.json line 4 description; gen-workspace.mjs line 10). That is not an install-time step.
+Dev and CI Python, not install-time for users: package.json lines 93, 95 (sync_schemas.py); publish-npm.yml line 41; publish-pypi.yml line 25 (pip install build twine); ci.yml pip lines.
+
+=== 8. Release observations (evidence tagged) ===
+O1 Verified. Repo URLs disagree. package.json lines 26 and 32 say Sagexd08/openbooks-js. pyproject.toml line 25 says openlumeo/OpenBooks. publish-pypi.yml line 4 says Sagexd08/OpenBooks.
+O2 Inference. No ordering between the publishers. publish-npm.yml triggers on js-v* tags and publish-pypi.yml on py-v* tags. Neither has needs or workflow_run on the other. A js-v release can reach npm before the PyPI engine in ~=0.2.0 exists. Under FLAG 2 that fails soft.
+O3 Verified. Tag pushes do not run ci.yml. ci.yml triggers are push to main and feat/** plus pull_request (lines 4-6). publish-pypi.yml runs build and twine check but no pytest, so a py-v tag can publish with no test run on that commit. publish-npm.yml runs tsc -b (line 50) and vitest (line 51) inside its publish job.
+O4 Inference, not run on a machine. The npm bin `openbooks` (package.json line 41) and the PyPI console script `openbooks` (pyproject.toml line 29) share a command name. Whichever is first on PATH wins.
+O5 Verified. No prepare or prepublishOnly script (package.json lines 88-96). dist is built only in publish-npm.yml line 50 (tsc -b), which differs from the package build script (line 89, tsc -p tsconfig.json). Whether the two commands produce the same output is not checked.
+O6 Verified. publish-npm.yml has no provenance (header line 4) and no test gate outside the same job.
+O7 Verified. postinstall.mjs imports ../dist/install-engine.js (line 13). dist is in files (package.json line 79), so the import resolves in a packed tarball.
+O8 Verified. gen-workspace.mjs writes src/mcp/workspace.generated.ts (line 32). The file is tracked in git. `build` (line 89) does not regenerate it, so it can go stale when package.json version changes until gen:workspace is run by hand.
+O9 Inference. publish-npm.yml line 4 says provenance needs a public source repo, which implies this repo is private today. Repo visibility is not checked here.
+
+=== 9. Not read or not verified ===
+- packages/js/cli/src/core/* (engineRequirement, engineSeries, findEngine and the scan spec). Base and scan pip specs are unverified.
+- scripts/check_versions.py (publish-npm.yml lines 35, 38; publish-pypi.yml line 27). Whether it checks parity between package.json 0.3.2 and the pyproject version is unverified.
+- scripts/sync_schemas.py (package.json line 93), scripts/generate-types.mjs (line 94): existence not checked.
+- src/openbooks/_version.py (pyproject.toml line 66) and hatch_build.py (pyproject.toml line 79): existence and values not checked.
+- seo.yml job body; harness.yml pull_request paths body; ci.yml job bodies beyond the grep lines; ci.yml line 200 step body.
+- No build, install, or publish was run. Nothing here was executed.

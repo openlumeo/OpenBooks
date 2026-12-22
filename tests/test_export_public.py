@@ -79,7 +79,8 @@ def test_every_open_package_carries_the_same_apache_licence_text():
     )
     dirs = [d for d in (ROOT / "packages" / "py").iterdir() if d.is_dir() and d.name not in PROPRIETARY]
     dirs += [d for d in (ROOT / "packages" / "js").iterdir() if (d / "package.json").exists()]
-    assert len(dirs) == 2
+    dirs.append(ROOT / 'packages/rust/openbooks-verify')
+    assert len(dirs) == 8
     for d in dirs:
         assert (d / "LICENSE").read_text(encoding="utf-8") == master, d.name
 
@@ -116,3 +117,11 @@ def test_only_tracked_source_files_are_selected(tmp_path, monkeypatch):
     subprocess.run(["git", "-C", str(tmp_path), "add", str(package / "tracked.py")], check=True)
     monkeypatch.setattr(ex, "ROOT", tmp_path.resolve())
     assert ex.selected() == ["packages/py/openbooks/tracked.py"]
+
+
+def test_public_rust_scope(monkeypatch):
+    crate = "packages/rust/openbooks-verify/"
+    paths = [crate + p for p in ("LICENSE", "Cargo.toml", "src/main.rs", "target/debug/app")]
+    monkeypatch.setattr(ex, "tracked_files", lambda: paths + ["packages/rust/other/src/lib.rs", "packages/py/openbooks-lab/a.py"])
+    assert ex.selected() == paths[:3]
+    assert ex.scan_tree({crate + "src/main.rs": b"fn main() {}"}) == []

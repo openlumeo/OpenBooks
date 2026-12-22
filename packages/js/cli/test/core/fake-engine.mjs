@@ -24,12 +24,14 @@ else if (mode === "garbage") { console.log("this is not json"); process.exit(0);
 else if (mode === "noisy") { process.stdout.write("x".repeat(5_000_000)); setInterval(() => {}, 1000); }
 else {
   mkdirSync(out, { recursive: true });
+  const noTorch = mode === "no_torch" && args.includes("--model");
+  const code = noTorch ? "UNSUPPORTED_INPUT" : "UNKNOWN_LAYOUT";
   for (const f of files) {
     const sha = createHash("sha256").update(readFileSync(f)).digest("hex");
     const name = mode === "wrong_file" ? "0".repeat(64) : sha;
     const doc = mode === "bad_doc" ? { schema_version: "openbooks.v1", status: "refused", data: null }
       : { schema_version: "openbooks.v1", status: "refused", data: null, error: {
-          code: "UNKNOWN_LAYOUT", message: basename(f), file_sha256: mode === "wrong_hash" ? "0".repeat(64) : sha,
+          code, message: noTorch ? "Cannot load the model checkpoint (ModuleNotFoundError). Check roles_head.pt and the PyTorch installation." : basename(f), file_sha256: mode === "wrong_hash" ? "0".repeat(64) : sha,
         } };
     const target = join(out, `${name}.json`);
     writeFileSync(target, JSON.stringify(doc));
@@ -38,7 +40,7 @@ else {
       mkdirSync(dirname(output), { recursive: true });
       writeFileSync(output, JSON.stringify(doc));
     }
-    console.log(JSON.stringify({ file: basename(f), status: "refused", code: "UNKNOWN_LAYOUT", output: mode === "bad_line" ? null : output }));
+    console.log(JSON.stringify({ file: basename(f), status: "refused", code, output: mode === "bad_line" ? null : output }));
   }
   console.log(JSON.stringify({ engine: info }));
   process.exit(1);

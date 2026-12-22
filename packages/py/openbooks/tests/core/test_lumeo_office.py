@@ -5,7 +5,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from openbooks.core import lumeo_office as office
+from openbooks.core import office_export as office
 from openbooks.core.errors import Refusal
 
 

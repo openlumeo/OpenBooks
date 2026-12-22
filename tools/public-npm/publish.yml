@@ -3,7 +3,7 @@ name: publish
 # Publishes @lumeo_hq/openbooks from a matching version tag with npm provenance.
 # Authentication is npm trusted publishing (OIDC): there is no token in this repository or its secrets.
 # Configure the package's trusted publisher on npmjs.com under Settings > Trusted Publisher > GitHub Actions:
-# repository Sagexd08/openbooks-js, workflow filename publish.yml.
+# repository openlumeo/openbooks-js, workflow filename publish.yml.
 
 on:
   push:

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, "feat/**"]
   pull_request:
+  workflow_call:
   workflow_dispatch:
     inputs:
       record_pdf_baseline:
@@ -41,7 +42,8 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: packages/py/openbooks/pyproject.toml
-      - run: python -m pip install -e packages/py/openbooks pytest hypothesis
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e "packages/py/openbooks[v3-scan,office]" -e packages/py/openbooks-lab pytest hypothesis
       - run: python -m pytest -q packages/py/openbooks/tests
 
   versions:
@@ -118,16 +120,20 @@ jobs:
           cache-dependency-path: |
             packages/py/*/pyproject.toml
             server/pyproject.toml
+      - name: Install Tesseract for document extraction
+        if: runner.os == 'Windows'
+        run: choco install tesseract --yes --no-progress
       - name: CPU PyTorch on Linux (the default wheel is CUDA and several GB)
         if: runner.os == 'Linux'
         run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install -e "packages/py/openbooks[scan]" -e packages/py/openbooks-lab -e "server[test]" hypothesis build
+      - run: python -m pip install -e "packages/py/openbooks[scan,v3-scan,office]" -e packages/py/openbooks-lab -e "server[test]" hypothesis build
       - name: Build and exercise the Rust role features
         if: runner.os == 'Linux'
         run: |
           cargo build --release --locked --features onnx --manifest-path packages/rust/openbooks-ml/Cargo.toml
           cargo test --locked --manifest-path packages/rust/openbooks-ml/Cargo.toml --test balance_parity
-          cppackages/rust/openbooks-ml/target/release/lib_openbooks_ml.so packages/py/openbooks/src/openbooks/statements/_openbooks_ml.so
+          cargo test --locked --manifest-path packages/rust/openbooks-ml/Cargo.toml --bin ml_workflow
+          cp packages/rust/openbooks-ml/target/release/lib_openbooks_ml.so packages/py/openbooks/src/openbooks/statements/_openbooks_ml.so
           python -c "from openbooks.statements._openbooks_ml import RoleOnnx"
           python -m pytest -q packages/py/openbooks/tests/statements/test_rust_encoder.py packages/py/openbooks/tests/statements/test_rust_inference.py
       - name: Behaviour is frozen (868 results; the pdf section runs where PyMuPDF imports)
@@ -207,6 +213,15 @@ jobs:
           npm install "$GITHUB_WORKSPACE"/tarballs/*.tgz
           npx openbooks --help > /dev/null
           node --input-type=module -e "await import('@lumeo_hq/openbooks/core'); console.log('imports ok')"
+          npx openbooks mcp-config --json > /dev/null
+      - name: First run from the tarball (setup in a fresh home, then the sample)
+        shell: bash
+        run: |
+          d=$(mktemp -d); cd "$d"; npm init -y > /dev/null
+          OPENBOOKS_SKIP_PYTHON=1 npm install "$GITHUB_WORKSPACE"/tarballs/*.tgz
+          export OPENBOOKS_HOME="$d/home"
+          npx openbooks setup
+          npx openbooks try
 
   export-pdf-fixtures:
     # Manual. Builds the golden set with PyMuPDF (private lab code) and uploads it.

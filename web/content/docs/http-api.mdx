@@ -31,7 +31,7 @@ Download the [synthetic CSV](/examples/statement.csv) as `statement.csv`.
 ~~~bash
 curl --fail-with-body --no-buffer -H "Authorization: Bearer $OPENBOOKS_API_KEY" \
   -F 'files=@statement.csv' \
-  -F 'params={"currency":"INR","date_order":"dmy","opening":"1000.00"}' \
+  -F 'params={"currency":"INR","date_order":"dmy"}' \
   "$OPENBOOKS_BASE_URL/api/v1/runs"
 ~~~
 

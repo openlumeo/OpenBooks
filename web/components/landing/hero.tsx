@@ -1,40 +1,39 @@
 import Link from "next/link";
-import { ArrowDown } from "lucide-react";
-import { ParseLoop } from "./parse-loop";
+import { ArrowRight } from "lucide-react";
+import { HeroFlip } from "./hero-flip";
+import { HeroStage } from "./hero-stage";
 import styles from "./hero.module.css";
-import { FirmCall } from "./firm-call";
 
 export function Hero() {
   return (
     <section id="hero" aria-labelledby="hero-heading" className={styles.hero}>
       <div data-hero-lead className={styles.lead}>
         <div className={styles.leadIn}>
+          <Link href="/docs/npm-cli-quickstart" className={styles.eyebrow}>
+            <span className={styles.eyebrowTag}>New</span>
+            Open Books 0.3.0: set up with one command
+            <ArrowRight aria-hidden="true" size={14} strokeWidth={1.75} />
+          </Link>
           <h1 id="hero-heading" className={`t-display t-h1 ${styles.title}`}>
-            Turn your <span className={styles.accent}>financial statements</span>{" "}
-            <span className={styles.outcome}>into <span className={styles.accent}>verifiable data.</span></span>
+            <HeroFlip />
           </h1>
-          <p className={styles.description}>
-            A number can be read correctly and still land in the wrong column. Open Books links values to their source and checks the arithmetic before you export.
+          <p className={`t-lede ${styles.lede}`}>
+            Every figure comes back with the{" "}
+            <strong className={styles.em}>page, row and raw text</strong> it came from. If a file&apos;s own numbers
+            don&apos;t tie out, you get the reason. Never a guess.
           </p>
           <div className={styles.actions}>
-            <Link href="#playground" className={`btn btn-hero-primary ${styles.action}`}>
-              Try a sample statement <ArrowDown aria-hidden="true" size={16} strokeWidth={1.75} />
+            <Link href="/app" className={`btn btn-hero-primary ${styles.primary}`}>
+              Open workspace
+              <ArrowRight className="btn-arrow" aria-hidden="true" size={16} strokeWidth={1.75} />
             </Link>
-            <FirmCall className={`btn btn-secondary-landing ${styles.action}`} />
+            <Link href="/docs" className={`btn btn-secondary-landing ${styles.secondary}`}>
+              Read the docs
+            </Link>
           </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-export function Workflow() {
-  return (
-    <section id="how-it-works" className={styles.workflow} aria-labelledby="workflow-heading">
-      <h2 id="workflow-heading" className={styles.workflowTitle}>
-        Trace a number back to the statement.
-      </h2>
-      <ParseLoop />
+      <HeroStage />
     </section>
   );
 }

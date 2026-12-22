@@ -59,7 +59,7 @@ def test_the_manifest_points_provenance_at_the_public_repository(tree):
     import json
 
     meta = json.loads(tree["cli/package.json"])
-    assert meta["repository"]["url"] == "git+https://github.com/Sagexd08/openbooks-js.git"
+    assert meta["repository"]["url"] == "git+https://github.com/openlumeo/openbooks-js.git"
     assert meta["repository"]["directory"] == "cli"
 
 

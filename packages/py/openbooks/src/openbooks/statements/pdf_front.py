@@ -18,18 +18,18 @@ from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.gates import OPENING_NOT_EVIDENCE
 from openbooks.core.normalise import resolve_date_order, to_date, to_dec
 from openbooks.core.params import Params
+from openbooks.statements.cell_verify import verify_financial_cell
 from openbooks.statements.ocr_providers import (
     PROVIDER_ENV, ConfigError, OcrRun, OcrSession, PageInput, ProviderSettings, load_settings, select_engine,
     tesseract_available,
 )
 from openbooks.statements.pdf_words import _EU, _MONEY, Word, _date_spans, _lines
-from openbooks.statements.scan_decimals import _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
-from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, find_header  # noqa: F401
+from openbooks.statements.scan_decimals import OCR_MIN_MONEY_CONF, _OCR_COMMA_DECIMAL, _repair_scan_decimal_commas  # noqa: F401
+from openbooks.statements.table_header import HEADER, _IND, _header_cols, _near, assign_column, find_header  # noqa: F401
 
 MAX_PAGES, MAX_WORDS_PER_PAGE = 60, 20_000
 OCR_DPI, OCR_MAX_PX = 200, 3200
 OCR_MIN_DATE_CONF = 0.50
-OCR_MIN_MONEY_CONF = 0.30
 TEXT_LAYER_MIN_WORDS = 5
 KNOWN_CCY = {"INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"}
 _OPENING_LABEL = r"(?:opening|beginning|starting|previous)\s+balance|balance\s+(?:brought\s+forward|b/?f)|^(?:प्रारंभिक\s+शेष|প্রারম্ভিক\s+জের)(?=\s|:|$)"
@@ -241,7 +241,8 @@ def _read_words(path: Path | bytes, p: Params, session: OcrSession, settings: Pr
                 raise EngineFault(f"OCRia-nano-1 returned no positioned words for page {number}")
             if len(words) > MAX_WORDS_PER_PAGE:
                 raise Refusal("UNSUPPORTED_INPUT", f"page {number} has more than {MAX_WORDS_PER_PAGE} words")
-            pages[number - 1] = _repair_scan_decimal_commas(_join_split_amounts(words))
+            previous = pages[number - 2] if number > 1 and number - 1 in scan_pages else None
+            pages[number - 1] = _repair_scan_decimal_commas(_join_split_amounts(words), previous)
         _RUNS.engines = ("ocria-nano",)
     return pages, method
 
@@ -299,14 +300,31 @@ def _money_tokens(line: list[Word]) -> list[Word]:
     return out
 
 
+def _region_tag(box, anchor) -> str:
+    sizes = (anchor.pw, anchor.ph) * 2
+    if all(0 <= pos <= size and size > 0 for pos, size in zip(box, sizes)) and box[0] < box[2] and box[1] < box[3]:
+        return " [region " + ",".join(str(round(10000 * pos / size)) for pos, size in zip(box, sizes)) + "]"
+    return ""
+
+
 def _direction(line: list[Word], aw: Word, cols) -> str:
     sfx = re.search(r"(Dr|Cr)$", aw.text, re.I)
+    kinds = set()
+    for w in line:
+        if abs(w.cx - cols.get("ind", aw).cx) >= 60:
+            continue
+        marker = w.text.lower()
+        # OCR can attach a vertical table rule to a marker in the indicator column.
+        if "ind" in cols and w.conf is not None:
+            marker = marker.strip("|")
+        if marker in _IND:
+            if w.conf is not None and w.conf < OCR_MIN_MONEY_CONF:
+                raise Refusal("LOW_CONFIDENCE", f"page {aw.page}: low OCR confidence on debit/credit marker{_region_tag((w.x0, w.y0, w.x1, w.y1), w)}")
+            kinds.add(_IND[marker])
     if sfx:
-        return _IND[sfx.group(1).lower()]
-    near = [w for w in line if w.text.lower() in _IND and abs(w.cx - (cols["ind"].cx if "ind" in cols else aw.cx)) < 60]
-    kinds = {_IND[w.text.lower()] for w in near}
+        kinds.add(_IND[sfx.group(1).lower()])
     if len(kinds) != 1:
-        raise Refusal("PARSE_ERROR", f"page {aw.page}: the debit/credit marker next to {aw.text!r} is missing or ambiguous")
+        raise Refusal("PARSE_ERROR", f"page {aw.page}: the debit/credit marker next to {aw.text!r} is missing or ambiguous{_region_tag((aw.x0, aw.y0, aw.x1, aw.y1), aw)}")
     return kinds.pop()
 
 
@@ -352,7 +370,7 @@ def _row(line, pick, mode, cols, role_fn, no, *, money=None):
 
 
 def _names_label(ln: list[Word], money: list[Word], label: str) -> bool:
-    words = " ".join(w.text for w in ln if not any(w is m for m in money))
+    words = " ".join(w.text for w in ln if not any(w is m for m in money) and w.text.upper() not in KNOWN_CCY)
     return re.fullmatch(label, words.strip().rstrip(":").strip(), re.I) is not None
 
 
@@ -446,7 +464,11 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
         mode, cols = hdr if hdr else ("split", None)
         if cols is not None:
             roles = ("debit", "credit", "balance") if mode == "split" else ("amount", "balance")
-            role_fn = lambda w, c=cols, r=roles: _near(w, c, r)  # noqa: E731
+            def role_fn(w, c=cols, r=roles):
+                role = assign_column(w, c, r)
+                if role != _near(w, c, r):
+                    raise Refusal("LOW_CONFIDENCE", f"page {w.page}: ambiguous financial column{_region_tag((w.x0, w.y0, w.x1, w.y1), w)}")
+                return role
         else:
             model_used = True
         lo, hi = _desc_window(cols)
@@ -470,7 +492,8 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
                 assigned += got
             elif money:
                 if not re.match(r"\s*(total|brought forward|carried forward|b/f|c/f)\b", text, re.I):
-                    raise Refusal("PARSE_ERROR", f"page {ln[0].page}: a line with amounts is not a transaction row")
+                    row_box = (min(w.x0 for w in ln), min(w.y0 for w in ln), max(w.x1 for w in ln), max(w.y1 for w in ln))
+                    raise Refusal("PARSE_ERROR", f"page {ln[0].page}: a line with amounts is not a transaction row{_region_tag(row_box, ln[0])}")
             else:
                 words = [w for w in ln if lo <= w.cx <= hi]
                 if words:
@@ -480,7 +503,30 @@ def _rows(all_lines, preds, prev=None, order: str | None = None, closing=None):
     return recs, noops, assigned, model_used
 
 
-def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=None):
+def _reread_cell(path, number, box, anchor):
+    """Read only the first disputed OCRia cell using a separate local recognizer."""
+    from .ocr_providers import ProviderConfig, TesseractEngine
+    from .pdf_backend import open_document
+
+    engine = TesseractEngine(ProviderConfig("tesseract", "tesseract", {}, {"psm": "7"}, False), os.environ)
+    with _DOCUMENT_LOCK:
+        doc = open_document(path, image=path.suffix.lower() in (".png", ".jpg", ".jpeg"))
+        try:
+            page = next(pg for i, pg in enumerate(doc.pages(), 1) if i == number)
+            image = page.render_rgb(min(300 / 72, OCR_MAX_PX / max(page.width, page.height)))
+        finally:
+            doc.close()
+    height, width = image.shape[:2]
+    x, y, right, bottom = box
+    crop = image[max(0, math.floor(y * height / anchor.ph)):math.ceil(bottom * height / anchor.ph),
+                 max(0, math.floor(x * width / anchor.pw)):math.ceil(right * width / anchor.pw)]
+    words = engine.read_page(crop, 1, number, (crop.shape[1], crop.shape[0]))
+    if len(words) == 1:
+        return words[0].text, words[0].conf
+    return None
+
+
+def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=None, *, source=None):
     """Returns (data, evidence, assigned, model_used). preds is consulted only when no header is found."""
     all_lines = [_lines(pg) for pg in pages]
     flat = [ln for lines in all_lines for ln in lines]
@@ -516,7 +562,19 @@ def extract_statement(pages: list[list[Word]], p: Params, method: str, preds=Non
         for rec in (*recs, *noops):
             for field in ("amount", "balance"):
                 if field in rec["loc"] and (conf := rec["loc"][field][2]) is not None and conf < OCR_MIN_MONEY_CONF:
-                    raise Refusal("LOW_CONFIDENCE", f"page {rec['page']}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}")
+                    number, box, _ = rec["loc"][field]
+                    anchor = pages[number - 1][0]
+                    detail = ""
+                    if method == "ocria" and source is not None:
+                        raw = rec["amt_raw" if field == "amount" else "bal_raw"]
+                        check = verify_financial_cell(
+                            raw, conf, lambda: _reread_cell(source, number, box, anchor),
+                            page=number, box=tuple(box), min_conf=OCR_MIN_MONEY_CONF,
+                        )
+                        # An independent read informs review but cannot override the primary confidence gate.
+                        detail = f" (local second read: {check.status})"
+                    detail += _region_tag(box, anchor)
+                    raise Refusal("LOW_CONFIDENCE", f"page {number}: OCR confidence below {OCR_MIN_MONEY_CONF} on {field}{detail}")
     receipt_method = "ocr" if method == "ocria" else method
     full_method = receipt_method + ("+model" if model_used else "")
     data, ev = statement_doc(recs, cur, p.account, opening, method=full_method,
@@ -538,7 +596,7 @@ def extract_document(path: Path, p: Params):
         if model is None:
             raise Refusal("UNSUPPORTED_INPUT", "--model needs the model assets (roles_head.pt and roles_calibration.json): reinstall openbooks, or set OPENBOOKS_MODELS_DIR")
         preds = model.predict(pages)
-    data, ev, assigned, full_method = extract_statement(pages, p, method, preds)
+    data, ev, assigned, full_method = extract_statement(pages, p, method, preds, source=path)
     if preds is not None:
         from .roles import crosscheck
 

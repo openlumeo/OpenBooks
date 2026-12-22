@@ -1,5 +1,6 @@
 """Edge cases for the helpers extracted from pdf_front, pdf_backend, parsers and cli. Each test documents what the helper does today."""
 import math
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -99,6 +100,84 @@ def test_near_picks_the_closest_role_by_centre_or_right_edge():
 
 def repaired_texts(words):
     return [x.text for x in scan_decimals._repair_scan_decimal_commas(words)]
+
+
+def grouped_scan(*rows):
+    words = header_line()
+    for i, row in enumerate(rows, 1):
+        words.extend(txn_line(i * 20, **row))
+    return [replace(word, conf=0.95) for word in words]
+
+
+def test_grouping_keeps_original_ocr_digits_boxes_and_confidence():
+    words = grouped_scan(dict(credit="12,345.00", balance="20,000.00"),
+                         dict(credit="10,000.00", balance="30,000.00"),
+                         dict(credit="62.079.62", balance="92,079.62"),
+                         dict(credit="10.00", balance="2.533.441.82"))
+    fixed = scan_decimals._repair_scan_decimal_commas(words)
+    for original, text in [("62.079.62", "62,079.62"), ("2.533.441.82", "2,533,441.82")]:
+        i = next(i for i, w in enumerate(words) if w.text == original)
+        assert fixed[i] == replace(words[i], text=text, orig=original)
+
+
+@pytest.mark.parametrize("last", ["7.000.00", "7.000.01"])
+def test_grouping_still_requires_exact_reconciliation(last):
+    from openbooks.core.gates import require_balance, run_gate
+
+    page = [w("Opening", 0, -20), w("Balance", 100, -20), w("10,000.00", 500, -20)]
+    page += grouped_scan(dict(debit="1,000.00", balance="9,000.00"),
+                         dict(debit="1,000.00", balance="8,000.00", date="02/01/2024"),
+                         dict(debit="1,000.00", balance=last, date="03/01/2024"))
+    page += [w("Closing", 0, 80), w("Balance", 100, 80), w("7,000.00", 500, 80)]
+    fixed = scan_decimals._repair_scan_decimal_commas(page)
+    data, _, _, _ = pdf_front.extract_statement([fixed], Params(currency="INR", date_order="dmy"), "ocr")
+    assert len(data["transactions"]) == 3
+    if last == "7.000.00":
+        require_balance(data, run_gate(data))
+    else:
+        with pytest.raises(Refusal) as refusal:
+            require_balance(data, run_gate(data))
+        assert refusal.value.code == "BALANCE_MISMATCH"
+
+
+@pytest.mark.parametrize("bad", ["12.34.56", "12.345.6", "1.23.456.78", "1.234,56", "-1.234.56"])
+def test_nonstandard_groups_are_untouched(bad):
+    words = grouped_scan(dict(debit="1.00", balance="1,200.00"), dict(debit="1.00", balance="1,199.00"),
+                         dict(debit="1.00", balance=bad))
+    assert scan_decimals._repair_scan_decimal_commas(words) == words
+
+
+def test_grouping_requires_unambiguous_rows_and_same_column_evidence():
+    example = dict(debit="1,200.00", balance="2,300.00")
+    second = dict(debit="1,100.00", balance="1,200.00")
+    target = dict(debit="1.00", balance="1.199.00")
+    uncertain = grouped_scan(example, second, target)
+    uncertain[-1] = replace(uncertain[-1], conf=0.1)
+    shifted = grouped_scan(example, second, target)
+    shifted[-2] = replace(shifted[-2], x0=100, x1=140)
+    for words in (grouped_scan(example, target),
+                  grouped_scan(example, second, dict(credit="1.199.00")),
+                  grouped_scan(example, second, dict(**target, credit="1.00")),
+                  grouped_scan(example, second, dict(debit="1.234,56"), target),
+                  grouped_scan(example, second, dict(debit="1,,000.00", balance="1.199.00")),
+                  shifted, uncertain):
+        assert scan_decimals._repair_scan_decimal_commas(words) == words
+
+
+def test_continuation_borrows_only_geometry_from_immediately_previous_scan():
+    previous = grouped_scan(dict(debit="1,123.45"), dict(debit="2,345.00"))
+    rows = grouped_scan(dict(debit="1,000.00"), dict(debit="2,000.00"),
+                        dict(debit="1.234.56"))[len(header_line()):]
+    rows = [replace(word, page=2) for word in rows]
+    repair = scan_decimals._repair_scan_decimal_commas
+    assert repair(rows, previous)[-2].text == "1,234.56"
+    assert repair(rows, None) == rows
+    assert repair(rows[-4:], previous) == rows[-4:]
+    for changes in ({"page": 3}, {"pw": 900}, {"ph": 800}):
+        changed = [replace(word, **changes) for word in rows]
+        assert repair(changed, previous) == changed
+    off_axis = rows[:-2] + [replace(rows[-2], x0=325, x1=365), rows[-1]]
+    assert repair(off_axis, previous) == off_axis
 
 
 def statement(*debits, ocr=None):
@@ -218,15 +297,15 @@ def test_mt_fields_of_empty_text_is_empty():
 
 def test_mt_fields_join_continuation_lines_and_drop_blank_and_dash_lines():
     text = ":86:first\n\n-\nsecond\n-}\n"
-    assert parsers._mt_fields(text) == [["86", "first\nsecond"]]
+    assert parsers._mt_fields(text) == [("86", "first\nsecond", 1)]
 
 
 def test_mt_fields_treat_cr_and_crlf_line_endings_alike():
-    assert parsers._mt_fields(":20:A\r\n:25:X\r:62F:C") == [["20", "A"], ["25", "X"], ["62F", "C"]]
+    assert parsers._mt_fields(":20:A\r\n:25:X\r:62F:C") == [("20", "A", 1), ("25", "X", 2), ("62F", "C", 3)]
 
 
 def test_text_before_the_first_tag_is_ignored():
-    assert parsers._mt_fields("{1:F01BANK}\nno tag here\n:20:A") == [["20", "A"]]
+    assert parsers._mt_fields("{1:F01BANK}\nno tag here\n:20:A") == [("20", "A", 3)]
 
 
 def test_statements_need_a_20_tag_before_anything_else_counts():
@@ -353,3 +432,51 @@ def test_link_without_a_linker_is_a_usage_message_not_a_crash(monkeypatch, capsy
     monkeypatch.setattr(cli, "default_registry", lambda: NoLinker())
     rc = cli._link(argparse.Namespace(files=[], out="links.json"))
     assert rc != 0 and "no linker is installed" in capsys.readouterr().err
+
+
+def test_mt940_evidence_points_to_physical_tag_rows():
+    text = "{1:header}\r\n:20:S1\r\n:25:123\n:60F:C260101INR1000,00\n\n:61:2601050105C500,00NTRFNONREF//B1\n:86:Salary\ncontinued\n:62F:C260105INR1500,00"
+    _, ev = parsers.parse_mt940(text, P)
+    assert {k.split(".")[-1]: v["row"] for k, v in ev.items()} == {
+        "opening": 4, "period_start": 4, "closing": 9, "period_end": 9, "date": 6, "amount": 6,
+    }
+
+
+def test_printed_csv_opening_has_source_row(tmp_path):
+    from openbooks.pipeline import process
+
+    path = tmp_path / "statement.csv"
+    path.write_text("Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance\n01/01/2026,Opening balance,,,1000.00\n02/01/2026,Salary,,500.00,1500.00\n", encoding="utf8")
+    doc = process(path, Params(currency="INR", date_order="dmy"))
+    opening = doc["evidence"]["batch-1.opening"]
+    assert opening["row"] == 2 and opening["raw_text"] == "1000.00"
+
+
+@pytest.mark.parametrize("value,status", [("10.00", "confirmed"), ("10.01", "mismatch")])
+def test_ocria_reread_informs_review_without_overriding_refusal(monkeypatch, tmp_path, value, status):
+    page = header_line() + txn_line(20, debit="10.00")
+    page = [replace(token, conf=0.1) if token.text == "10.00" else token for token in page]
+    page = [replace(token, pw=600, ph=800) for token in page]
+    monkeypatch.setattr(pdf_front, "read_words", lambda *a: ([page], "ocria"))
+    monkeypatch.setattr(pdf_front, "_reread_cell", lambda *a: (value, 0.98))
+    with pytest.raises(Refusal, match=status) as exc:
+        pdf_front.extract_document(tmp_path / "scan.pdf", Params(currency="INR", opening=Decimal("110"), date_order="dmy"))
+    assert exc.value.code == "LOW_CONFIDENCE"
+    assert exc.value.message.endswith("[region 5000,250,5667,375]")
+
+
+def test_column_disagreement_refuses_in_extraction():
+    page = header_line() + txn_line(20, debit="10.00")
+    page = [replace(token, x0=285, x1=440) if token.text == "10.00" else token for token in page]
+    with pytest.raises(Refusal, match="ambiguous financial column"):
+        pdf_front.extract_statement([page], Params(currency="INR", date_order="dmy"), "ocria")
+
+
+def test_parse_error_row_attaches_normalized_region():
+    page = [replace(token, pw=600, ph=800) for token in header_line() + [
+        Word("Mystery", 120, 40, 200, 52, 1, 0.99, 600, 800),
+        Word("12.34", 400, 40, 460, 52, 1, 0.99, 600, 800),
+    ]]
+    with pytest.raises(Refusal, match=r"a line with amounts is not a transaction row \[region 2000,500,7667,650\]") as exc:
+        pdf_front.extract_statement([page], Params(currency="INR", date_order="dmy"), "ocria")
+    assert exc.value.code == "PARSE_ERROR"

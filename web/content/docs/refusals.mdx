@@ -19,13 +19,13 @@ A refusal is a completed document decision with `status: "refused"`, `data: null
 ## Build a retry policy
 
 1. **Record the outcome.** Save the input hash if available, the engine version, supplied parameters, and the refusal or execution error.
-2. **Read the message.** A missing opening balance can be corrected with a verified source amount. A layout or reconciliation problem usually needs the document or its export reviewed. Send an `error.internal` refusal for engine diagnosis.
+2. **Read the message.** If the statement lacks an opening balance, obtain an export that prints it. A caller-supplied amount alone cannot prove the first movement. A layout or reconciliation problem usually needs the document or its export reviewed. Send an `error.internal` refusal for engine diagnosis.
 3. **Retry where appropriate.** Retry an interrupted file after checking the service. For a refusal, rerun when you can supply verified context or a corrected export.
 4. **Review the new decision.** Keep both attempts in history and send only released records onward.
 
 ## Follow an example
 
-The [bank CSV quickstart](/docs/quickstart) returns `PARSE_ERROR` on the first run because the sample has no opening balance. Supplying its known opening balance of INR `1000.00` lets the engine check the two movements against the running balances. The result changes to a release. A wrong opening balance can still fail reconciliation.
+The [bank CSV quickstart](/docs/quickstart) returns `PARSE_ERROR` on the first run because the supplied amount conflicts with the printed opening balance. Supplying its known opening balance of INR `1000.00` lets the engine check the two movements against the running balances. The result changes to a release. A wrong opening balance can still fail reconciliation.
 
 ## Find the outcome in your integration
 

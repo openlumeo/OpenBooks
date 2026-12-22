@@ -31,7 +31,12 @@ import { WORKSPACE_PACKAGES } from "./workspace.generated.js";
 export type Doc = Record<string, unknown>;
 type Documents = Map<string, Doc>;
 
-const INSTALL_FIX = "Run: npx -y @lumeo_hq/openbooks install-engine --scan";
+const INSTALL_FIX =
+  "Bank CSV verifies without Python; other layouts need the Python engine. Ask the user to run this once in a terminal: npx -y @lumeo_hq/openbooks setup (it installs the engine in its own environment in ~/.openbooks; " +
+  "add --scan for scans and photos). Then call doctor again; the server does not need a restart.";
+const ROOT_TIP =
+  "To verify the user's own files, restart this server with --root <folder>. In a terminal, " +
+  "npx -y @lumeo_hq/openbooks mcp-config --root <folder> prints ready-to-paste client settings.";
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -337,13 +342,17 @@ export class Operations {
   private readonly engine: DiscoverOptions;
   private readonly operations = new Map<string, Operation>();
   private active = 0;
+  private engineRuns = 0;
+  private readonly engineQueue: (() => void)[] = [];
 
   constructor(options: OperationsOptions = {}) {
     this.root = options.root;
-    this.engine = options.engine ?? {};
+    // An MCP client starts this server inside whatever project it has open, so never run that
+    // project's .venv interpreter. A specific interpreter is chosen with --python or OPENBOOKS_PYTHON.
+    this.engine = { ...options.engine, projectVenv: false };
     this.operations.set("doctor", define("Check the install: engine version, limits, available formats and a live proof that a known statement verifies.", NoArguments, (_args, _documents, _step) => this.doctor()));
     this.operations.set("formats", define("List installed layouts and file limits for CSV, PDF, scans and financial exports.", NoArguments, () => this.formats()));
-    this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. Supply opening 1000.00 for a release.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));
+    this.operations.set("process_sample", define("Verify a synthetic bank statement CSV. The printed opening is 1000.00. A conflicting opening produces a refusal.", SampleInput, (args, documents, step) => this.processSample(args, documents, step)));
     this.operations.set("process_upload", define("Verify a file sent as base64 bytes, up to 1 MiB.", UploadInput, (args, documents, step) => this.processUpload(args, documents, step)));
     this.operations.set("records", define("Read a bounded page of transactions, batches, accounts, claims, assertions or evidence from an earlier step.", RecordsInput, (args, documents) => this.records(args, documents)));
     this.operations.set("document", define("Return the complete released or refused JSON from an earlier step, subject to the response limit.", DocumentInput, (args, documents) => Promise.resolve(storedDocument(documents, args.from_step))));
@@ -438,10 +447,23 @@ export class Operations {
     }
   }
 
+  /** Parallel steps and verify_many nest, so cap engine processes across the whole server. */
+  private async engineSlot<T>(work: () => Promise<T>): Promise<T> {
+    if (this.engineRuns >= MAX_CONCURRENT_RUNS) await new Promise<void>((resolve) => this.engineQueue.push(resolve));
+    else this.engineRuns += 1;
+    try {
+      return await work();
+    } finally {
+      const next = this.engineQueue.shift();
+      if (next) next();
+      else this.engineRuns -= 1;
+    }
+  }
+
   private async selfTest(): Promise<Doc> {
     try {
       const outcome = await withTempFile(Buffer.from(SELF_TEST_STATEMENT), "statement.sta", (path) =>
-        runFile(path, { ...this.engine, currency: "INR", dateOrder: "dmy" }));
+        this.engineSlot(() => runFile(path, { ...this.engine, currency: "INR", dateOrder: "dmy" })));
       return { status: outcome.kind === "released" ? "ok" : "refused", released: outcome.kind === "released" };
     } catch (error) {
       return { status: "failed", released: false, reason: error instanceof Error ? error.name : "Error" };
@@ -465,6 +487,7 @@ export class Operations {
       };
     }
     const selfTest = await this.selfTest();
+    const next: string[] = this.root === undefined ? [ROOT_TIP] : [];
     return {
       healthy: selfTest.released === true,
       engine: { available: true, version: engine.info.version, schema_version: engine.info.schema_version },
@@ -473,6 +496,7 @@ export class Operations {
       local_files_enabled: this.root !== undefined,
       limits: this.limits(),
       self_test: selfTest,
+      ...(next.length > 0 ? { next_steps: next } : {}),
     };
   }
 
@@ -492,7 +516,7 @@ export class Operations {
   }
 
   private async processPath(path: string, args: ProcessingArguments, documents: Documents, step: string): Promise<Doc> {
-    const result = await runFile(path, { ...this.engine, ...documentOptions(args), maxInputBytes: MAX_DOCUMENT_BYTES });
+    const result = await this.engineSlot(() => runFile(path, { ...this.engine, ...documentOptions(args), maxInputBytes: MAX_DOCUMENT_BYTES }));
     const summary = summarise(result, documents, step);
     if (args.detail === undefined || args.detail === "standard") return summary;
     const engine = await this.engineInfo();

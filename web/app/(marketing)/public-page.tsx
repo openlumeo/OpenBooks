@@ -1,8 +1,5 @@
-﻿import Link from "next/link";
-import type { ReactNode } from "react";
-import { StructuredData } from "@/components/structured-data";
-import { siteUrl } from "@/lib/site";
-import styles from "./public-page.module.css";
+﻿import type { ReactNode } from "react";
+import { SitePage } from "@/components/site/site-page";
 
 type PublicPageProps = {
   title: string;
@@ -13,18 +10,15 @@ type PublicPageProps = {
   mainEntity?: Record<string, unknown>;
 };
 
+/**
+ * Legacy subpage shell. Delegates to the new SitePage (same column, H1 header
+ * and StructuredData) and applies prose styles to the raw children these pages
+ * still render. New pages should use SitePage + Section directly.
+ */
 export function PublicPage({ title, description, path, type, children, mainEntity }: PublicPageProps) {
-  const publisher = { "@type": "Organization", "@id": siteUrl.href + "#organization", name: "Lumeo", url: siteUrl.href };
   return (
-    <main id="content" className={styles.page}>
-      <Link href="/">Open Books by Lumeo</Link>
-      <h1>{title}</h1>
-      <p>{description}</p>
+    <SitePage title={title} description={description} path={path} type={type} mainEntity={mainEntity} prose>
       {children}
-      <StructuredData data={{
-        "@context": "https://schema.org", "@type": type, name: title, description,
-        url: new URL(path, siteUrl).href, publisher, mainEntity: mainEntity ?? publisher,
-      }} />
-    </main>
+    </SitePage>
   );
 }

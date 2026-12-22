@@ -17,7 +17,7 @@ vi.mock("@/lib/docs", () => ({ docs: { getPages: () => [] } }));
 describe("public discovery", () => {
   it("lists canonical marketing pages in the sitemap", () => {
     const urls = sitemap().map(({ url }) => url);
-    for (const path of ["/tools", "/about", "/contact"]) {
+    for (const path of ["/bank-statement-calculator", "/get-started", "/benchmark"]) {
       expect(urls).toContain(new URL(path, siteUrl).href);
     }
   });

@@ -44,4 +44,4 @@ RUN if [ "$OPENBOOKS_RETENTION_ENABLED" = "1" ]; then SERVER_EXTRAS="scan,retent
 COPY deploy/ready.py ./
 USER openbooks
 RUN if [ "$PREFETCH_EASYOCR" = "1" ]; then python -c "import easyocr; easyocr.Reader(['en'], gpu=False, verbose=False)"; fi
-CMD ["python", "-m", "uvicorn", "openbooks_server.app:app", "--host", "0.0.0.0", "--port", "8765", "--limit-concurrency", "8"]
+CMD ["python", "-m", "uvicorn", "openbooks_server.app:app", "--host", "0.0.0.0", "--port", "8765", "--limit-concurrency", "8", "--timeout-graceful-shutdown", "120"]

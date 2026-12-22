@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { BookOpen, KeyRound, Plus, Trash2 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { SavedOriginals } from "./saved-originals";
@@ -32,18 +32,14 @@ export function Sidebar({
     <aside className="ob-sidebar" data-open={open} aria-label="Threads">
       <div className="ob-sidebar-head">
         <a
-          href="/app"
-          aria-label="Open Books by Lumeo, new run"
-          onClick={(e) => {
-            e.preventDefault();
-            onNew();
-          }}
+          href="/"
+          aria-label="Open Books by Lumeo, home"
         >
           <BrandLockup />
         </a>
         <button
           type="button"
-          className="btn btn-primary-landing btn-sm ob-new hero-cta-btn"
+          className="btn btn-primary-landing btn-sm ob-new"
           onClick={onNew}
           disabled={ws.busy}
         >
@@ -127,6 +123,10 @@ export function Sidebar({
       <div className="ob-sidebar-foot">
         <UserMenu />
         <SavedOriginals />
+        <a className="ob-maturity" href="/app/settings/api">
+          <KeyRound size={15} aria-hidden="true" />
+          <span>API keys and usage</span>
+        </a>
         <a className="ob-maturity" href="/docs">
           <BookOpen size={15} aria-hidden="true" />
           <span>Developer docs</span>

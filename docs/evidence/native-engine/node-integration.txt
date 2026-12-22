@@ -1,0 +1,154 @@
+NODE INTEGRATION MAP: where packages/js/cli invokes the Python engine
+Repo: C:\Desktop\Lumeo\openbooks-native-engine
+Method: static read of the source listed in the brief. The engine was NOT executed and no tests were run. argv strings are taken from source.
+Paths are relative to packages/js/cli/src unless shown otherwise. "T" = a fresh mkdtemp dir under the OS temp dir ("openbooks-").
+
+1. ENGINE RESOLUTION (core/discover.ts)
+- Module names tried in order: "openbooks", then "openbooks_core" (discover.ts:29).
+- Probe argv (discover.ts:82): [...python, "-m", <module>, "engine-info"], timeout 30000 ms (discover.ts:119), isolated.
+  - exit 0: stdout parsed as JSON, validated by isEngineInfo (discover.ts:65-76, 91-94). Non-JSON is EngineError bad_output.
+  - schema_version must be "openbooks.v1" and layout_api must be 1, else EngineError engine_version (discover.ts:126-131).
+  - exit != 0 and stderr matches /No module named ['"]?openbooks/: try the next module (discover.ts:88).
+  - exit != 0 for any other reason: the interpreter is marked not_python and skipped silently (discover.ts:89).
+- Candidate order (discover.ts:49-59):
+  1. explicit: option `python`, else env OPENBOOKS_PYTHON (discover.ts:50). When set, nothing else is tried.
+  2. <cwd>/.venv/Scripts/python.exe (win32) or <cwd>/.venv/bin/python (discover.ts:56-58). Skipped when projectVenv === false.
+  3. managed interpreter if it exists: managedPython() (home.ts:20-22), under OPENBOOKS_HOME or ~/.openbooks (home.ts:9-11).
+  4. system: win32 [py -3], [python]; else [python3], [python] (discover.ts:53).
+- Engine cache key includes OPENBOOKS_PYTHON, OPENBOOKS_HOME, cwd and projectVenv (discover.ts:101).
+- Errors: python_not_found (discover.ts:138), engine_not_installed (discover.ts:141), engine_version (discover.ts:127).
+- Spawn wrapper (core/spawn.ts, headers only as briefed): shell:false (:70); cwd = ENGINE_WORKDIR when isolated (:72, :27); env = process.env plus PYTHONIOENCODING=utf-8, PYTHONUTF8=1, and PYTHONSAFEPATH=1 when isolated (:75); timeout kills the process tree via killTree (:82, :45-55; taskkill on win32, :49).
+
+2. THE RUN INVOCATION (core/engine.ts) - the only call that analyses documents
+- argv (engine.ts:244):
+    [...engineCommand(engine), "run", "--machine", "--out", T, ...flags, ...<absolute input paths>]
+  engineCommand = [...engine.python, "-m", module] (discover.ts:31-33).
+- flags, in this order (engine.ts:74-89, 166-167):
+    --currency C | --opening N | --account A | --allow-derived-opening | --date-order dmy|mdy
+    --no-ocr            only when ocr === false (:86)
+    --model             unless model === false (:87), so ON when the caller leaves it undefined
+    --large-local       when maxInputBytes > 2 GiB and engine.info.max_local_file_bytes === 4 GiB (:166-167)
+  --opening must match /^-?\d+(\.\d+)?$/ or EngineError input (engine.ts:77-80).
+- Env read on this path: OPENBOOKS_PYTHON (discover.ts:50), OPENBOOKS_HOME (home.ts:10). Nothing else.
+- Timeout: one deadline across all batches, default 120000 ms (engine.ts:58, 170); each spawn gets the remaining time (:176).
+- Batching: a new batch starts whenever a SHA-256 repeats (engine.ts:122-134), because output files are named <sha>.json.
+- Retry: engine.ts:200-213 re-runs, without --model, only the files refused with UNSUPPORTED_INPUT whose message matches /^--model needs (PyTorch|the model assets)/ (engine.ts:193). This happens only when opts.model is undefined (engine.ts:204).
+- Exit codes accepted from the engine: 0 or 1; anything else is EngineError engine_fault (engine.ts:252-255). Exit 1 must agree with "any line refused" (engine.ts:260-262).
+- Stdout (engine.ts:136-147): one JSON object per line, {file, status: "ok"|"refused", code, output, internal?}. ok requires code null; refused requires a string code. The last line may be a trailer with key "engine", which is skipped (:142).
+- Count of lines must equal the number of inputs (engine.ts:257-259).
+- Per-line checks (engine.ts:265-292):
+  - line.file === basename(input) and resolve(line.output) === T/<sha>.json (:270-272).
+  - The output file must be a regular file no larger than 64 MiB (engine.ts:58-59, 298-311), then JSON.parse (:310).
+  - ok: validateDocument (core/validate.ts, not read); doc.file.sha256 === sha and doc.file.name === name; every assertion passed and at least one independent (:279-286).
+  - refused: validateRefusal; doc.error.file_sha256 === sha; doc.error.code === line.code; Boolean(internal) agrees (:287-292).
+- Mapping to typed results (toResult, engine.ts:322-336):
+  - ok -> {kind: "released", file, document}.
+  - ok but file.layout_version not in the caller's accept list -> {kind: "refused", code: "UNKNOWN_LAYOUT", restricted: true, internal: false} (:325-331). accept is set only by statements/index.ts (see 3B).
+  - refused -> {kind: "refused", code: doc.error.code, message: doc.error.message, internal: line.internal === true, restricted: false}.
+- Errors thrown up the stack are EngineError kinds from core/errors.ts:1-9: python_not_found, engine_not_installed, engine_version, engine_fault, timeout, aborted, bad_output, input.
+
+3. CALL SITES (file:line -> argv -> env -> parse -> mapping)
+
+3A. CLI default and "run": `openbooks <files>` and `openbooks run <files>`
+- main.ts:180-181 -> runAndReport (main.ts:158-169) -> core runFiles (imported at main.ts:7). toOptions at main.ts:57-71.
+- Default argv: [<py>, "-m", "openbooks", "run", "--machine", "--out", T, "--model", <abs file>] (model undefined, so --model is pushed; engine.ts:87).
+- Retry without --model is allowed here (opts.model undefined).
+- No accept list: UNKNOWN_LAYOUT is never produced on this path (see observation O1).
+- Env: OPENBOOKS_PYTHON and the cwd .venv (projectVenv not set, so true; discover.ts:56-58).
+- --python <path> sets RunOptions.python (main.ts:67), which replaces the candidate list (discover.ts:50-51).
+- Output: main.ts:160-166 writes T-independent <sha>.json into --out; stdout via output.js (not read).
+
+3B. CLI families: `openbooks statements|gateways|tax run <files>`
+- main.ts:188 statements -> statements/index.ts:9 runFiles, which adds accept: LAYOUTS (statements/index.ts:6, :9).
+- LAYOUTS = bank_csv.v1, bank_csv_signed.v1, ofx.v1, mt940.v1, camt053.v1, bank_statement_pdf.v1 (statements/index.ts:6).
+- gateways (main.ts:189) and tax (main.ts:190) use their own modules; not read.
+
+3C. CLI "setup" and "try" (built-in sample)
+- main.ts:131-141 runSample -> statements.runFiles([<tmp>/sample-statement.sta], {model: false, python?}) (main.ts:136).
+- argv: [<py>, "-m", <module>, "run", "--machine", "--out", T, <tmp>/sample-statement.sta]. No --model (model false), no currency.
+- accept LAYOUTS applies.
+- setup (main.ts:201-219): installEngine (3F) first; exit 3 if it fails (:208-211); after the sample, exit 3 unless released (:216).
+- try (main.ts:221-227): exit 0 if released, else 1 (:226).
+
+3D. CLI "doctor"
+- main.ts:192-199 -> doctor/index.ts:49-73 runDoctor.
+- Resolve via findEngine(opts) (doctor/index.ts:53). Engine errors python_not_found, engine_not_installed, engine_version become fail checks (:55-57); other kinds are rethrown.
+- argv (doctor/index.ts:61): [...engineCommand, "doctor", "--json", ("--deep")]. Timeout 180000 ms (:62).
+- exit 2 with /invalid choice/ on stderr -> fail check "doctor.installed" (:63-65). Exit other than 0 or 1 -> EngineError engine_fault (:67-68).
+- stdout must be JSON with schema "openbooks.doctor.v1" (:70-73).
+- main.ts:198: exit 0 if rep.ok, else 1.
+
+3E. CLI "engine-info"
+- main.ts:238-242 -> findEngine(...).info printed as JSON. This reuses the probe from section 1; it does not spawn a second time.
+- EngineError propagates to main.ts:252-255 (exit 3).
+
+3F. Installer (core/install-engine.ts, called by setup and by scripts/postinstall.mjs)
+- install-engine.ts:98: explicit = opts.python or env OPENBOOKS_PYTHON.
+- install-engine.ts:100-109: unless force or scan, findEngine(explicit ? {python} : {}) runs first; if the version is in series it returns "present" without pip. The default findEngine keeps projectVenv true, so a cwd .venv counts (observation O3).
+- install-engine.ts:50: interpreter probe, argv [<py>, "-c", "import sys; print(int(sys.version_info >= (3, 11)))"], timeout 15 s.
+- install-engine.ts:78: managed venv, argv [<py>, "-m", "venv", <managedEnvDir>], timeout 5 min. managedEnvDir is ~/.openbooks/engine or OPENBOOKS_HOME (install-engine.ts:67; home.ts:15).
+- install-engine.ts:123: argv [<target py>, "-m", "pip", "install", "--disable-pip-version-check", "--upgrade", <spec>], timeout 20 min unless opts.timeoutMs.
+  - spec = engineRequirement(scan) = "openbooks~=<series>.0" or "openbooks[scan]~=<series>.0" (home.ts:38-39; engineRange at install-engine.ts:33-35).
+  - stderr with externally-managed-environment -> failed with a hint (:129-134).
+- install-engine.ts:139-146: clearEngineCache, then findEngine({python}); version must satisfy isEngineInSeries (home.ts:42-43).
+- scripts/postinstall.mjs:
+  - :9 exits 0 unless the module path contains node_modules; :10 exits 0 if OPENBOOKS_SKIP_PYTHON or CI is set; :11 exits 0 if npm_command === "exec" (npx).
+  - :13 imports ../dist/install-engine.js and calls installEngine({timeoutMs: 5 min}) with scan unset (base engine only).
+  - :27 always exits 0, so a failed engine install does not fail npm install.
+
+3G. MCP server entry (src/mcp/cli.ts)
+- :84-85 engineOptions(python) -> DiscoverOptions {python} only if --python given.
+- :90 buildServer({root, engine}). --root (:78-80) must be an existing directory and is used only by process_file.
+- mcp/cli.ts:10 OPENBOOKS_MCP_TOKEN is the HTTP bearer token, not an engine input.
+
+3H. MCP operations (src/mcp/operations.ts)
+- :4 imports runFile from core/index.js directly. The MCP path therefore does NOT use statements/index.ts and gets no accept list.
+- :257 this.engine = {...options.engine, projectVenv: false}: the MCP server never runs the cwd .venv, by design (comment :255-256).
+- Engine concurrency: engineSlot (:349-360) caps engine processes at MAX_CONCURRENT_RUNS = 2 (mcp/constants.ts:14).
+- Engine-info only (findEngine via engineInfo, :340-347): formats (:402-415), packages (:490-), capabilities (:504-), doctor first half (:376-386 when engine missing).
+- runFile calls:
+  - selfTest (:362-370): runFile(<tmp>/statement.sta, {currency: "INR", dateOrder: "dmy", ...engine}) at :364-365. Model not set, so --model is pushed and retry is allowed. Any throw -> {status: "failed", reason: error.name}.
+  - processPath (:417-423): runFile at :418, options = documentOptions(args) + maxInputBytes: 4 GiB (mcp/constants.ts:12).
+
+3I. MCP process_sample (registered :260; handler :425-430)
+- Input: SAMPLE_STATEMENT in <tmp>/statement.csv (withTempFile, :429). Fixed options at :426: currency INR, date_order dmy, allow_derived_opening false, ocr true, model false. opening and detail optional (:427-428).
+- argv: [<py>, "-m", <module>, "run", "--machine", "--out", T, "--currency", "INR", ["--opening", N], "--date-order", "dmy", ["--large-local"], <tmp>/statement.csv]
+  - no --model, no --no-ocr, no --allow-derived-opening; --large-local only if the engine reports a 4 GiB local limit.
+
+3J. MCP process_file (registered only with --root, :267-269; handler :444-467)
+- Path rules (:446-447, :452-461): relative only, no "..", no NUL; realpath must stay inside realpath(root); regular file; extension in EXTENSIONS; size <= 4 GiB.
+- argv: [<py>, "-m", <module>, "run", "--machine", "--out", T, (--currency|--opening|--account|--date-order when supplied), (--allow-derived-opening if true), (--large-local), <realpath>]. ocr defaults true (no flag); model defaults false (no --model).
+
+3K. MCP process_upload (:261, :432-442) and verify_many (:264, :469-488)
+- process_upload: base64, decoded <= 1 MiB, extension check, writes a temp file, then processPath (:441).
+- verify_many: up to 8 files or uploads, 2 at a time (inBatches, :216-222), each through processFile or processUpload with an empty documents map.
+
+4. TYPED RESPONSE / ERROR MAPPING IN MCP
+- Step error envelope (runStep, :323-338): ZodError -> INVALID_ARGUMENTS (:333); OperationError -> its code (BAD_REF, INVALID_PATH, INPUT_LIMIT, UNSUPPORTED_INPUT, INVALID_ENCODING, MISSING_DOCUMENT, UNKNOWN_OPERATION); EngineError -> ENGINE_ERROR with INSTALL_FIX (:335); anything else -> ENGINE_ERROR (:336).
+- Released/refused summary (summarise, :139-154): refused -> {schema_version, status: "refused", error: {code, message (<= 500 chars, constants.ts:16)}}; released -> {schema_version, status: "ok", file, counts, assertions}.
+- detail "verdict" or "figures" (shapeDetail, :156-165): {status, engine_version, code?}; figures adds counts, opening_balance, closing_balance, currency.
+- verify_many item (:475-483): {name, status: ok|refused|error, code, rows, assertions}.
+
+5. CLI COMMANDS AND EXIT CODES (main.ts:16 EXIT = {ok: 0, refused: 1, usage: 2, engine: 3}; cli.ts:7 sets process.exitCode)
+- openbooks <files> / run <files>: 0 if every result released (:168); 1 if any refused.
+- openbooks statements|gateways|tax run <files>: same rule.
+- openbooks doctor [--json] [--strict] [--deep] [--python]: 0 if rep.ok, else 1 (:198). Engine errors via doctor fail checks.
+- openbooks setup (alias install-engine) [--scan] [--force] [--python]: 3 on install failure (:208-211) or sample not released (:216); 0 otherwise.
+- openbooks try [--json] [--python]: 0 released, 1 refused (:226).
+- openbooks mcp-config [--root] [--python] [--json]: no engine call; 0.
+- openbooks engine-info [--python]: 0 on success; EngineError -> 3.
+- -V / --version / --help: 0 (CommanderError with exitCode 0, :250).
+- CommanderError (bad option, missing argument, --date-order not dmy|mdy at :58, --timeout or --max-document-bytes out of range at :77-91): 2 (:248-250). Only "openbooks.badOption" also prints its message (:249).
+- EngineError: message and hint to stderr, exit 3 (:252-255). Any other thrown error: "unexpected error", exit 3 (:257-258).
+- Refusals are exit 1; engine faults and environment problems are exit 3.
+
+6. OBSERVATIONS (factual; for DA routing, not fixed here)
+- O1: The MCP operations (operations.ts:4, :418) and the default CLI run (main.ts:181 with core runFiles) call the core engine with no accept list. Only the statements family (statements/index.ts:6-9) and the setup/try sample (main.ts:136) apply the LAYOUTS restriction. So UNKNOWN_LAYOUT is produced only on those paths. Whether that is intended is a DA decision.
+- O2: discover.ts:88-89 marks any interpreter whose engine-info exits non-zero (other than "No module named openbooks") as not_python. If nothing else matches, the error is python_not_found ("no Python interpreter was found", discover.ts:138), which misnames a broken engine install.
+- O3: install-engine.ts:102 uses findEngine with projectVenv true, so a <cwd>/.venv with a matching engine satisfies setup and skips pip. The CLI also runs the cwd .venv by default (main.ts:52 help text; discover.ts:56-58), while the MCP server does not (operations.ts:257).
+- O4: The MCP selfTest (operations.ts:364-365) runs with model undefined, so it passes --model and can hit the PyTorch-missing refusal; the retry at engine.ts:200-213 covers that case.
+
+7. NOT READ OR NOT VERIFIED
+- Not read: core/validate.ts, core/home.ts body beyond the lines cited, core/spawn.ts body beyond headers (lines 57-82 cited from grep only), doctor/index.ts beyond lines 44-73, output.ts, gateways/, tax/, mcp/server.ts, the MCP HTTP transport, and web/lib/server/engine.ts (outside packages/js/cli).
+- Not verified: engineSeries() value (home.ts:30); the managedEnvDir subpath (home.ts:15); whether validateDocument and validateRefusal accept the engine's real output.
+- Not executed: no engine call, pip install, or test run was performed.

@@ -58,6 +58,16 @@ def test_batched_role_endpoint_delegates_to_native_predictions(monkeypatch):
     assert inference.predict_batched(model, pages, timings) is expected
     assert calls == [pages]
     assert timings["model"] >= 0
+    assert timings["calibration"] == 0.0
+
+
+def test_native_role_summary_reports_cpu(monkeypatch):
+    from openbooks_server import inference
+
+    monkeypatch.setattr(inference, "read_words", lambda *_: ([], "pdf_text"))
+    monkeypatch.setattr(inference, "_layout_roles", lambda *_: ({}, None))
+    model = SimpleNamespace(dev=None, identity={})
+    assert inference.infer_file(Path("sample.pdf"), None, model)["summary"]["device"] == "cpu"
 
 
 def test_dynamic_onnx_uses_the_live_length_and_requires_matching_identity(monkeypatch):

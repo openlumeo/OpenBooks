@@ -49,7 +49,7 @@ def _draw(text, size, bold):
 def score(a, b):
     if min(a.shape[0] - b.shape[0], a.shape[1] - b.shape[1]) < 0:
         return -1.0
-    return cv2.minMaxLoc(cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED))[1]
+    return float(cv2.minMaxLoc(cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED))[1])
 
 
 def ink(img):

@@ -26,7 +26,6 @@
     "@neon/env": "^2.1.8",
     "@neondatabase/serverless": "^1.2.1",
     "@types/mdx": "^2.0.14",
-    "animejs": "^4.5.0",
     "decimal.js": "^10.6.0",
     "fumadocs-core": "16.19.5",
     "fumadocs-mdx": "15.6.4",
@@ -55,5 +54,10 @@
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "terser@5.46.0": "5.51.3"
+    }
   }
 }

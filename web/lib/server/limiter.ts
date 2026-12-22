@@ -20,6 +20,10 @@ export const LIMITS = {
   apiV1Keys: { capacity: 12, refillPerSec: 1 / 30 },
   apiV1Read: { capacity: 60, refillPerSec: 1 / 2 },
   apiV1Runs: { capacity: 10, refillPerSec: 1 / 20 },
+  engineRead: { capacity: 120, refillPerSec: 2 },
+  searchRead: { capacity: 60, refillPerSec: 1 },
+  benchmarkLeaderboardRead: { capacity: 30, refillPerSec: 1 / 2 },
+  npmDownloadsRead: { capacity: 30, refillPerSec: 1 / 2 },
 } as const satisfies Record<string, Limit>;
 
 export function clientKey(req: Request): string {

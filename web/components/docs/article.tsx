@@ -35,17 +35,13 @@ export function DocArticle({ slug }: { slug: string[] }) {
       tableOfContent={{ style: "block" }}
       tableOfContentPopover={{ style: "block" }}
     >
-      <StructuredData data={{
+      {page.url === "/docs" ? <StructuredData data={{
         "@context": "https://schema.org",
-        "@type": page.url === "/docs" ? "CollectionPage" : "TechArticle",
-        headline: page.data.title,
-        description: page.data.description,
-        url: new URL(page.url, siteUrl).href,
-        inLanguage: "en",
-        publisher: { "@type": "Organization", "@id": siteUrl.href + "#organization", name: "Lumeo" },
-        isPartOf: { "@id": siteUrl.href + "#website" },
-      }} />
-      {page.url !== "/docs" && <StructuredData data={{
+        "@type": "WebSite",
+        name: "Open Books by Lumeo",
+        alternateName: "Open Books",
+        url: siteUrl.href,
+      }} /> : <StructuredData data={{
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [

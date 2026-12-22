@@ -1,0 +1,197 @@
+registry, builders, schema, evidence, provenance, refusal_codes: read-only extraction
+Date: 2026-12-20. Root: packages/py/openbooks/src/openbooks/core/ (paths below are relative to it).
+Line numbers come from the Read tool output. Nothing was executed; hand-derived examples are marked.
+
+== registry.py ==
+
+bank_cols (registry.py:64-65)
+1. Signature bank_cols(hs: list[str]) -> dict[str, int]: role -> column index.
+2. Roles iterate in BANK_ROLES order: date, desc, debit, credit, balance, ref.
+3. Per role, the first alias in that role's tuple (priority order) present in hs wins; index is hs.index(alias), the first occurrence.
+4. Roles with no alias present are omitted. No None values.
+5. No duplicate-header check. hs is expected to be norm()-ed first.
+6. Aliases (registry.py:38-45), exact:
+   date:    "txn_date", "transaction_date", "value_date", "posting_date", "date"
+   desc:    "description", "narration", "particulars", "transaction_remarks", "details"
+   debit:   "debit", "withdrawal", "withdrawals", "withdrawal_amt", "debit_amount", "dr"
+   credit:  "credit", "deposit", "deposits", "deposit_amt", "credit_amount", "cr"
+   balance: "balance", "closing_balance", "running_balance"
+   ref:     "ref_no", "reference", "chq_ref_no", "utr", "cheque_no"
+
+signed_bank_cols (registry.py:68-78)
+1. Signature signed_bank_cols(hs) -> dict[str, int] | None.
+2. Returns None if any debit or credit alias (the 12 strings above) or any DIRECTION_HEADERS value is an exact member of hs.
+3. Otherwise, for each role in SIGNED_BANK_ROLES, counts the hs cells equal to one of its aliases. Exactly one hit per role is required; zero or two-plus returns None.
+4. Returns {"date", "desc", "amount", "balance"} -> column index. No "debit", "credit" or "ref" key.
+5. Aliases (registry.py:46-52), exact:
+   date and desc and balance: the same tuples as BANK_ROLES["date"], BANK_ROLES["desc"], BANK_ROLES["balance"]
+   amount: "amount", "amt", "transaction_amount", "signed_amount"
+   DIRECTION_HEADERS: "type", "dr_cr", "drcr", "cr_dr", "crdr", "indicator", "debit_credit", "direction", "txn_type", "transaction_type"
+
+find_header (registry.py:144-152)
+1. Signature find_header(rows: list[list[str]]) -> tuple[int, str, list[str]] | None.
+2. Scans only rows[:HEADER_SCAN_ROWS], HEADER_SCAN_ROWS = 30 (registry.py:33). Row 31 onward is never a header.
+3. Per row: hs = [norm(c) for c in row]; s = frozenset(hs).
+4. Tries every KNOWN_LAYOUTS entry in tuple order and returns (row index, spec.id, hs) for the first matches(hs, s) that is true.
+5. Tuple order (registry.py:95-109) equals ascending rank, so the lowest rank wins within a row. The rank field is not read here. The row loop is outer, so an earlier row beats a lower rank on a later row.
+6. Returns None if nothing matches.
+7. Layout matchers. Each required set must be a subset of the normalised header set (extra headers allowed):
+   stripe_balance.v1 (rank 10): balance_transaction_id, created, currency, gross, fee, net
+   razorpay_settlement.v1 (20): entity_id, type, debit, credit, amount, fee, tax, settlement_id
+   paypal_activity.v1 (30): date, type, status, currency, gross, fee, net, transaction_id
+   wise_statement.v1 (40): transferwise_id, date, amount, currency, description, running_balance
+   form_1099b.v1 (50): description, date_acquired, date_sold, proceeds, cost_basis, gain_loss
+   tds_26as.v1 (60): deductor_name, tan, section, transaction_date, amount_paid_credited, tax_deducted, tds_deposited
+   ais.v1 (70): information_category, information_description, source, reported_value
+   fira.v1 (80): fira_no, date, currency, foreign_amount, exchange_rate, inr_amount
+   bank_csv.v1 (90): role keys {date, desc, debit, credit, balance} all in set(bank_cols(hs))
+   bank_csv_signed.v1 (95): signed_bank_cols(hs) is not None
+   trial_balance.v1 (100): account, debit, credit
+
+norm (defined at normalise.py:121-122; registry.py only imports it at registry.py:30)
+1. Rule: re.sub(r"[^a-z0-9]+", "_", h.strip().lower()).strip("_").
+2. Order: strip whitespace, lowercase, then each run of characters outside a-z and 0-9 becomes one "_".
+3. ASCII only: non-ASCII letters count as separators.
+4. Leading and trailing "_" are removed. Digits are kept. An all-symbol cell gives "".
+5. Hand-derived examples (not run): "Txn Date" -> "txn_date"; "Dr/Cr" -> "dr_cr"; "Amount (INR)" -> "amount_inr"; "  Narration " -> "narration".
+
+CSV delimiter detection, inside detect() (registry.py:162-175)
+1. Signature detect(text: str) -> Detected(format, layout, args).
+2. Text sniffers run first, in KNOWN_SNIFFERS order (registry.py:135-137): ofx.v1, mt940.v1, camt053.v1. A match returns Detected(format, id, None).
+3. ofx: text[:400].upper() contains "<OFX" or "OFXHEADER" (registry.py:122-124).
+4. mt940: multiline regexes ^:20:, ^:60[FM]:, ^:62[FM]: must all match (registry.py:127-128).
+5. camt053: regex <(\w+:)?BkToCstmrStmt[\s>] searched in text[:8000] (registry.py:131-132).
+6. CSV delimiters are tried in this exact order: "," then ";" then "\t". Each uses csv.reader(io.StringIO(text), delimiter=d) with default quoting, materialised by list().
+7. A csv.Error on any delimiter raises Refusal("PARSE_ERROR", "the file is not readable as a table (<e>)") at once. It does not fall through.
+8. The first delimiter whose rows give a find_header hit wins. Result: Detected("csv", layout_id, (rows, header_index, hs)).
+9. No delimiter gives a hit: Refusal("UNKNOWN_LAYOUT", "no known layout matches this file"). No ambiguity check between delimiters.
+
+== builders.py ==
+
+empty_data (builders.py:17-18)
+1. Returns {"accounts": [], "parties": [], "batches": [], "transactions": [], "claims": []}.
+
+currency_of (builders.py:22-34)
+1. If "currency" is in hs: the distinct non-blank, stripped, uppercased values of that column must be exactly one, else Refusal PARSE_ERROR "expected one currency, found [...]".
+2. Else if p.currency: uses p.currency.upper().
+3. Else Refusal PARSE_ERROR "currency not in file; supply --currency".
+4. exponent_of(cur) runs as the final check. Its ISO 4217 behaviour is in iso4217.py, not read here.
+
+body_rows (builders.py:37-47)
+1. Rows after header index hi. Numbering n starts at hi + 2 (1-based file line).
+2. Rows whose cells are all blank after strip are skipped.
+3. A row shorter than len(hs) raises PARSE_ERROR "row N: expected K columns, got M". Longer rows pass.
+4. No data rows raises PARSE_ERROR "no data rows". Returns list of (n, row).
+
+record_date_order (builders.py:50-51)
+1. evidence(ev, "batch-1", "date_order", None, order, provenance=provenance).
+
+statement_doc (builders.py:54-115), returns (data, ev)
+1. Inputs: recs (dicts with date, date_raw, amt, amt_raw, dir, bal, bal_raw, desc, ref, row, optional loc), cur, account, opening, method, opening_loc, stated_closing, noops, date_order.
+2. If recs[0].date > recs[-1].date, recs is reversed and noop positions are remapped.
+3. opening None means derived: opening = recs[0].bal - (recs[0].amt if dir == "credit" else -recs[0].amt).
+4. batch.opening_provenance is set to: DETERMINISTICALLY_DERIVED if derived; CALLER_SUPPLIED if opening_loc is None; MODEL_PREDICTED if "+model" in method; else SOURCE_OBSERVED.
+5. data.accounts[0] = {"id": "acct-1", "number": account, "currency": cur}.
+6. data.batches[0] = {"id": "batch-1", "kind": "statement", "account_id": "acct-1", "currency": cur, "period_start": date, "period_end": date, "opening": money, "closing": money, "opening_derived": bool, "opening_provenance": <enum value string>}.
+7. Optional batch keys: "source_method" (when method != "parser"); "stated_closing" (money, when given); "no_movement" (list of {"after": "opening" or "txn-NNNNN", "balance": money}, when noops).
+8. money is {"amount": <str from fmt(), normalise.py:107>, "currency": cur} (normalise.py:117-118).
+9. data.transactions[k], k from 1, each: {"id": "txn-00001" (f"txn-{k:05d}"), "batch_id": "batch-1", "account_id": "acct-1", "date", "direction" (rec dir), "amount": money, "balance_after": money, "description", "reference"}.
+10. data.parties and data.claims stay [].
+11. Evidence keys are f"{rid}.{field}". Written entries:
+    batch-1.opening (raw "derived from first row balance" | "supplied by caller" | opening_loc[1]; provenance = opening_provenance)
+    batch-1.closing (last bal_raw, row = last row), batch-1.period_start and batch-1.period_end (date_raw)
+    batch-1.stated_closing (stated_closing[1]) when given
+    batch-1.no_movement.K.balance for each noop
+    txn-NNNNN.date, txn-NNNNN.amount, txn-NNNNN.balance_after (raw text of each)
+    batch-1.date_order when date_order is given
+12. Transaction description, reference, direction and account_id get no evidence key.
+
+settlement_batch (builders.py:118-128)
+1. Appends {"id": "batch-1", "kind": "settlement", "currency", "period_start": min date, "period_end": max date, "payout": money or None}.
+2. Evidence batch-1.period_start and batch-1.period_end (raw = the date value, row None). batch-1.payout only if payout is not None.
+3. Extends data.transactions with txns unchanged. Returns None; mutates data and ev.
+
+cell_getter (builders.py:134-139)
+1. Returns get(row, name): stripped cell at hs.index(name), or "" if name is absent or the index is out of range.
+
+is_total (builders.py:143-145)
+1. True when the first non-blank cell, stripped, lowercased and rstrip(":"), is in {"total", "totals", "grand total"} (TOTAL_LABELS, builders.py:131).
+
+split_total (builders.py:148-161)
+1. Returns (rows, total) where total is (n, row) or None.
+2. A second total raises PARSE_ERROR "row N: second total row". Data after the total raises "row N: data after the total row". No rows raises "no data rows".
+
+stated_totals (builders.py:164-176)
+1. total None returns {}.
+2. For each (field, col): non-blank raw gives out[field] = money(to_dec(raw, "total row <col>"), cur) and evidence(ev, "batch-1", field, n, raw). Blank cells are not stated.
+
+finish_batch (builders.py:179-188)
+1. batch = {"id": "batch-1", "kind": kind, "currency": cur, **totals}.
+2. If any txn has "date": period_start and period_end = min and max, each with evidence.
+3. Appends batch, extends transactions, returns (data, ev).
+
+money_fields (builders.py:191-195)
+1. For each (field, col): t[field] = money(to_dec(raw, "row <n> <col>", blank_zero=field in blank_zero), cur).
+2. evidence(ev, tid, field, n, raw) is written for every field, blank or not.
+3. A blank raw not in blank_zero raises PARSE_ERROR (from to_dec).
+
+== schema.py ==
+
+load_schema (schema.py:23-25)
+1. lru_cache. Loads package resource openbooks.core/schema/openbooks.v1.schema.json ("output", default) or openbooks.v1.refusal.schema.json ("refusal").
+
+_validator (schema.py:28-33)
+1. Picks the validator class from the schema, runs check_schema, and returns jsonschema_rs.validator_for when installed, else the jsonschema class instance.
+
+validate_refusal (schema.py:45-49)
+1. Validates a refusal document against the refusal schema. A ValidationError becomes Refusal OUTPUT_INVALID "refusal schema: <message[:200]>".
+
+_needs_evidence (schema.py:52-57)
+1. Yields field names needing evidence: value is a dict with key set exactly {"amount", "currency"}, or a str with key == "date" or key starting "period_".
+
+validate_output (schema.py:60-82)
+1. _check(doc): full JSON Schema validation. A ValidationError becomes Refusal OUTPUT_INVALID "schema: <message[:200]>".
+2. For each record in accounts, batches and transactions, every _needs_evidence field needs key f"{rec id}.{field}" in doc["evidence"]. Else Refusal OUTPUT_INVALID "missing evidence for <id>.<field>".
+3. Each transaction's batch_id must be a batch id. If account_id is present it must be an account id. Else OUTPUT_INVALID "<txn id> points to a missing account or batch".
+4. Every assertion needs truthy "passed" (all() over doc["assertions"]; an empty list passes).
+5. doc.get("verification") must be "independent" or "conditional", or OUTPUT_INVALID "assertions incomplete" (also raised by step 4).
+6. "independent" needs at least one assertion with truthy "independent".
+7. "conditional" needs at least one assertion with "provenance" == "CALLER_SUPPLIED".
+8. Steps 3-7 sit outside the except clause. Refusal propagates unchanged.
+
+refusal_doc (schema.py:85-90)
+1. Returns {"schema_version": "openbooks.v1", "status": "refused", "data": None, "error": {"code", "message", "file_sha256"}}.
+2. error.code goes through require_registered. error.internal = True is added only when internal=True.
+
+== evidence.py ==
+
+evidence (evidence.py:7-14)
+1. Writes ev["{rid}.{field}"] = {"page", "bbox", "row", "raw_text", "method"}. method defaults to "parser".
+2. Adds "confidence" = round(conf, 4) when conf is not None. Adds "provenance" = the string when not None.
+3. No validation of the values.
+
+sha256_file (evidence.py:17-22)
+1. Returns the hex SHA-256 of the file, read in 1 MiB chunks.
+
+== provenance.py ==
+
+Provenance (provenance.py:7-12), enum values, each equal to its name:
+1. SOURCE_OBSERVED
+2. CALLER_SUPPLIED
+3. DETERMINISTICALLY_DERIVED
+4. MODEL_PREDICTED
+5. EXTERNALLY_VERIFIED
+
+INDEPENDENT (provenance.py:15): frozenset({SOURCE_OBSERVED, EXTERNALLY_VERIFIED}).
+
+weakest (provenance.py:18-19)
+1. Returns the first operand not in INDEPENDENT, else operands[0].
+2. With zero operands, operands[0] is evaluated eagerly and raises IndexError (from reading, not run).
+
+== refusal_codes.py ==
+
+REFUSAL_CODES (refusal_codes.py:5-13), str -> str, seven keys in order: UNKNOWN_LAYOUT, UNSUPPORTED_INPUT, AMBIGUOUS_DATE, PARSE_ERROR, BALANCE_MISMATCH, LOW_CONFIDENCE, OUTPUT_INVALID.
+UnregisteredRefusalCode (refusal_codes.py:16-19): ValueError subclass with .code.
+require_registered (refusal_codes.py:22-25): returns the code, or raises UnregisteredRefusalCode for any key not in REFUSAL_CODES.
+
+Not verified: no tests run; output and refusal JSON schema files not read; normalise.py money, fmt, to_dec read only for return shapes.

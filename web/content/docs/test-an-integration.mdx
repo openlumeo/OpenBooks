@@ -7,19 +7,19 @@ A document integration needs to handle released files, files that fail verificat
 
 ## 1. Establish a bank CSV baseline
 
-Install the [Python CLI](/docs/installation) and [download the two-row sample](/examples/statement.csv). Run each command individually from the directory with the sample. The last two commands return nonzero exit codes by design.
+Install the [Python CLI](/docs/installation) and [download the two-transaction sample](/examples/statement.csv). Run each command individually from the directory with the sample. The last command returns a nonzero exit code by design.
 
 ~~~bash
 python -m openbooks run statement.csv --currency INR --date-order dmy --opening 1000.00 --out checks/release
-python -m openbooks run statement.csv --currency INR --date-order dmy --out checks/missing-opening
+python -m openbooks run statement.csv --currency INR --date-order dmy --out checks/printed-opening
 python -m openbooks run statement.csv --currency INR --date-order dmy --opening 1200.00 --out checks/wrong-opening
 ~~~
 
 | Case | Expected decision | Check in your application |
 | --- | --- | --- |
 | Verified opening | Exit `0`, `status: "ok"`, closing amount `"950.00"` | Exactly two transactions reach the import path. The full decision, including assertions and evidence, remains available. |
-| Missing opening | Exit `1`, `PARSE_ERROR`, `data: null` | The file goes to review with the message explaining which parameter it needs. |
-| Wrong opening | Exit `1`, `BALANCE_MISMATCH`, `data: null` | The file goes to review with the failed assertion in the message. |
+| Printed opening only | Exit `0`, `status: "ok"` | The two transactions reconcile without a caller override. |
+| Wrong opening | Exit `1`, `PARSE_ERROR`, `data: null` | The message identifies the conflicting opening amount. |
 
 Each output directory contains the decision under the same input hash. This makes it easy to check whether your job history ties all three attempts to the same source while preserving their different settings and outcomes.
 

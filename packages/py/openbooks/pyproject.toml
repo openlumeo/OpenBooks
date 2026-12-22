@@ -21,7 +21,8 @@ ocria = ["liteparse==2.21.5"]  # Preserve the production-qualified OCRia-nano-1 
 office = ["odfpy==1.4.1", "lumeo-docx==0.1.0", "lumeo-xlsx==0.1.0", "lumeo-pptx==0.1.0", "python-pptx>=1.0,<2"]
 
 [project.urls]
-Homepage = "https://github.com/Sagexd08/OpenBooks"
+Homepage = "https://books.openlumeo.com"
+Source = "https://github.com/openlumeo/OpenBooks"
 Documentation = "https://books.openlumeo.com/docs"
 
 [project.scripts]

@@ -41,11 +41,13 @@ Claude Desktop, Cursor, Cline and Gemini CLI use an `mcpServers` entry:
 
 ## 3. Check the engine
 
-Ask the agent to run the `doctor` operation first. If it reports that the engine is not installed, run this once and ask again:
+Ask the agent to run the `doctor` operation first. If it reports that the engine is not installed, run this once and ask again (no client restart needed):
 
 ~~~bash
-npx -y @lumeo_hq/openbooks install-engine --scan
+npx -y @lumeo_hq/openbooks setup
 ~~~
+
+Add `--scan` for scans and photos. `npx -y @lumeo_hq/openbooks mcp-config --root <folder>` prints the client settings with the folder resolved for you.
 
 ## 4. Know the two tools
 

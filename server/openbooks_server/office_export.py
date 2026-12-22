@@ -4,7 +4,6 @@ import asyncio
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from openbooks.core.accounting import EXTENSIONS
 from openbooks.core.errors import EngineFault, Refusal
 from openbooks.core.export import export_document
 
@@ -25,7 +24,7 @@ async def office_export(request: Request) -> Response:
             raise HTTPException(422, "attach one original file")
         body = _json_field(form.get(b"params"), "params")
         if (not isinstance(body, dict) or not isinstance(body.get("format"), str)
-                or body["format"] not in {"docx", "xlsx", "pptx", "ods", *EXTENSIONS}):
+                or body["format"] not in {"docx", "xlsx", "pptx", "ods"}):
             raise HTTPException(422, "unsupported export format")
         try:
             params = parse_params(body.get("params"))
@@ -35,13 +34,12 @@ async def office_export(request: Request) -> Response:
         ticket, early = await _admit(request, run, params.ocr)
         if early is not None:
             return early
-        ext = EXTENSIONS.get(fmt, fmt)
-        out = run.root / ("export." + ext)
+        out = run.root / ("export." + fmt)
         await asyncio.to_thread(export_document, body.get("doc"), fmt, out,
-                                source=run.files[0].path, params=params, office_engine=None if fmt == "ods" or fmt in EXTENSIONS else "lumeo",
+                                source=run.files[0].path, params=params, office_engine=None if fmt == "ods" else "lumeo",
                                 mapping=body.get("mapping"))
         return Response(out.read_bytes(), media_type="application/octet-stream",
-                        headers={"Content-Disposition": f'attachment; filename="openbooks.{ext}"',
+                        headers={"Content-Disposition": f'attachment; filename="openbooks.{fmt}"',
                                  "Cache-Control": "private, no-store"})
     except Refusal as error:
         return JSONResponse({"error": error.code, "message": error.message}, status_code=422)

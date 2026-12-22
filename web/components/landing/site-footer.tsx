@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
-import { DotWordmark } from "./dot-wordmark";
 import styles from "./site-footer.module.css";
 
 export function SiteFooter() {
@@ -12,7 +11,7 @@ export function SiteFooter() {
           <div className={styles.brand}>
             <BrandLockup markSize={24} />
             <p className={styles.statement}>
-              Review bank statements, trace values to their source and investigate inconsistencies.
+              Financial data, traceable to the source.
             </p>
           </div>
           <nav aria-label="Footer" className={styles.cols}>
@@ -71,11 +70,20 @@ export function SiteFooter() {
                 </li>
               </ul>
             </div>
+            <div className={styles.col}>
+              <h2 className={styles.heading}>Lumeo</h2>
+              <ul className={styles.list}>
+                <li><a className={styles.link} href="https://openlumeo.com">Lumeo ↗</a></li>
+                <li><a className={styles.link} href="https://github.com/openlumeo/OpenBooks">GitHub ↗</a></li>
+                <li><a className={styles.link} href="https://www.npmjs.com/package/@lumeo_hq/openbooks">npm ↗</a></li>
+                <li><a className={styles.link} href="https://cal.com/sohom-lumeo/lumeo-introduction">Book a call ↗</a></li>
+              </ul>
+            </div>
           </nav>
         </div>
-        <DotWordmark word="Open Books" className={styles.wordmark} />
+
         <div className={styles.bottom}>
-          <span>&copy; {year} Lumeo</span>
+          <span>&copy; {year} Lumeo · Made in India</span>
         </div>
       </div>
     </footer>

@@ -38,6 +38,17 @@ describe("engineFetch request headers", () => {
     expect(new Headers(fetchMock.mock.calls[0]?.[1].headers).get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it.each(["OPENBOOKS_ENGINE_URL", "OPENBOOKS_ENGINE_KEY"])("requires %s before production requests", async (missing) => {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("OPENBOOKS_ENGINE_URL", "https://engine.example");
+    vi.stubEnv("OPENBOOKS_ENGINE_KEY", "test-key");
+    vi.stubEnv(missing, undefined);
+    const fresh = await import("@/lib/server/engine");
+    await expect(fresh.engineFetch("/v1/link")).rejects.toThrow("required in production");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("sends the engine key and refuses redirects", async () => {
     vi.resetModules();
     vi.stubEnv("OPENBOOKS_ENGINE_KEY", "tunnel-key");
@@ -116,6 +127,13 @@ describe("engineFetch retries", () => {
 });
 
 describe("relay", () => {
+  it.each([413, 429])("preserves upstream %i without forwarding proxy text", async (status) => {
+    const response = relay(new Response("internal proxy message", { status, headers: { "retry-after": "15" } }));
+    expect(response.status).toBe(status);
+    expect(await response.text()).not.toContain("internal proxy message");
+    if (status === 429) expect(response.headers.get("retry-after")).toBe("15");
+  });
+
   it("passes JSON and event-stream bodies through with the upstream status", () => {
     const res = relay(ok({ "content-type": "application/json" }, 201));
     expect(res.status).toBe(201);

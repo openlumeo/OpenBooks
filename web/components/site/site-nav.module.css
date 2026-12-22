@@ -1,0 +1,189 @@
+.bar {
+  border-bottom: 1px solid var(--site-rule);
+}
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 48px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 18px;
+  border-right: 1px solid var(--site-rule);
+  text-decoration: none;
+}
+.end {
+  margin-left: auto;
+  padding-right: 12px;
+}
+/* ---------- Links ---------- */
+.nav {
+  order: 3;
+  flex-basis: 100%;
+  display: none;
+}
+
+.nav[data-open] {
+  display: block;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--site-rule);
+}
+
+.links > li {
+  border-bottom: 1px solid var(--site-rule);
+}
+
+.links > li:not(.mobileOnly) > .link {
+  font-family: "Geist Pixel", monospace;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: clamp(12px, 1.45vw, 21px);
+  font-size: 14px;
+  text-decoration-line: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  transition: color var(--site-dur) var(--site-ease), text-decoration-color var(--site-dur) var(--site-ease);
+}
+
+.link:hover, .brand:hover, .link[aria-current="page"] {
+  background: var(--site-accent-tint);
+  color: var(--text);
+}
+
+.link[aria-current="page"] {
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+}
+
+/* ---------- End group ---------- */
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.workspace {
+  display: none;
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--site-rule-strong);
+}
+
+.workspace:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--site-rule);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--site-font-body);
+  font-size: var(--site-text-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--site-dur) var(--site-ease);
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded="true"] {
+  border-color: var(--site-rule-strong);
+}
+
+.menuIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The shared .theme-toggle is 40px with a translucent fill; square it to the
+   site's hairline language and swap icons from the root attribute. */
+.toggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: var(--site-rule);
+  background: transparent;
+}
+
+.toggle:hover {
+  border-color: var(--site-rule-strong);
+  background: transparent;
+}
+
+.iconMoon,
+.iconSun {
+  width: 15px;
+  height: 15px;
+}
+
+.iconSun {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .iconSun {
+  display: block;
+}
+
+:global(:root[data-theme="dark"]) .iconMoon {
+  display: none;
+}
+
+/* ---------- Desktop: one row, links inline ---------- */
+@media (min-width: 56rem) {
+  .inner {
+    flex-wrap: nowrap;
+    column-gap: 0;
+  }
+
+  .nav,
+  .nav[data-open] {
+    order: 0;
+    flex-basis: auto;
+    display: block;
+  }
+
+  .links {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    border-top: 0;
+  }
+
+  .links > li {
+    border-right: 1px solid var(--site-rule);
+    border-bottom: 0;
+  }
+
+  .mobileOnly {
+    display: none;
+  }
+
+  .workspace {
+    display: flex;
+    margin-left: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}

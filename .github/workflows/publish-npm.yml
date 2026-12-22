@@ -9,16 +9,37 @@ on:
   push:
     tags: ["js-v*"]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the version in packages/js/cli/package.json (only from main)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Run the publish commands with --dry-run (ignored on tag pushes, which always publish)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  native:
+    needs: ci
+    if: ${{ github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && inputs.publish) }}
+    uses: ./.github/workflows/build-native.yml
+
   publish:
+    needs: [ci, native]
+    if: ${{ github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && inputs.publish) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment: npm
     permissions: { contents: read }
+    env:
+      DRY_RUN: ${{ github.ref_type != 'tag' && inputs.dry_run }}
     defaults:
       run:
         working-directory: packages/js
@@ -30,6 +51,9 @@ jobs:
       - run: python scripts/check_versions.py "${GITHUB_REF_NAME}"
         working-directory: .
         if: github.ref_type == 'tag'
+      - run: python scripts/check_versions.py
+        working-directory: .
+        if: github.ref_type != 'tag'
       - run: python -m pip install -e ../py/openbooks
       - uses: pnpm/action-setup@v4
         with:
@@ -43,8 +67,36 @@ jobs:
       - run: pnpm exec vitest run
         env:
           OPENBOOKS_PYTHON: python
-      - name: Publish @lumeo_hq/openbooks
-        if: github.ref_type == 'tag'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: openbooks-*
+          path: native
+      - name: Place native binaries in the platform packages
+        working-directory: .
+        shell: bash
+        run: |
+          for dir in native/openbooks-*; do
+            platform=${dir#native/openbooks-}
+            bin_dir="packages/js/openbooks-$platform/bin"
+            mkdir -p "$bin_dir"
+            cp "$dir"/openbooks-verify* "$bin_dir"/
+            chmod +x "$bin_dir"/openbooks-verify*
+          done
+      - name: Publish platform packages
+        working-directory: .
+        shell: bash
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: pnpm --filter @lumeo_hq/openbooks publish --access public --no-git-checks
+        run: |
+          for platform in win32-x64 darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
+            flags="--access public"
+            if [ "$DRY_RUN" = "true" ]; then flags="$flags --dry-run"; fi
+            (cd "packages/js/openbooks-$platform" && npm publish $flags)
+          done
+      - name: Publish @lumeo_hq/openbooks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          flags="--access public --no-git-checks"
+          if [ "$DRY_RUN" = "true" ]; then flags="$flags --dry-run"; fi
+          pnpm --filter @lumeo_hq/openbooks publish $flags

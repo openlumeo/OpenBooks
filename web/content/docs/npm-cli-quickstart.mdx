@@ -8,18 +8,19 @@ Install the CLI with `npm install -g @lumeo_hq/openbooks`, then run `openbooks s
 ## Requirements
 
 - Node.js 20 or newer.
-- Python 3.11 or newer for the engine. The npm install hook installs the Python engine, including OCR and PyTorch, which is a large download.
+- Python 3.11 or newer for the engine. `openbooks setup` installs the engine in its own environment; OCR and PyTorch, a large download, are opt-in with `--scan`.
 
 ## 1. Install and check the machine
 
 ~~~sh
 npm install -g @lumeo_hq/openbooks
+openbooks setup
 openbooks doctor
 ~~~
 
-`openbooks doctor` checks Node, Python, the engine, providers and model integrity. Add `--deep` to also import PyTorch and load the model.
+`openbooks setup` creates a Python environment in `~/.openbooks`, installs the engine there and runs a built-in sample through it. It never installs into your system Python, so it also works where the operating system refuses `pip install`. Add `--scan` for scans, photos and the model cross-check. `openbooks try` runs the sample again at any time.
 
-If the install hook was skipped, or you set `OPENBOOKS_SKIP_PYTHON=1`, run `openbooks install-engine --scan` to install the engine. If your system Python refuses global installs, create a `.venv` in your project and run that command from the same directory.
+`openbooks doctor` checks Node, Python, the engine, providers and model integrity. Add `--deep` to also import PyTorch and load the model.
 
 ## 2. Run a file
 
@@ -50,7 +51,7 @@ openbooks tax run form26as.pdf
 | `--no-ocr` | Refuse scans instead of running OCR. |
 | `--out <dir>` | Also write each document into this directory, named `<sha256>.json`. |
 | `--json` | Print the results as a JSON array instead of one line per file. |
-| `--python <path>` | The Python interpreter that has Open Books installed. Defaults to `OPENBOOKS_PYTHON`, then `./.venv`, then the system Python. |
+| `--python <path>` | The Python interpreter that has Open Books installed. Defaults to `OPENBOOKS_PYTHON`, then `./.venv`, then the environment from `openbooks setup`, then the system Python. |
 | `--timeout <ms>` | Stop the engine after this many milliseconds. Default 120000. |
 | `--max-document-bytes <bytes>` | Maximum size of each proof document. Default 67108864. |
 

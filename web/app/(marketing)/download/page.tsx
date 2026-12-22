@@ -1,90 +1,53 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
-import styles from "@/components/onboard/onboard.module.css";
-import { StructuredData } from "@/components/structured-data";
-import { pageMetadata, siteUrl } from "@/lib/site";
+import { ButtonLink, CodeTabs, FinalCta, KVList, Section, SitePage, SpecCards } from "@/components/site";
+import { CHECK_PROMPT, KIT_HREF, STDIO_ARGS, STDIO_COMMAND } from "@/components/onboard/onboard-data";
+import { pageMetadata } from "@/lib/site";
 
-const title = "Download the Open Books agent kit";
-const description =
-  "Download the free Open Books agent kit: MCP client configs, verification skills, sample statements and a local benchmark for Claude, Cursor, VS Code and Codex.";
-const archiveName = "openbooks-harness.zip";
-const downloadsDir = path.join(process.cwd(), "public", "downloads");
+const page = {
+  path: "/download",
+  title: "Download the Open Books agent kit",
+  description: "Download Open Books MCP client configurations, verification skills and synthetic bank statements to test your setup and run the benchmark locally.",
+};
+export const metadata = pageMetadata(page);
 
-export const metadata: Metadata = pageMetadata({ title, description, path: "/download" });
+const archiveName = KIT_HREF.split("/").pop()!;
 
-type KitChecksum = { digest: string; bytes: number };
-
-async function loadKitChecksum(): Promise<KitChecksum | null> {
-  const archivePath = path.join(downloadsDir, archiveName);
-  try {
-    const checksumFile = await readFile(`${archivePath}.sha256`, "utf-8");
-    const digest = checksumFile.trim().split(/\s+/)[0];
-    if (!digest) return null;
-    const { size } = await stat(archivePath);
-    return { digest, bytes: size };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
-}
-
-const checksum = await loadKitChecksum();
-
-const steps = [
-  "Install Node.js 20 or newer.",
-  "Add the Open Books server to your client. For Claude Code, run `claude mcp add openbooks -- npx -y -p @lumeo_hq/openbooks openbooks-mcp`. Other clients use the config files in the kit's clients/ folder.",
-  "Ask the agent to run the doctor check. It confirms the engine version and runs a built-in proof.",
-];
-
-export default function DownloadPage() {
+export default async function DownloadPage() {
+  const archiveSize = Number(process.env.KIT_ARCHIVE_SIZE);
+  const digest = process.env.KIT_ARCHIVE_SHA256;
   return (
-    <main id="content" className={styles.page}>
-      <StructuredData data={{
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: title,
-        description,
-        url: new URL("/download", siteUrl).href,
-        isPartOf: { "@id": siteUrl.href + "#website" },
-      }} />
-      <h1 className={styles.heading}>{title}</h1>
-      <p>
-        The agent kit is a free folder with MCP client configs, verification skills, sample statements and a local
-        benchmark. Download it, then follow the three steps below to connect Open Books to your AI client.
-      </p>
-      <a className={styles.quickPrimary} href={`/downloads/${archiveName}`} download>
-        Download {archiveName}
-      </a>
-      {checksum ? (
-        <dl className={styles.note}>
-          <dt>SHA-256</dt>
-          <dd>
-            <code className={styles.code}>{checksum.digest}</code>
-          </dd>
-          <dt>Size</dt>
-          <dd>
-            {checksum.bytes.toLocaleString("en-US")} bytes. Check the download with{" "}
-            <code className={styles.code}>sha256sum {archiveName}</code>.
-          </dd>
-        </dl>
-      ) : (
-        <p className={styles.note}>The checksum for this build is not published yet.</p>
-      )}
-      <section aria-labelledby="quickstart-heading">
-        <h2 id="quickstart-heading">Quickstart</h2>
-        <ol>
-          {steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
-      <p>
-        <Link className={styles.linkButton} href="/get-started">
-          Connect your agent step by step
-        </Link>
-      </p>
-    </main>
+    <SitePage
+      {...page}
+      type="WebPage"
+      title="Agent kit"
+
+      intro={<ButtonLink href={KIT_HREF} download>Download ZIP</ButtonLink>}
+    >
+      <Section id="archive" title="Verify the download" intro={digest ? <>Compare the published digest with the output of <code>sha256sum {archiveName}</code>.</> : "The checksum for this build is not published yet."}>
+        <SpecCards columns={1} cards={[{
+          title: <code>{archiveName}</code>,
+          rows: [
+            { key: "Size", value: archiveSize.toLocaleString("en-US") + " bytes" },
+            ...(digest ? [{ key: "SHA-256", value: digest }] : []),
+          ],
+        }]} />
+      </Section>
+      <Section id="contents" title="What’s inside" intro={<>Extract the archive and open the <code>harness</code> folder to find these files.</>}>
+        <KVList size="md" rows={[
+          { key: <code>clients/</code>, value: "MCP configs and setup commands", mono: false },
+          { key: <code>skills/</code>, value: "Verification, benchmarking, OCR and custom workflows", mono: false },
+          { key: <code>samples/</code>, value: "Synthetic balanced and tampered CSVs and a CAMT.053 file", mono: false },
+          { key: <code>bench/</code>, value: "Local benchmark runner and scoring tools", mono: false },
+          { key: <code>ui/</code>, value: "Local verification workspace", mono: false },
+        ]} />
+      </Section>
+      <Section id="quickstart" title="Quickstart" intro="Check for Node.js 20 or newer, add the server in your terminal, then restart your client and paste the doctor prompt.">
+        <CodeTabs label="Agent kit quickstart" tabs={[
+          { id: "node", label: "Check Node.js", language: "bash", code: "node --version" },
+          { id: "add", label: "Add to Claude Code", language: "bash", code: "claude mcp add openbooks -- " + [STDIO_COMMAND, ...STDIO_ARGS].join(" ") },
+          { id: "doctor", label: "Check in chat", language: "text", code: CHECK_PROMPT },
+        ]} />
+      </Section>
+      <FinalCta lead="Using another agent?" rest="Choose the setup for your client." primary={{ href: "/get-started", label: "Read the setup guide" }} />
+    </SitePage>
   );
 }

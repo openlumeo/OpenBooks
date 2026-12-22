@@ -19,7 +19,8 @@ const endpoint = {
 async function request(path, body) {
   const response = await fetch(new URL(path, base), {
     ...(body ? { method: "POST", body } : {}),
-    headers: process.env.OPENBOOKS_ENGINE_KEY ? { "x-openbooks-key": process.env.OPENBOOKS_ENGINE_KEY } : {},
+    headers: engineOnly && process.env.OPENBOOKS_ENGINE_KEY ? { "x-openbooks-key": process.env.OPENBOOKS_ENGINE_KEY } : {},
+    redirect: "error",
     signal: AbortSignal.timeout(180_000),
   });
   assert(response.ok, `${path} returned HTTP ${response.status}`);

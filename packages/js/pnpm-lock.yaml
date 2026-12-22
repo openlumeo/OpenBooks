@@ -36,6 +36,32 @@ importers:
       json-schema-to-typescript:
         specifier: ^15.0.4
         version: 15.0.4
+    optionalDependencies:
+      '@lumeo_hq/openbooks-darwin-arm64':
+        specifier: workspace:0.3.3
+        version: link:../openbooks-darwin-arm64
+      '@lumeo_hq/openbooks-darwin-x64':
+        specifier: workspace:0.3.3
+        version: link:../openbooks-darwin-x64
+      '@lumeo_hq/openbooks-linux-arm64':
+        specifier: workspace:0.3.3
+        version: link:../openbooks-linux-arm64
+      '@lumeo_hq/openbooks-linux-x64':
+        specifier: workspace:0.3.3
+        version: link:../openbooks-linux-x64
+      '@lumeo_hq/openbooks-win32-x64':
+        specifier: workspace:0.3.3
+        version: link:../openbooks-win32-x64
+
+  openbooks-darwin-arm64: {}
+
+  openbooks-darwin-x64: {}
+
+  openbooks-linux-arm64: {}
+
+  openbooks-linux-x64: {}
+
+  openbooks-win32-x64: {}
 
 packages:
 

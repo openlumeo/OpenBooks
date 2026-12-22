@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Instrument_Serif } from "next/font/google";
+import { AccountHeader, PaperHorizon } from "@/components/paper/account-header";
 import { useId, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
 import { safeNextPath } from "@/lib/auth/next-path";
 import s from "./auth-form.module.css";
-
-const serif = Instrument_Serif({ weight: "400", subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 type Mode = "sign-up" | "sign-in";
 
@@ -71,9 +69,10 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   }
 
   return (
-    <div className={`${serif.variable} ${s.page}`}>
+    <div className={s.page}>
+      <AccountHeader />
+      <PaperHorizon />
       <main className={s.shell}>
-        <Link href="/" className={s.back}>&larr; Open Books</Link>
         <h1 className={s.title}>{copy.title}</h1>
         <p className={s.sub}>{copy.sub}</p>
 

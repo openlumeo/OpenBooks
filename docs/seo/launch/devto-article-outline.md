@@ -80,7 +80,7 @@ Source: the Limitations sections of the root README and the Python package READM
 ## 7. Where to go next (about 40 words)
 
 - Docs: https://openbooks.openlumeo.com/docs
-- Source: https://github.com/Sagexd08/OpenBooks
+- Source: https://github.com/openlumeo/OpenBooks
 - Invite comments on refused files, with the bank and the refusal code, not the customer data.
 
 ## Before publishing (owner)

@@ -24,6 +24,31 @@ for name, pkg in js.items():
         if dep.startswith("@lumeo_hq/") and spec != "workspace:*":
             errors.append(f"{name}: {dep} is '{spec}', expected 'workspace:*'")
 
+wrapper = js["cli"]
+platform_pins = wrapper.get("optionalDependencies", {})
+if not platform_pins:
+    errors.append("packages/js/cli/package.json has no optionalDependencies: the platform packages are not pinned")
+for dep, spec in sorted(platform_pins.items()):
+    if spec not in (wrapper["version"], f"workspace:{wrapper['version']}"):
+        errors.append(f"packages/js/cli optionalDependencies {dep} is '{spec}', expected '{wrapper['version']}' or 'workspace:{wrapper['version']}'")
+    manifest = ROOT / "packages/js" / dep.rsplit("/", 1)[-1] / "package.json"
+    if not manifest.is_file():
+        errors.append(f"platform package {dep} has no manifest at {manifest.relative_to(ROOT).as_posix()}")
+    elif json.loads(manifest.read_text(encoding="utf-8")).get("name") != dep:
+        errors.append(f"{manifest.relative_to(ROOT).as_posix()} is not named {dep}")
+
+server = json.loads((ROOT / "packages/js/cli/server.json").read_text(encoding="utf-8"))
+cli_version = js["cli"]["version"]
+for where, value in [("version", server.get("version"))] + [(f"packages[{i}].version", p.get("version")) for i, p in enumerate(server.get("packages", []))]:
+    if value != cli_version:
+        errors.append(f"packages/js/cli/server.json {where} is {value}, expected {cli_version}")
+
+series = js["cli"].get("openbooks", {}).get("engine")
+if not isinstance(series, str) or not re.fullmatch(r"[0-9]+\.[0-9]+", series):
+    errors.append('packages/js/cli/package.json needs "openbooks": {"engine": "<major>.<minor>"}, the engine series it runs on')
+elif engine != series and not engine.startswith(series + "."):
+    errors.append(f"the npm package runs on engine series {series}, but the engine in this repo is {engine}")
+
 if len(sys.argv) > 1:
     tag = sys.argv[1]
     want = {"py-v": engine, "js-v": next(iter(js_versions), "")}

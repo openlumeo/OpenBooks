@@ -1,4 +1,4 @@
-import { EngineError, engineCommand, findEngine, runProcess, type DiscoverOptions } from "../core/index.js";
+import { EngineError, engineCommand, findEngine, nativeBinary, runProcess, type DiscoverOptions } from "../core/index.js";
 
 export type DoctorStatus = "pass" | "warn" | "fail" | "skip";
 
@@ -53,15 +53,21 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorReport>
     command = engineCommand(await findEngine(opts));
   } catch (e) {
     if (e instanceof EngineError && ["python_not_found", "engine_not_installed", "engine_version"].includes(e.kind)) {
-      checks.push({ id: `engine.${e.kind}`, status: "fail", detail: e.message, ...(e.hint ? { fix: e.hint } : {}) });
+      const native = opts.python === undefined ? nativeBinary() : undefined;
+      if (native === undefined) {
+        checks.push({ id: `engine.${e.kind}`, status: "fail", detail: e.message, ...(e.hint ? { fix: e.hint } : {}) });
+      } else {
+        checks.push({ id: "engine.native", status: "pass", detail: `native engine found at ${native} (presence checked; not executed here)` });
+        checks.push({ id: `engine.${e.kind}`, status: "warn", detail: `bank CSV needs no Python; other layouts need the Python engine: ${e.message}`, ...(e.hint ? { fix: e.hint } : {}) });
+      }
       return report(checks, opts.strict ?? false);
     }
     throw e;
   }
   const argv = [...command, "doctor", "--json", ...(opts.deep ? ["--deep"] : [])];
-  const r = await runProcess(argv, { timeoutMs: opts.timeoutMs ?? 180_000 });
+  const r = await runProcess(argv, { timeoutMs: opts.timeoutMs ?? 180_000, isolated: true });
   if (r.code === 2 && /invalid choice/.test(r.stderr)) {
-    checks.push({ id: "doctor.installed", status: "fail", detail: "the Python engine is installed but its doctor command is not", fix: "pip install --force-reinstall openbooks" });
+    checks.push({ id: "doctor.installed", status: "fail", detail: "the Python engine is installed but its doctor command is not", fix: "npx -y @lumeo_hq/openbooks setup --force" });
     return report(checks, opts.strict ?? false);
   }
   if (r.code !== 0 && r.code !== 1) {

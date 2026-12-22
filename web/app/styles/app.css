@@ -17,31 +17,6 @@
 
   body:has(.ob-shell) { overflow: hidden; }
 
-  body:has(.ob-shell)::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 70% 55% at 100% 100%, color-mix(in srgb, var(--plum) 55%, transparent) 0%, transparent 62%),
-      radial-gradient(ellipse 60% 50% at 0% 0%, var(--bloom-tint) 0%, transparent 58%);
-    opacity: var(--bloom-opacity);
-  }
-  :root[data-theme="light"] body:has(.ob-shell)::before {
-    background: linear-gradient(to bottom, var(--mint-soft) 0%, transparent 38%);
-  }
-
-  body:has(.ob-shell)::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  }
-
   h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; }
   ul, ol { padding: 0; list-style: none; }
   img, svg { max-width: 100%; display: block; }
@@ -389,7 +364,7 @@
   .batch-metric-count { color: var(--text); font-size: 27px; line-height: 1.25; margin-block: 4px; }
   .batch-metric--released .batch-metric-count { color: var(--accent); }
   .batch-metric--refused .batch-metric-count { color: var(--unmatched); }
-  .batch-metric a { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .batch-metric a { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
   .batch-metric a:hover { color: var(--text); }
   .batch-metric a svg { flex: none; }
   .storage-banner { margin-top: 20px; }
@@ -485,6 +460,18 @@
   .run-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
 
   .refusal { display: flex; flex-direction: column; gap: 10px; }
+  .review-panel, .review-scratchpad { display: grid; gap: 10px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .review-panel { border-block-start: 1px solid var(--hairline-soft); padding-top: 14px; }
+  .review-panel-actions, .review-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+  .review-fields label { display: grid; gap: 4px; min-width: 0; flex: 1 1 150px; }
+  .review-fields input { width: 100%; min-width: 0; padding: 8px; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--text-muted); border-radius: 6px; }
+  .review-region { margin: 0; font-size: 13px; }
+  .review-page { position: relative; max-width: 360px; margin-block: 8px; border: 1px solid var(--text-muted); }
+  .review-page:not(:has(img)) { width: min(140px, 100%); aspect-ratio: 0.75; }
+  .review-page img { display: block; width: 100%; }
+  .review-page span { position: absolute; outline: 2px solid #b63c13; box-shadow: 0 0 0 4px white; background: #ffbf0033; }
+  .review-status { border-inline-start: 3px solid currentColor; padding-left: 8px; }
+  .review-status--ok { border-color: var(--accent); }
   .refusal-meaning { font-size: 14px; color: var(--text); }
   .refusal-msg {
     font-family: var(--font-mono);

@@ -1,0 +1,29 @@
+native-engine CSV Monte Carlo parity report
+generated: 2026-12-20T01:51:45.509902+00:00
+seed: 20261220  count: 500  files: target/native-parity-mc/
+rust binary: C:\Desktop\Lumeo\openbooks-native-engine\packages\rust\openbooks-verify\target\debug\openbooks-verify.exe
+
+total files: 500
+ground truth: tampered=170 clean=330 clean_with_printed_opening=144
+
+oracle release rate: 112/500 = 22.4%
+oracle false_accepts (ok while tampered): 0
+oracle false_rejects_on_clean (BALANCE_MISMATCH, clean, printed opening): 0
+oracle refusals on clean files by code: {"AMBIGUOUS_DATE": 25, "BALANCE_MISMATCH": 119, "PARSE_ERROR": 42, "UNKNOWN_LAYOUT": 32}
+
+rust release rate: 112/500 = 22.4%
+parity matches: 500/500
+mismatches (MISMATCH or ERROR): 0
+not_ported: 0
+rust false_accepts (ok while tampered): 0
+rust false_rejects_on_clean (BALANCE_MISMATCH, clean, printed opening): 0
+rust refusals on clean files by code: {"AMBIGUOUS_DATE": 25, "BALANCE_MISMATCH": 119, "PARSE_ERROR": 42, "UNKNOWN_LAYOUT": 32}
+
+first 20 mismatches (file | oracle status/code | rust status/code | first differing key):
+  none
+
+rust false_accept files:
+  none
+
+rust false_reject files:
+  none

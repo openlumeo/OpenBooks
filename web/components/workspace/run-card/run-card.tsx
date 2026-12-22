@@ -12,9 +12,9 @@ import { AssertionsTab } from "./assertions-tab";
 import { EvidenceTab } from "./evidence-tab";
 import { JsonTab, docText } from "./json-tab";
 import { RefusalFix } from "./refusal-fix";
+import { ReviewPanel } from "./review-panel";
 import { ModelReading } from "./model-reading";
 import { readingKey } from "./model-reading-request";
-import { OfficeExport } from "./office-export";
 
 type Tab = "data" | "checks" | "evidence" | "json";
 const TABS: { id: Tab; label: string }[] = [
@@ -151,7 +151,7 @@ export function RunCard({
         )}
 
         {doc?.status === "refused" && (
-          <div className="refusal">
+          <div id={`${id}-refusal`} tabIndex={-1} className="refusal">
             <p className="refusal-meaning">{refusalMeaningFor(doc.error.code, doc.error.message)}</p>
             <p className="refusal-msg">{doc.error.message}</p>
             {fixesFor(doc.error.message).length > 0 && (
@@ -163,6 +163,16 @@ export function RunCard({
                 onAttach={onAttach}
               />
             )}
+            <ReviewPanel
+              key={doc.error.file_sha256 + doc.error.message}
+              source={sourceFile}
+              onAttach={onAttach}
+              code={doc.error.code}
+              message={doc.error.message}
+              available={available}
+              disabled={recoveryDisabled}
+              onRerun={() => onRerun(file.index, {})}
+            />
           </div>
         )}
 
@@ -186,6 +196,7 @@ export function RunCard({
                     tabRefs.current[i] = el;
                   }}
                   role="tab"
+                  data-tab={t.id}
                   type="button"
                   id={`${base}-tab-${t.id}`}
                   aria-controls={`${base}-panel-${t.id}`}
@@ -232,7 +243,6 @@ export function RunCard({
         {doc && (
           <div className="run-card-foot">
             <span className="mono-label">{doc.schema_version}</span>
-            {doc.status === "ok" && sourceFile && <OfficeExport doc={doc} file={sourceFile} params={file.params} />}
             <button
               type="button"
               className="btn btn-ghost btn-xs"

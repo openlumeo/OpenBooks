@@ -1,8 +1,0 @@
-/target
-**/__pycache__
-*.pyc
-.venv/
-/.claude/
-*.so
-*.pyd
-.pytest_cache/

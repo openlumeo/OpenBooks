@@ -1,0 +1,186 @@
+normalise-gates.txt
+Source: packages/py/openbooks/src/openbooks/core/normalise.py (123 lines) and gates.py (256 lines), read in full.
+Tags: [READ] from the code. [RUN] executed with python -B against the working tree; nothing was written to the repo.
+Shared: builders.D (builders.py:198-199) is Decimal(m["amount"]). gates.py passes money dicts {"amount","currency"}; builders.py:84-127 builds them.
+Decimal context: normalise.py sets none and uses the caller's ambient context (default prec 28; traps InvalidOperation, DivisionByZero, Overflow).
+gates.py _exact (lines 27-38) sets prec 80 and traps Inexact, Rounded, InvalidOperation, Overflow.
+Refusal (errors.py:9-15) carries .code and .message; the message is the text after the code.
+
+CONSTANTS
+C1 normalise.py:11  _PLAIN = re.compile(r"\d+(\.\d+)?")
+C2 normalise.py:12  _WESTERN = re.compile(r"\d{1,3}(,\d{3})+(\.\d+)?")
+C3 normalise.py:13  _INDIAN = re.compile(r"\d{1,2}(,\d{2})*,\d{3}(\.\d+)?")
+C4 normalise.py:16  MAX_AMOUNT_DIGITS = 18
+C5 normalise.py:45-46  _TEXT_DATE_FORMATS = ("%Y-%m-%d", "%d-%b-%Y", "%d %b %Y", "%d %B %Y", "%d-%B-%Y", "%Y/%m/%d", "%Y%m%d",
+   "%d-%b-%y", "%d %b %y", "%d/%b/%Y", "%d/%b/%y", "%b %d, %Y", "%B %d, %Y", "%d %b, %Y")
+C6 normalise.py:47-48  _NUMERIC_DATE_FORMATS = {"dmy": ("%d/%m/%Y", "%d-%m-%Y", "%d/%m/%y", "%d-%m-%y", "%d.%m.%Y", "%d.%m.%y"),
+   "mdy": ("%m/%d/%Y", "%m-%d-%Y", "%m/%d/%y", "%m-%d-%y", "%m.%d.%Y", "%m.%d.%y")}
+C7 normalise.py:49  _TIME_TAIL = re.compile(r"[ T]\d{1,2}:\d{2}(:\d{2})?(\s?[APap][Mm])?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$")
+C8 normalise.py:50  _NUMERIC_DATE = re.compile(r"^\s*(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}\b")
+C9 normalise.py:51  YEAR_RANGE = (1970, 2100)
+C10 gates.py:19-21  GateRule = tuple[str, str, str, bool]; Gate = Callable[[dict, list[dict]], Iterable[GateRule]];
+   Add = Callable[[str, str, str, bool, Provenance | None], None]
+C11 gates.py:22  CORE_KINDS = frozenset({"statement", "settlement"})
+C12 gates.py:23-24  OPENING_NOT_EVIDENCE = "a supplied or derived opening balance is checked but is not independent evidence; to release, use a statement that prints its opening balance"
+
+NORMALISE.PY
+N1 to_dec | normalise.py:19-42 | (raw, where, *, blank_zero=False, dr_cr=False) -> Decimal
+   - s = raw.strip(). Empty: blank_zero gives Decimal(0); otherwise PARSE_ERROR "{where}: empty amount". [READ]
+   - dr_cr: suffix "dr" (any case) gives sign -1 and strips the suffix; suffix "cr" strips it, sign stays +. Without dr_cr, "5.00 Dr" is refused.
+   - Parentheses: "(...)" flips the sign and strips the inner text. [RUN] "(-5)" -> Decimal('5'); "(5.00) DR" with dr_cr -> Decimal('5.00').
+   - Leading "-" flips the sign; leading "+" is dropped. "- 5" is accepted; "-(5)" is refused.
+   - Regex: fullmatch _WESTERN or _INDIAN when "," is in s, else fullmatch _PLAIN. Failure: PARSE_ERROR "{where}: not a number: {raw!r}".
+     [RUN] refused: "1.234,56", ".5", "5.", "1 000", "Dr" (with blank_zero). Accepted: "12,34,567.50" -> 1234567.50; "1,00,000" -> 100000.
+   - Digit count (every digit, decimals included) > 18: PARSE_ERROR "{where}: amount has more than 18 digits: {raw.strip()[:40]!r}". [RUN] 19 digits refused.
+   - Return Decimal(s.replace(",", "")) * sign. Exact under prec 28 (at most 18 digits). Input scale kept: "1.10" -> 1.10; "-0" -> Decimal('-0') [RUN].
+   - Unicode digits pass \d and isdigit. [RUN] "١٢٣" -> Decimal('123').
+
+N2 resolve_date_order | normalise.py:54-78 | (raws, forced=None, *, where="dates") -> (order, provenance)
+   - Each raw is matched with _NUMERIC_DATE (raw or ""). Any match sets numeric; group 1 > 12 sets first_big; group 2 > 12 sets second_big.
+   - first_big and second_big: PARSE_ERROR "{where}: both day-first and month-first dates in one file". [RUN] "13/13/2026".
+   - forced "dmy" with second_big: PARSE_ERROR "{where}: declared day-first order contradicts the data: a month-first date is present". [RUN] "03/25/2026".
+   - forced "mdy" with first_big: PARSE_ERROR "{where}: declared month-first order contradicts the data: a day-first date is present".
+   - Any other forced value (e.g. "ymd") is ignored, not refused. [RUN] "ymd" with "05/01/2026" -> AMBIGUOUS_DATE.
+   - Valid forced order returns (forced, CALLER_SUPPLIED), even with no numeric dates.
+   - first_big or second_big: ("dmy" if first_big else "mdy", SOURCE_OBSERVED). [RUN] ["31/12/2026","01/02/2026"] -> ('dmy','SOURCE_OBSERVED').
+   - numeric with no proof: AMBIGUOUS_DATE "{where}: day/month order is ambiguous; declare --date-order dmy or mdy". [RUN] ["05/01/2026"].
+   - No numeric dates: ("dmy", DETERMINISTICALLY_DERIVED). [RUN] ISO input. Integer comparisons only.
+
+N3 date_order | normalise.py:81-82 | (raws, forced=None, *, where="dates") -> str
+   - Returns resolve_date_order(...)[0]. Same refusals as N2; provenance dropped.
+
+N4 to_date | normalise.py:85-104 | (raw, where, order) -> "YYYY-MM-DD"
+   - s = re.sub(r"\bSept\b", "Sep", _TIME_TAIL.sub("", raw.strip())). The time tail is removed before the month fix.
+   - Numeric when fullmatch r"[0-9]{1,2}([/.-])[0-9]{1,2}\1(?:[0-9]{2}|[0-9]{4})" (same separator twice).
+   - Numeric input tries _NUMERIC_DATE_FORMATS[order] then _TEXT_DATE_FORMATS. Other input tries text first, then the numeric formats for order.
+     The other order is never tried. [RUN] "13/01/2026" with "mdy" -> PARSE_ERROR "{where}: unreadable date '13/01/2026'".
+   - "%Y%m%d" is tried only when s.isdigit() and len(s) == 8. ValueError moves to the next format.
+   - "%y" years below 2000 get +100. strptime maps 69-99 to 1969-1999, so they become 2069-2099 (docstring says 20yy). [RUN] "01/01/99" -> 2099-01-01; "01/01/69" -> 2069-01-01; "01/01/68" -> 2068-01-01.
+   - Year outside 1970..2100 (YEAR_RANGE, inclusive): PARSE_ERROR "{where}: implausible year in date {raw!r}". [RUN] 1960 and 2101 refused.
+   - No format matches: PARSE_ERROR "{where}: unreadable date {raw!r}". [RUN] "05/01-2026" (mixed separators).
+   - [RUN] "2026-01-05T10:00:00Z" -> 2026-01-05; "20260105" -> 2026-01-05; "05.01.2026" dmy -> 2026-01-05; "5 Sept 2026" -> 2026-09-05.
+   - %b and %B depend on the locale. No arithmetic.
+
+N5 fmt | normalise.py:107-114 | (d: Decimal, cur: str) -> str
+   - Not finite or d.adjusted() >= 18: PARSE_ERROR "amount is not a finite number with at most 18 integer digits". [RUN] 10**18 and NaN.
+   - q = Decimal(1).scaleb(-exponent_of(cur)). exponent_of (iso4217.py:92-101) refuses PARSE_ERROR for withdrawn codes and for minor_unit None
+     ("currency code {code!r} has no defined minor unit (ISO 4217 N.A.)"). [RUN] "XXX".
+   - d != d.quantize(q): PARSE_ERROR "{d} has more decimals than {cur} allows". [RUN] 1.001 INR.
+   - Returns format(Decimal(0) if d == 0 else d.quantize(q), "f"). Zero is always "0", whatever the exponent [RUN]. -0 becomes "0". No separators, no exponent notation.
+   - Ambient context: quantize never reaches a losing rounding, because the equality check refuses first.
+
+N6 money | normalise.py:117-118 | (d, cur) -> {"amount": fmt(d, cur), "currency": cur}
+   - Same refusals as N5. No other logic.
+
+N7 norm | normalise.py:121-122 | (h: str) -> str
+   - re.sub(r"[^a-z0-9]+", "_", h.strip().lower()).strip("_"). Non-ASCII letters become "_". [RUN] " Débit (INR) " -> 'd_bit_inr'.
+   - Empty or punctuation-only input returns "". No refusal.
+
+GATES.PY
+G1 _exact | gates.py:27-38 | @contextmanager
+   - localcontext copy of the ambient context with prec 80; traps Inexact, Rounded, InvalidOperation, Overflow set on.
+     DivisionByZero stays as inherited; Subnormal, Underflow and Clamped are not trapped.
+   - Any DecimalException leaving the body: OUTPUT_INVALID "an amount is outside the exact range the gates can verify". Refusals pass through.
+   - [RUN] A closing of 90.001 inside a gate gives OUTPUT_INVALID, not PARSE_ERROR (fmt's quantize raises Inexact here).
+
+G2 _exact_gate | gates.py:41-46 | decorator
+   - Runs the function inside _exact. Applied to require_balance (56), coverage (176) and run_gate (221).
+   - Not applied to release_eligible, amount_str, printed_rule, the _*_rules helpers or _refuse_independent_circularity. They run only inside a wrapped caller.
+   - printed_rule is a generator; run_gate consumes it inside the wrap.
+
+G3 release_eligible | gates.py:49-53 | (data, assertions) -> bool
+   - True when coverage(data)["independent_covered"] == coverage(data)["transactions"] and any(a["independent"] for a in assertions).
+   - Counts statement transactions only. [RUN] Settlement-only file (net 95 = payout 95, one row): require_balance returns "independent" (0 == 0 and a hard-coded independent settlement row).
+
+G4 require_balance | gates.py:56-70 | (data, assertions) -> "independent" or Refusal
+   - Any a["passed"] False: BALANCE_MISMATCH, messages joined with "; " as "{rule} (expected {expected}, got {computed})".
+   - release_eligible true: returns "independent".
+   - Otherwise BALANCE_MISMATCH "insufficient independent evidence: {missing} of {transactions} transactions lack independent coverage{none}{advice}".
+     none = "; no independent balance evidence in this file" when no assertion is independent. advice = ". Note: " + OPENING_NOT_EVIDENCE when a statement's opening provenance is outside INDEPENDENT.
+   - [RUN] Caller-supplied opening, one of two rows uncovered: BALANCE_MISMATCH with that text.
+
+G5 amount_str | gates.py:73-75 | (d, cur) -> str
+   - f"{fmt(d, cur)} {cur}", e.g. "12.50 INR". Inherits fmt's refusals: PARSE_ERROR outside a gate, OUTPUT_INVALID inside one.
+
+G6 printed_rule | gates.py:78-83 | (b, tx, total_key, field) -> generator of GateRule
+   - Yields nothing unless total_key is in b. Otherwise one rule f"{b['id']}: sum({field}) = printed total".
+   - expected amount_str(D(b[total_key]), cur); computed amount_str(sum(D(t[field]) for t in tx), cur); independent = not b.get("totals_are_formulas").
+   - sum() starts at int 0. [RUN] Empty tx raises AttributeError "'int' object has no attribute 'is_finite'" (not a Refusal). Non-empty tx returns "0 INR" for 0.00.
+
+G7 _opening_provenance | gates.py:86-89 | (b) -> Provenance
+   - "opening_provenance" key present: Provenance(value); a bad string raises ValueError, not a Refusal.
+   - Else DETERMINISTICALLY_DERIVED when b["opening_derived"] is truthy, otherwise CALLER_SUPPLIED. KeyError if neither key exists [READ].
+
+G8 _closing_provenance | gates.py:92-93 | (b) -> Provenance = Provenance(b.get("closing_provenance", "SOURCE_OBSERVED")).
+
+G9 _balance_provenance | gates.py:96-97 | (t) -> Provenance = Provenance(t.get("balance_after_provenance", "SOURCE_OBSERVED")).
+
+G10 _sum_provenance | gates.py:100-101 | (b) -> Provenance = weakest(opening provenance, closing provenance).
+
+G11 _transition_provenances | gates.py:104-107 | (opening_prov, tx) -> list[Provenance]
+   - Row i = weakest(previous, balance_after provenance of row i). previous is opening_prov for row 0, else row i-1's balance provenance. Uses provenances only, not amounts.
+
+G12 _running_rules | gates.py:110-119 | (b, tx, signed, opening, opening_prov, add) -> None
+   - printed = D(balance_after) per row; previous = [opening] + printed[:-1]; ok = count of prev + signed == printed (exact Decimal add).
+   - independent = every transition independent. Provenance SOURCE_OBSERVED if independent, else the first non-independent one.
+   - Rule "{id}: running balance ties on every row", expected f"{len(tx)} rows", computed f"{ok} rows". Passes only when ok == len(tx).
+
+G13 _statement_rules | gates.py:122-146 | (data, statements, add) -> None
+   - signed = +amount when direction == "credit", else -amount. Any other string is a debit. [RUN] "Credit" -> computed 70.00 INR against expected 90.00 INR.
+   - (a) Rule "{id}: opening + sum(txns) = closing"; expected amount_str(closing); computed amount_str(opening + sum(signed)); independent = sum provenance in INDEPENDENT.
+   - (b) if no_movement: before = {tx id: balance_after} | {"opening": opening}; ok = count where before.get(n["after"]) == D(n["balance"]). A missing id counts as not ok.
+     Rule "{id}: no-movement rows leave the balance unchanged", expected "{k} rows", computed "{ok} rows". independent = opening independent, or no entry names "opening".
+   - (c) if "stated_closing" in b: rule "{id}: document-stated closing = last running balance"; expected stated_closing; computed closing. independent is hard-coded True (line 140).
+     [RUN] With a caller-supplied opening the row still reports independent True.
+   - (d) printed = rows with balance_after. printed and printed != len(tx): BALANCE_MISMATCH "{id}: running balances are printed on {printed} of {len(tx)} rows; a partial chain cannot verify the document". Raised after (a)-(c) are built.
+   - (e) tx and printed: _running_rules.
+
+G14 _account_chain_rules | gates.py:149-160 | (statements, add) -> None
+   - Groups by account_id in list order. For each consecutive pair (a, b): rule "{a} closing = {b} opening"; expected amount_str(a closing, a currency); computed amount_str(b opening, b currency).
+   - independent = opening provenance of b is independent; provenance SOURCE_OBSERVED if so, else b's opening provenance.
+   - Currencies are not compared [READ]; a mismatch shows as a failed string, not a refusal. Order is list order, not date order.
+
+G15 _settlement_rules | gates.py:163-173 | (data, add) -> None
+   - For each settlement batch, bad = ids where D(gross) - D(fee) - (D(tax) if "tax" in t else 0) != D(net).
+   - Rule "{id}: gross - fees - tax = net on every row"; expected "{len} rows"; computed "{len - bad} rows"; independent = len(tx) > 0 (hard-coded, line 168). [RUN] A bad row gives passed False, independent True.
+   - Sums with Decimal(0) start: g, f, n over gross, fee, net; t_tax over rows having "tax". Rule "{id}: sum(gross) - sum(fees) - sum(tax) = sum(net)"; independent False (line 171).
+   - If b["payout"] is not None (KeyError if the key is absent [READ]): rule "{id}: sum(net) = payout"; independent True (line 173).
+
+G16 coverage | gates.py:176-193 | (data) -> {transactions, covered_transactions, independent_covered, conditional_transactions}
+   - Statement batches only. transactions += len(tx). covered += len(tx) unconditionally (line 187), so covered_transactions always equals transactions. The docstring's condition is not checked.
+   - Sum provenance independent: independent_covered += len(tx). Else, when tx is non-empty and every row has balance_after: += independent transitions. Otherwise += 0.
+   - Assertion pass/fail is not read. conditional_transactions = covered - independent_covered.
+   - [RUN] Caller-supplied opening, two rows with balance_after: independent_covered 1 of 2.
+
+G17 verification_cycles | gates.py:196-211 | (data) -> tuple of sorted node names
+   - Edges over statement batches: "{id}.closing" -> {"{id}.opening", "{id}.rows"}; "{id}.rows" -> "{id}.opening" when any row has balance_after;
+     "{id}.opening" -> "{id}.rows" when the opening provenance is DETERMINISTICALLY_DERIVED.
+   - Chain edges pair neighbours in the flat statement list (zip) when account_id matches: "{b}.opening" -> "{a}.closing".
+     Interleaved accounts get no chain edge here, while G14 still compares them [READ].
+   - Cycles from circular_dependencies (provenance.py:55-69). Every edge points within a statement or to the previous list entry [READ], so a cycle can only be a derived opening with its own rows.
+
+G18 _refuse_independent_circularity | gates.py:214-218 | (data) -> None or Refusal
+   - Refusal OUTPUT_INVALID "{id}: independent opening is part of a circular verification dependency", only when "{id}.opening" is in the cycles and its provenance is independent.
+   - Not reachable with the edges as built [READ, not run]: a cycle never contains an independent opening.
+
+G19 run_gate | gates.py:221-256 | (data, provider_gates=()) -> list of assertions (A1, A2, ...), wrapped by _exact_gate
+   - Order: G18 (OUTPUT_INVALID), G13, G14, then _settlement_rules (G15). Then per batch whose kind is not in CORE_KINDS or a provider kind:
+     OUTPUT_INVALID "no gate is registered for batch kind {kind!r}; refusing rather than releasing unchecked". [RUN] kind "mystery".
+   - Each provider gate matching the kind yields (rule, expected, computed, independent) and is added.
+   - add(): provenance defaults to SOURCE_OBSERVED if independent, else DETERMINISTICALLY_DERIVED. Mismatch raises ValueError f"{rule}: independence contradicts provenance {provenance.value}".
+     Duplicates by (rule, expected, computed, independent, provenance) are dropped. passed = expected == computed (string equality). IDs are A{n} in insertion order.
+   - [RUN] Empty statement with opening = closing: A1 passes with independent True.
+
+FINDINGS (from the lines above)
+F1 to_date: "%y" 69-99 become 2069-2099, against the docstring's "Two-digit years are 20yy" (normalise.py:86, 99-100). [RUN]
+F2 Release gate: a settlement-only file passes require_balance because release_eligible counts statement transactions only (gates.py:49-53, 168, 173). [RUN]
+F3 printed_rule with no rows raises AttributeError (gates.py:82-83). [RUN]
+F4 coverage never tests covered (gates.py:187); its covered count always equals the total.
+F5 A direction other than "credit" is a debit (gates.py:126). "Credit" passes silently and then fails the arithmetic. [RUN]
+F6 stated_closing and settlement rows hard-code independent=True (gates.py:140, 168, 173), so the independent-assertion test in G3 is not evidence on its own.
+F7 A forced date order other than "dmy"/"mdy" is ignored (normalise.py:68-78). [RUN]
+F8 "(-5)" parses as +5: the parentheses and the minus cancel (normalise.py:30-33). [RUN]
+F9 Unicode decimal digits are accepted (normalise.py:11-13, 39). [RUN]
+F10 Chain edges in verification_cycles use list neighbours, not accounts (gates.py:208-210), unlike _account_chain_rules (gates.py:151-154). [READ]
+F11 Sub-minor-unit amounts inside a gate refuse as OUTPUT_INVALID, not PARSE_ERROR, because of the traps in _exact (gates.py:27-38). [RUN]
+F12 fmt prints zero as "0" for every currency (normalise.py:114). [RUN]

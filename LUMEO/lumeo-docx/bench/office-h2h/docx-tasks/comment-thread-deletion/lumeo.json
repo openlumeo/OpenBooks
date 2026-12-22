@@ -1,8 +1,0 @@
-{
-  "ops": [
-    {
-      "op": "delete_comment",
-      "comment": 0
-    }
-  ]
-}

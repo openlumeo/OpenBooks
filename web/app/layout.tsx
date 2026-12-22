@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { ThemeScript } from "@/components/brand/theme-script";
 import { siteUrl, socialImage, statementSummary } from "@/lib/site";
 import "./globals.css";
+import "./styles/paper.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
@@ -51,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
