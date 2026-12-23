@@ -80,3 +80,15 @@ export async function limitOr429(req: Request, name: keyof typeof LIMITS): Promi
     { status: 429, headers: { "retry-after": String(verdict.retryAfterSec), "cache-control": "no-store" } },
   );
 }
+
+// Per-isolate limiter for public, read-only, cacheable endpoints (such as npm
+// download counters) that should not fail closed with 503 if the shared DB is
+// absent or temporarily unreachable.
+export function limitLocalOr429(req: Request, name: keyof typeof LIMITS): Response | null {
+  const verdict = takeLocal(name, clientKey(req), LIMITS[name]);
+  if (verdict.allowed) return null;
+  return Response.json(
+    { error: "rate_limited", message: "You're going a little fast. Please wait a moment and try again.", retry_after_sec: verdict.retryAfterSec },
+    { status: 429, headers: { "retry-after": String(verdict.retryAfterSec), "cache-control": "no-store" } },
+  );
+}

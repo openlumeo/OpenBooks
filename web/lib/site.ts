@@ -4,7 +4,7 @@ export const siteUrl = new URL("https://books.openlumeo.com");
 
 export const statementSummary = "Open Books verifies financial statements by tracing values to their source, catching misplaced entries and checking the arithmetic before export.";
 export const socialImage = {
-  url: "/social-card",
+  url: "/og-openbooks.png",
   width: 1200,
   height: 630,
   alt: "Open Books by Lumeo. Financial data, traceable to the source.",

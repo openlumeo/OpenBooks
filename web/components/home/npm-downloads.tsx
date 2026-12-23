@@ -55,9 +55,11 @@ export function NpmDownloads() {
       try {
         const res = await fetch("/api/npm-downloads", { signal: controller.signal, cache: "no-store" });
         if (!res.ok) throw new Error("npm statistics unavailable");
-        setResults(await res.json());
+        const data: unknown = await res.json();
+        if (!Array.isArray(data)) throw new Error("npm statistics malformed");
+        setResults(data as (PackageDownloads | null)[]);
       } catch {
-        if (!controller.signal.aborted) setResults([]);
+        if (!controller.signal.aborted) setResults((prev) => prev ?? []);
       }
     }
     void refresh();
