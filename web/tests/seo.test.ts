@@ -84,11 +84,12 @@ describe("manifest", () => {
 describe("pageMetadata", () => {
   const metadata = pageMetadata({ title: "Pricing", description: "Plans for teams", path: "/pricing" });
 
-  it("uses the generated 1200x630 social card", () => {
+  it("uses the 1200x630 static social banner", () => {
     const image = (metadata.openGraph?.images as Array<{ url: string; width: number; height: number }>)[0] as { url: string; width: number; height: number };
-    expect(image.url).toBe("/social-card");
+    expect(image.url).toBe("/og-openbooks.png");
     expect(image.width).toBe(1200);
     expect(image.height).toBe(630);
+    expect(readFileSync(new URL("../public/og-openbooks.png", import.meta.url)).byteLength).toBeGreaterThan(1000);
   });
 
   it("uses a large summary twitter card", () => {
