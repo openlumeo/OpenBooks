@@ -5,7 +5,8 @@ import type { LeaderboardEntry } from "@/lib/benchmark/store";
 import { pageMetadata, siteUrl } from "@/lib/site";
 import styles from "./page.module.css";
 
-export const revalidate = 300;
+// The read-only Worker asset cache cannot refresh leaderboard data.
+export const dynamic = "force-dynamic";
 
 const page = {
   path: "/benchmark",
