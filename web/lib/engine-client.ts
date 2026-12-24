@@ -18,7 +18,7 @@ type JobPage = { events: JobEvent[]; cursor: number; done: boolean };
 const JOB_HEADER = "x-openbooks-job";
 const POLL_MS = 2000;
 const JOB_TIMEOUT_MS = 30 * 60 * 1000;
-const DIRECT_UPLOAD_BYTES = 4 * 1024 * 1024;
+const DIRECT_UPLOAD_BYTES = 90 * 1024 * 1024;
 
 function jobHeaders(): Record<string, string> {
   const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
@@ -115,6 +115,17 @@ export async function* runFiles(
   if (Object.keys(perFile).length) fd.append("file_params", JSON.stringify(perFile));
   const { url, headers } = await uploadTarget("/api/runs", files.reduce((total, file) => total + file.size, 0), jobHeaders(), signal, retain);
   const res = await fetch(url, { method: "POST", body: fd, headers, signal });
+  yield* runEvents(res, url, headers, signal);
+}
+
+export async function* runSample(id: string, params: RunParams, signal?: AbortSignal): AsyncGenerator<RunEvent> {
+  const url = `/api/demo/${encodeURIComponent(id)}`;
+  const headers = { "content-type": "application/json" };
+  const res = await fetch(url, { method: "POST", body: JSON.stringify(params), headers, signal });
+  yield* runEvents(res, url, headers, signal);
+}
+
+async function* runEvents(res: Response, url: string, headers: Record<string, string>, signal?: AbortSignal): AsyncGenerator<RunEvent> {
   if (!res.ok || !res.body) {
     const body = await res.json().catch(() => ({}));
     const msg = (body as { detail?: unknown; message?: string }).message ?? (body as { detail?: unknown }).detail;

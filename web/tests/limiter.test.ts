@@ -111,3 +111,14 @@ describe("limitOr429", () => {
     expect(await limitOr429(request({ "x-forwarded-for": "198.51.100.41" }), "runs")).toBeNull();
   });
 });
+
+describe("public read and sample routes", () => {
+  it.each(["demo", "engineRead", "searchRead", "jobStatus", "benchmarkLeaderboardRead"] as const)(
+    "%s keeps serving without the shared database",
+    async (name) => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("DATABASE_URL", "");
+      expect(await limitOr429(new Request("http://localhost/", { headers: { "x-forwarded-for": "203.0.113.77" } }), name)).toBeNull();
+    },
+  );
+});

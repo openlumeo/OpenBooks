@@ -1,4 +1,4 @@
-import { fetchSampleFile, getSamples, runFiles } from "@/lib/engine-client";
+import { runFiles, runSample } from "@/lib/engine-client";
 import type { EngineDoc, RunParams, Stage } from "@/lib/types";
 
 export const samples = [
@@ -29,21 +29,19 @@ export async function runDemo(
   signal: AbortSignal,
   onStage: (stage: Stage) => void,
 ): Promise<EngineDoc> {
-  let file: File;
-  if ("id" in selection) {
-    const entry = (await getSamples()).find(sample => sample.id === selection.id);
-    signal.throwIfAborted();
-    if (!entry) throw new Error("Sample unavailable. Choose another sample or upload a file.");
-    file = await fetchSampleFile(entry, signal);
-  } else {
-    file = selection;
-  }
-  // The sample CSV prints its opening. Send only the visitor's visible choices.
-  for await (const event of runFiles([file], params, {}, signal)) {
-    signal.throwIfAborted();
-    if (event.type === "error") throw new Error(event.message);
-    if (event.type === "stage") onStage(event.stage);
-    if (event.type === "done") return event.doc;
+  const events = "id" in selection
+    ? runSample(selection.id, params, signal)
+    : runFiles([selection], params, {}, signal);
+  try {
+    for await (const event of events) {
+      signal.throwIfAborted();
+      if (event.type === "error") throw new Error(event.message);
+      if (event.type === "stage") onStage(event.stage);
+      if (event.type === "done") return event.doc;
+    }
+  } catch (error) {
+    if ((error as { status?: number }).status !== 401) throw error;
+    throw new Error("Sign in to check your own file. The sample statements run without an account.");
   }
   throw new Error("No result was returned. Please try again.");
 }

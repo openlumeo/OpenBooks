@@ -15,6 +15,12 @@ describe("homepage demo", () => {
     expect(fileProblem([pdf, pdf])).toBeTruthy();
   });
 
+  it("asks a signed-out visitor to sign in before checking their own file", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Unauthorized" }, { status: 401 })));
+    const file = new File(["a,b"], "own.csv");
+    await expect(runDemo(file, {}, new AbortController().signal, () => {})).rejects.toThrow("Sign in to check your own file");
+  });
+
   it("recognises the engine's date-order recovery message", () => {
     expect(fixesFor("day/month order is ambiguous; declare --date-order dmy or mdy")).toEqual(["date_order"]);
   });
@@ -22,16 +28,9 @@ describe("homepage demo", () => {
   it.each(samples)("fetches $id, submits only visible options and reads streamed events", async sample => {
     const refused = sample.id === "bad_bank_balance_break";
     const doc = refused ? { status: "refused", error: { code: "BALANCE_MISMATCH" } } : { status: "ok" };
-    const filename = sample.id + ".csv";
     const request = vi.fn(async (path: string, options?: RequestInit) => {
-      if (path === "/api/engine/samples") {
-        return Response.json({ samples: [{ id: sample.id, filename, params: { opening: "1000.00", date_order: "dmy" } }] });
-      }
-      if (path === "/api/engine/samples/" + sample.id) return new Response("sample data");
-      expect(path).toBe("/api/runs");
-      const data = options?.body as FormData;
-      expect((data.get("files") as File).name).toBe(filename);
-      expect(JSON.parse(String(data.get("params")))).toEqual({ currency: "INR", date_order: "mdy" });
+      expect(path).toBe("/api/demo/" + sample.id);
+      expect(JSON.parse(String(options?.body))).toEqual({ currency: "INR", date_order: "mdy" });
       const stream = stages.map(stage => "event: file.stage\ndata: " + JSON.stringify({ index: 0, stage }) + "\n\n");
       stream.push("event: file.done\ndata: " + JSON.stringify({ index: 0, doc }) + "\n\n");
       return new Response(stream.join(""));
@@ -41,6 +40,6 @@ describe("homepage demo", () => {
     const result = await runDemo(sample, { currency: "INR", date_order: "mdy" }, new AbortController().signal, step => reported.push(step));
     expect(result).toEqual(doc);
     expect(reported).toEqual(stages);
-    expect(request).toHaveBeenCalledTimes(3);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });

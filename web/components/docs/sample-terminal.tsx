@@ -2,10 +2,9 @@
 
 import { useId, useState, type FormEvent } from "react";
 import ThinkingState from "@/components/loading/thinking-state";
-import { runFiles } from "@/lib/engine-client";
+import { runSample } from "@/lib/engine-client";
 import type { EngineDoc } from "@/lib/types";
 
-const sampleUrl = "/examples/statement.csv";
 const commandBase = "openbooks run statement.csv --currency INR --date-order dmy --opening ";
 const refusalCommand = commandBase + "999.00";
 const releaseCommand = commandBase + "1000.00";
@@ -34,13 +33,9 @@ export function SampleTerminal() {
     setStatus("Running the sample through Open Books…");
     try {
       const signal = AbortSignal.timeout(30_000);
-      const sample = await fetch(sampleUrl, { signal });
-      if (!sample.ok) throw new Error("The synthetic CSV could not be loaded.");
-
-      const file = new File([await sample.blob()], "statement.csv", { type: "text/csv" });
       const opening = value === releaseCommand ? "1000.00" : "999.00";
       let result: EngineDoc | undefined;
-      for await (const event of runFiles([file], { currency: "INR", date_order: "dmy", opening }, {}, signal)) {
+      for await (const event of runSample("statement", { currency: "INR", date_order: "dmy", opening }, signal)) {
         if (event.type === "done") result = event.doc;
       }
 

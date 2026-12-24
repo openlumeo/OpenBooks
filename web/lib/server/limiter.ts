@@ -24,7 +24,12 @@ export const LIMITS = {
   searchRead: { capacity: 60, refillPerSec: 1 },
   benchmarkLeaderboardRead: { capacity: 30, refillPerSec: 1 / 2 },
   npmDownloadsRead: { capacity: 30, refillPerSec: 1 / 2 },
+  demo: { capacity: 10, refillPerSec: 1 / 10 },
 } as const satisfies Record<string, Limit>;
+
+const LOCAL_ONLY: ReadonlySet<keyof typeof LIMITS> = new Set([
+  "demo", "engineRead", "searchRead", "jobStatus", "benchmarkLeaderboardRead", "npmDownloadsRead",
+]);
 
 export function clientKey(req: Request): string {
   const cloudflareIp = req.headers.get("cf-connecting-ip")?.trim();
@@ -68,6 +73,7 @@ export async function takeShared(name: string, key: string, limit: Limit): Promi
 }
 
 export async function limitOr429(req: Request, name: keyof typeof LIMITS): Promise<Response | null> {
+  if (LOCAL_ONLY.has(name)) return limitLocalOr429(req, name);
   let verdict: Verdict;
   try {
     verdict = await takeShared(name, clientKey(req), LIMITS[name]);
