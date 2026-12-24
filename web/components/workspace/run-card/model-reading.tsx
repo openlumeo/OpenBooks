@@ -23,6 +23,7 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
+  const [uncertainOnly, setUncertainOnly] = useState(false);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
@@ -79,18 +80,37 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
             </span>
           </p>
           {reading.pages.length === 0 && <p>No readable words found.</p>}
-          {reading.pages.length > 0 && (
+          {reading.pages.length > 0 && (() => {
+            const pageTokens = reading.pages[pageIndex]?.tokens ?? [];
+            const visibleTokens = uncertainOnly ? pageTokens.filter((token) => token.abstained) : pageTokens;
+            return (
             <>
-              <label>
-                Page{" "}
-                <select value={pageIndex} onChange={(e) => setPageIndex(Number(e.target.value))}>
-                  {reading.pages.map((page, i) => (
-                    <option key={page.page} value={i}>
-                      {page.page}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                <label>
+                  Page{" "}
+                  <select value={pageIndex} onChange={(e) => setPageIndex(Number(e.target.value))}>
+                    {reading.pages.map((page, i) => (
+                      <option key={page.page} value={i}>
+                        {page.page}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  aria-pressed={uncertainOnly}
+                  onClick={() => setUncertainOnly((prev) => !prev)}
+                >
+                  {uncertainOnly ? "Showing uncertain only" : "Filter uncertain only"}
+                </button>
+                <span className="t-body-sm">
+                  {visibleTokens.length} of {pageTokens.length} words shown
+                </span>
+              </div>
+              {visibleTokens.length === 0 ? (
+                <p className="t-body-sm">No uncertain words on this page.</p>
+              ) : (
               <div style={{ maxHeight: 320, overflow: "auto" }}>
                 <table style={{ width: "100%", textAlign: "left" }}>
                   <thead>
@@ -103,7 +123,7 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
                     </tr>
                   </thead>
                   <tbody>
-                    {reading.pages[pageIndex]?.tokens.map((token, i) => (
+                    {visibleTokens.map((token, i) => (
                       <tr key={i}>
                         <td>
                           {token.text}
@@ -122,8 +142,10 @@ export function ModelReading({ file, params, disabled }: { file: File; params: R
                   </tbody>
                 </table>
               </div>
+              )}
             </>
-          )}
+            );
+          })()}
         </>
       )}
     </details>

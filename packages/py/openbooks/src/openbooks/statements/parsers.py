@@ -29,16 +29,33 @@ def _with_date_order(doc_and_ev: tuple, order: str, p: Params) -> tuple:
 
 
 _OPENING_ROW = re.compile(r"(?:opening balance|beginning balance|starting balance|previous balance|balance brought forward|balance b/?f|opening bal)\s*:?", re.IGNORECASE)
+_CLOSING_ROW = re.compile(r"(?:closing balance|ending balance|new balance|final balance|balance carried forward|balance c/?f|closing bal)\s*:?", re.IGNORECASE)
 
 
-def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:
-    """The balance of a printed opening row: described as an opening balance, with no amount, and with a balance."""
-    if "balance" not in idx or "desc" not in idx or not _OPENING_ROW.fullmatch(row[idx["desc"]].strip()):
+def _printed_balance_row(n: int, row: list[str], idx: dict[str, int], pattern: re.Pattern[str]) -> Decimal | None:
+    if "balance" not in idx or "desc" not in idx or not pattern.fullmatch(row[idx["desc"]].strip()):
         return None
     if any(row[idx[role]].strip() for role in ("debit", "credit", "amount") if role in idx):
         return None
     raw = row[idx["balance"]].strip()
     return to_dec(raw, f"row {n} balance", dr_cr=True) if raw else None
+
+
+def _printed_opening(n: int, row: list[str], idx: dict[str, int]) -> Decimal | None:
+    return _printed_balance_row(n, row, idx, _OPENING_ROW)
+
+
+def _closing_for(body: list, idx: dict[str, int]) -> tuple[list, Decimal | None, int | None]:
+    if not body:
+        return body, None, None
+    last_n, last = body[-1]
+    printed = _printed_balance_row(last_n, last, idx, _CLOSING_ROW)
+    if printed is None:
+        return body, None, None
+    rest = body[:-1]
+    if not rest:
+        raise Refusal("PARSE_ERROR", "no transactions before the closing balance")
+    return rest, printed, last_n
 
 
 def _opening_for(body: list, idx: dict[str, int], p: Params) -> tuple[list, Decimal | None, tuple | None]:
@@ -62,6 +79,7 @@ def parse_bank_csv(args, p: Params):
     rows, hi, hs = args
     idx = bank_cols(hs)
     body, opening, opening_loc = _opening_for(_body(rows, hi, hs), idx, p)
+    body, printed_closing, closing_row = _closing_for(body, idx)
     cur = _currency(hs, [r for _, r in body], p)
     order = date_order([r[idx["date"]] for _, r in body], p.date_order, where="date column")
     recs = []
@@ -88,6 +106,8 @@ def parse_bank_csv(args, p: Params):
                 "ref": g("ref") or None,
             }
         )
+    if printed_closing is not None and recs and recs[-1]["bal"] != printed_closing:
+        raise Refusal("BALANCE_MISMATCH", f"printed closing balance on row {closing_row} ({printed_closing}) differs from final row balance ({recs[-1]['bal']})")
     return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=(None, opening_loc[1]) if opening_loc else None,
                                          opening_row=opening_loc[0] if opening_loc else None), order, p)
 
@@ -98,6 +118,7 @@ def parse_bank_csv_signed(args, p: Params):
     if idx is None:
         raise Refusal("UNKNOWN_LAYOUT", "ambiguous amount columns: need exactly one signed amount column")
     body, opening, opening_loc = _opening_for(_body(rows, hi, hs), idx, p)
+    body, printed_closing, closing_row = _closing_for(body, idx)
     cur = _currency(hs, [r for _, r in body], p)
     order = date_order([r[idx["date"]] for _, r in body], p.date_order, where="date column")
     recs = []
@@ -123,6 +144,8 @@ def parse_bank_csv_signed(args, p: Params):
                 "ref": None,
             }
         )
+    if printed_closing is not None and recs and recs[-1]["bal"] != printed_closing:
+        raise Refusal("BALANCE_MISMATCH", f"printed closing balance on row {closing_row} ({printed_closing}) differs from final row balance ({recs[-1]['bal']})")
     return _with_date_order(statement_doc(recs, cur, p.account, opening, opening_loc=(None, opening_loc[1]) if opening_loc else None,
                                          opening_row=opening_loc[0] if opening_loc else None), order, p)
 
