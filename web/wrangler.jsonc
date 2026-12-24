@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "open-books-web",
+  "account_id": "cc69ba45eec62a70979d5da09fa612cf",
   "minify": true,
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-10",
