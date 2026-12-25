@@ -91,6 +91,81 @@ else:
     print(doc["error"]["code"], doc["error"]["message"])
 ```
 
+## MCP Server
+
+Open Books ships a Model Context Protocol (MCP) server inside the single npm package `@lumeo_hq/openbooks` (binary `openbooks-mcp`), published under registry namespace `io.github.openlumeo/openbooks-mcp` from [`openlumeo/OpenBooks`](https://github.com/openlumeo/OpenBooks).
+
+### Run it
+
+Requires Node.js 20+. Bank CSV verification runs locally in Rust on Windows x64, macOS x64/arm64, and Linux x64/arm64 (glibc). For other formats (OFX, MT940, PDFs, tax documents, spreadsheets), install the Python engine once:
+
+```bash
+npx -y @lumeo_hq/openbooks setup          # add --scan for OCR/scans
+```
+
+Start the server over stdio:
+
+```bash
+npx -y -p @lumeo_hq/openbooks openbooks-mcp
+# or allow reading files from one folder:
+npx -y -p @lumeo_hq/openbooks openbooks-mcp --root /absolute/path/to/financial/files
+```
+
+Print ready-to-paste settings for your client with `npx -y @lumeo_hq/openbooks mcp-config --root ~/statements`.
+
+### Sample MCP client config
+
+Claude Desktop, Cursor, Cline, and Gemini CLI (`mcpServers`):
+
+```json
+{
+  "mcpServers": {
+    "openbooks": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "@lumeo_hq/openbooks",
+        "openbooks-mcp",
+        "--root",
+        "/absolute/path/to/financial/files"
+      ]
+    }
+  }
+}
+```
+
+Omit `--root` and the folder path if you only need the built-in synthetic sample and inline base64 uploads. For Claude Code or Codex:
+
+```bash
+claude mcp add openbooks -- npx -y -p @lumeo_hq/openbooks openbooks-mcp
+codex mcp add openbooks -- npx -y -p @lumeo_hq/openbooks openbooks-mcp
+```
+
+### Tools
+
+The server exposes two read-only tools (both declare output schemas and read-only annotations):
+
+| Tool | What it does |
+| --- | --- |
+| `search` | Finds Open Books operations by keyword. Pass `details: true` to include each operation's argument schema. |
+| `execute` | Runs an ordered batch of up to 8 named steps (`parallel` runs up to 2 independent steps at a time; `stop_on_error` defaults to `true`). Later steps can read earlier results with `from_step` or `{"$ref":"step.path"}`. |
+
+Operations invoked through `execute`: `doctor`, `formats`, `process_sample`, `process_upload` (base64, up to 1 MiB), `process_file` (relative to `--root`), `verify_many` (up to 8 files/uploads in one step), `records`, `document`, `packages`, and `capabilities`.
+
+It also exposes three resources (`openbooks://schema/released`, `openbooks://guide/refusals`, `openbooks://samples/statement.csv`) and three prompts (`verify_document`, `explain_refusal`, `try_sample`).
+
+### Environment variables and authentication
+
+- **stdio mode (default):** No authentication, API keys, or required environment variables.
+- **Streamable HTTP mode (`--http`, optional, localhost-only):** Requires `OPENBOOKS_MCP_TOKEN` (at least 32 ASCII characters), sent by clients as `Authorization: Bearer <token>` to `http://127.0.0.1:<port>/mcp` (default port `8791`). Optional `OPENBOOKS_MCP_SCOPES` restricts scopes.
+  ```bash
+  OPENBOOKS_MCP_TOKEN="<at least 32 ASCII characters>" npx -y -p @lumeo_hq/openbooks openbooks-mcp --http --port 8791
+  ```
+- **Optional runtime variables:** `OPENBOOKS_HOME` (engine virtualenv directory, default `~/.openbooks`), `OPENBOOKS_PYTHON` (explicit Python interpreter path; equivalent to `--python`), and `OPENBOOKS_NATIVE` (override native bank CSV verifier binary).
+
+See [packages/js/cli/MCP.md](packages/js/cli/MCP.md) and [books.openlumeo.com/docs/mcp](https://books.openlumeo.com/docs/mcp) for limits, security notes, and troubleshooting.
+
 ## Web app
 
 A batch workspace (Open Books by Lumeo) lives in `web/`, backed by the engine service in `server/`. Attach files or try a synthetic sample, run the checks, and review the released, refused, and interrupted files in the batch. Inspect a released file’s checks and source evidence before downloading its JSON. Retry interrupted files and recoverable refusals from the result card. With a configured OpenRouter model that supports tool calls, you can ask questions about the released documents. Code computes the totals.
