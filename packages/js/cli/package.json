@@ -23,14 +23,14 @@
   ],
   "homepage": "https://books.openlumeo.com",
   "bugs": {
-    "url": "https://github.com/openlumeo/openbooks-js/issues"
+    "url": "https://github.com/openlumeo/OpenBooks/issues"
   },
   "author": "Lumeo",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openlumeo/openbooks-js.git",
-    "directory": "cli"
+    "url": "git+https://github.com/openlumeo/OpenBooks.git",
+    "directory": "packages/js/cli"
   },
   "mcpName": "io.github.openlumeo/openbooks-mcp",
   "openbooks": {
